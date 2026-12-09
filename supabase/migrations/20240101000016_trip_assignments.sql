@@ -22,3 +22,19 @@ CREATE POLICY "trip_assignments: conductor actualiza su respuesta"
 CREATE POLICY "trip_assignments: admin ve todas"
     ON public.trip_assignments FOR SELECT
     USING (auth.user_role() = 'admin');
+
+-- Permite al conductor asignado (con una asignación pendiente de respuesta)
+-- hacer UPDATE en trips para pasar de requested → accepted.
+-- Sin esta política, driver_id es NULL en requested y la cláusula USING
+-- de la política existente evaluaría FALSE, dejando el UPDATE sin efecto.
+CREATE POLICY "trips: conductor acepta viaje asignado"
+    ON public.trips FOR UPDATE
+    USING (
+        id IN (
+            SELECT trip_id FROM public.trip_assignments
+            WHERE driver_id IN (SELECT id FROM public.drivers WHERE profile_id = auth.uid())
+              AND response IS NULL
+        )
+        AND status = 'requested'
+    )
+    WITH CHECK (status = 'accepted');
