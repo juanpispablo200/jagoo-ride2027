@@ -1,0 +1,24 @@
+-- INSTRUCCIONES PARA CREAR EL USUARIO ADMIN
+-- ==========================================
+-- Este archivo NO contiene contraseñas. Sigue estos pasos:
+--
+-- OPCIÓN A — Desde el Dashboard de Supabase:
+-- 1. Ve a Authentication > Users > Invite user
+-- 2. Ingresa el email del admin (ej: admin@rideapp.com)
+-- 3. Supabase enviará un email de invitación
+-- 4. Una vez que el admin acepta la invitación y crea su contraseña,
+--    ejecuta el siguiente SQL en el SQL Editor para darle rol admin:
+--
+-- UPDATE public.profiles
+-- SET role = 'admin'
+-- WHERE id = (
+--     SELECT id FROM auth.users WHERE email = 'admin@rideapp.com'
+-- );
+--
+-- OPCIÓN B — Crear directamente en SQL Editor (solo para desarrollo):
+-- 1. Ve a Authentication > Users > Add user
+-- 2. Email: admin@rideapp.com, Password: (elige una contraseña segura)
+-- 3. Luego ejecuta el UPDATE de arriba para asignar rol admin.
+--
+-- IMPORTANTE: Nunca hardcodees contraseñas en archivos de migración
+-- o seed que se suban a un repositorio.

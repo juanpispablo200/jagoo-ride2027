@@ -34,6 +34,11 @@ android {
             "String", "SUPABASE_ANON_KEY",
             "\"${localProperties["SUPABASE_ANON_KEY"] ?: ""}\""
         )
+        buildConfigField(
+            "String", "GOOGLE_MAPS_API_KEY",
+            "\"${localProperties["GOOGLE_MAPS_API_KEY"] ?: ""}\""
+        )
+        manifestPlaceholders["GOOGLE_MAPS_API_KEY"] = localProperties["GOOGLE_MAPS_API_KEY"] ?: ""
     }
 
     buildTypes {
@@ -112,4 +117,11 @@ dependencies {
 
     // Coil
     implementation(libs.coil.compose)
+
+    // Google Maps
+    implementation(libs.maps.compose)
+    implementation(libs.play.services.maps)
+    implementation(libs.play.services.location)
+    implementation(libs.places)
+    implementation(libs.google.maps.utils)
 }

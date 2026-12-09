@@ -73,4 +73,11 @@ dependencies {
 
     // Coil
     implementation(libs.coil.compose)
+
+    // Google Maps
+    implementation(libs.maps.compose)
+    implementation(libs.play.services.maps)
+    implementation(libs.play.services.location)
+    implementation(libs.places)
+    implementation(libs.google.maps.utils)
 }

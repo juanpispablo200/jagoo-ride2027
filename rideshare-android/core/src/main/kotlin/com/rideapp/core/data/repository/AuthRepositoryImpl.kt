@@ -112,7 +112,8 @@ class AuthRepositoryImpl @Inject constructor(
             val cedulaUrl = data.cedulaUri?.let { uri ->
                 val bytes = readUri(uri)
                 val path = "$userId/cedula_${System.currentTimeMillis()}"
-                bucket.upload(path, bytes, upsert = true)
+                // supabase-kt 2.x: upsert goes inside the UploadOptions lambda
+                bucket.upload(path, bytes) { upsert = true }
                 // driver-documents is a private bucket; use a signed URL so the admin
                 // panel can display the document during driver review.
                 bucket.createSignedUrl(path, expiresIn = 3600L)
@@ -121,14 +122,14 @@ class AuthRepositoryImpl @Inject constructor(
             val licenseUrl = data.licenseUri?.let { uri ->
                 val bytes = readUri(uri)
                 val path = "$userId/license_${System.currentTimeMillis()}"
-                bucket.upload(path, bytes, upsert = true)
+                bucket.upload(path, bytes) { upsert = true }
                 bucket.createSignedUrl(path, expiresIn = 3600L)
             }
 
             val vehiclePhotoUrl = data.vehiclePhotoUri?.let { uri ->
                 val bytes = readUri(uri)
                 val path = "$userId/vehicle_${System.currentTimeMillis()}"
-                bucket.upload(path, bytes, upsert = true)
+                bucket.upload(path, bytes) { upsert = true }
                 bucket.createSignedUrl(path, expiresIn = 3600L)
             }
 
