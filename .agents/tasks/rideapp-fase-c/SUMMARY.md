@@ -2,6 +2,9 @@
 
 Commit: `feat: Fase C completa — asignación FCM, LocationBroadcastService, pantallas conductor y pasajero`
 
+**Estado de la revisión: APROBADO** (`review.json` → `"verdict": "APPROVED"`, sin findings pendientes).
+Corrección aplicada antes del cierre: las tres llamadas `btoa()` en `getFcmAccessToken()` de `assign-driver/index.ts` fueron reemplazadas por `toBase64Url()` (Base64URL per RFC 7519: `+` → `-`, `/` → `_`, padding `=` eliminado), necesario para que el JWT que autentica contra FCM sea válido.
+
 ---
 
 ## 1. Archivos creados y modificados
