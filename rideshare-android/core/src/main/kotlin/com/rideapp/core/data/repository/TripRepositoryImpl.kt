@@ -9,13 +9,14 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.realtime.PostgresAction
-import io.github.jan.supabase.realtime.RealtimeChannel
 import io.github.jan.supabase.realtime.channel
 import io.github.jan.supabase.realtime.postgresChangeFlow
 import io.github.jan.supabase.realtime.realtime
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import javax.inject.Inject
@@ -69,12 +70,12 @@ class TripRepositoryImpl @Inject constructor(
             Unit
         }
 
-    override fun observeTripStatus(tripId: String): Flow<TripStatus> {
-        // Create a named channel for this trip
-        val channel: RealtimeChannel = supabase.realtime.channel("trip_status_$tripId")
+    override fun observeTripStatus(tripId: String): Flow<TripStatus> = callbackFlow {
+        // Create a dedicated channel for this trip's status updates
+        val channel = supabase.realtime.channel("trip_status_$tripId")
 
-        // postgresChangeFlow sets up the listener; subscribe() activates the channel
-        return channel
+        // Register the Postgres CDC listener before subscribing
+        val changeFlow = channel
             .postgresChangeFlow<PostgresAction.Update>(schema = "public") {
                 table = "trips"
                 filter = "id=eq.$tripId"
@@ -86,9 +87,22 @@ class TripRepositoryImpl @Inject constructor(
                     ?: return@mapNotNull null
                 TripStatus.fromString(statusValue)
             }
-            .onCompletion {
-                // Clean up the channel when the collector cancels
+
+        // Forward emissions from the change flow to the callbackFlow channel
+        val collectionJob = launch {
+            changeFlow.collect { status ->
+                trySend(status)
+            }
+        }
+
+        // subscribe() opens the WebSocket connection; without this the flow never emits
+        channel.subscribe()
+
+        awaitClose {
+            collectionJob.cancel()
+            launch {
                 supabase.realtime.removeChannel(channel)
             }
+        }
     }
 }
