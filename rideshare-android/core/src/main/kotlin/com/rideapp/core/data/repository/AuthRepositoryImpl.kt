@@ -113,21 +113,23 @@ class AuthRepositoryImpl @Inject constructor(
                 val bytes = readUri(uri)
                 val path = "$userId/cedula_${System.currentTimeMillis()}"
                 bucket.upload(path, bytes, upsert = true)
-                bucket.publicUrl(path)
+                // driver-documents is a private bucket; use a signed URL so the admin
+                // panel can display the document during driver review.
+                bucket.createSignedUrl(path, expiresIn = 3600L)
             }
 
             val licenseUrl = data.licenseUri?.let { uri ->
                 val bytes = readUri(uri)
                 val path = "$userId/license_${System.currentTimeMillis()}"
                 bucket.upload(path, bytes, upsert = true)
-                bucket.publicUrl(path)
+                bucket.createSignedUrl(path, expiresIn = 3600L)
             }
 
             val vehiclePhotoUrl = data.vehiclePhotoUri?.let { uri ->
                 val bytes = readUri(uri)
                 val path = "$userId/vehicle_${System.currentTimeMillis()}"
                 bucket.upload(path, bytes, upsert = true)
-                bucket.publicUrl(path)
+                bucket.createSignedUrl(path, expiresIn = 3600L)
             }
 
             // 3. Insert driver record
