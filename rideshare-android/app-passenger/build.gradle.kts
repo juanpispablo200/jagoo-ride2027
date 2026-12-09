@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.google.services)
 }
 
 // Read local.properties safely; if the file doesn't exist, use empty strings.
@@ -125,4 +126,9 @@ dependencies {
     implementation(libs.play.services.location)
     implementation(libs.places)
     implementation(libs.google.maps.utils)
+
+    // Firebase
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging.ktx)
+    implementation(libs.firebase.analytics.ktx)
 }

@@ -1,0 +1,30 @@
+{
+  "_comment": "PLACEHOLDER — Reemplazar con el archivo real de Firebase Console (Project Settings > Your Apps > google-services.json)",
+  "project_info": {
+    "project_number": "REEMPLAZAR_CON_PROJECT_NUMBER",
+    "project_id": "REEMPLAZAR_CON_PROJECT_ID",
+    "storage_bucket": "REEMPLAZAR_CON_PROJECT_ID.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "REEMPLAZAR_CON_APP_ID_DRIVER",
+        "android_client_info": {
+          "package_name": "com.rideapp.driver"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "REEMPLAZAR_CON_API_KEY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

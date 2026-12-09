@@ -1,0 +1,154 @@
+package com.rideapp.driver.feature.trip_request
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.rideapp.core.data.remote.SupabaseClientProvider
+import com.rideapp.core.domain.model.TripRequest
+import com.rideapp.core.domain.model.VehicleType
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.postgrest.postgrest
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+data class TripRequestUiState(
+    val tripRequest: TripRequest? = null,
+    val timerProgress: Float = 1f, // 1.0 = full, 0.0 = expired
+    val timerSeconds: Int = 15,
+    val isAccepting: Boolean = false,
+    val isRejecting: Boolean = false,
+    val error: String? = null,
+)
+
+sealed class TripRequestEvent {
+    data class Accepted(val tripId: String) : TripRequestEvent()
+    object Rejected : TripRequestEvent()
+    object Timeout : TripRequestEvent()
+}
+
+@HiltViewModel
+class TripRequestViewModel @Inject constructor(
+    private val supabaseClientProvider: SupabaseClientProvider,
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(TripRequestUiState())
+    val uiState: StateFlow<TripRequestUiState> = _uiState
+
+    private val _events = MutableStateFlow<TripRequestEvent?>(null)
+    val events: StateFlow<TripRequestEvent?> = _events
+
+    private var timerJob: Job? = null
+
+    fun loadTripRequest(
+        tripId: String,
+        originAddress: String,
+        destinationAddress: String,
+        estimatedFare: Double,
+        vehicleType: String,
+    ) {
+        val vehicleTypeEnum = runCatching {
+            VehicleType.valueOf(vehicleType.uppercase())
+        }.getOrDefault(VehicleType.TAXI)
+
+        val request = TripRequest(
+            tripId = tripId,
+            originAddress = originAddress,
+            destinationAddress = destinationAddress,
+            estimatedDistanceKm = 0.0,
+            estimatedFare = estimatedFare,
+            vehicleType = vehicleTypeEnum,
+        )
+        _uiState.update { it.copy(tripRequest = request) }
+        startTimer(tripId)
+    }
+
+    private fun startTimer(tripId: String) {
+        timerJob?.cancel()
+        timerJob = viewModelScope.launch {
+            var seconds = 15
+            while (seconds > 0) {
+                delay(1000)
+                seconds--
+                _uiState.update { it.copy(timerSeconds = seconds, timerProgress = seconds / 15f) }
+            }
+            // Timer expiró → rechazar automáticamente
+            rejectInternal(tripId, timeout = true)
+        }
+    }
+
+    fun acceptTrip(tripId: String) {
+        timerJob?.cancel()
+        viewModelScope.launch {
+            _uiState.update { it.copy(isAccepting = true) }
+            runCatching {
+                val client = supabaseClientProvider.client
+                val uid = client.auth.currentUserOrNull()?.id ?: return@launch
+                val driver = client.postgrest["drivers"]
+                    .select { filter { eq("profile_id", uid) } }
+                    .decodeSingle<Map<String, Any?>>()
+                val driverId = driver["id"] as String
+
+                client.postgrest["trips"].update(
+                    mapOf(
+                        "driver_id" to driverId,
+                        "status" to "accepted",
+                        "accepted_at" to java.time.Instant.now().toString()
+                    )
+                ) { filter { eq("id", tripId) } }
+
+                client.postgrest["trip_assignments"].update(
+                    mapOf(
+                        "response" to "accepted",
+                        "responded_at" to java.time.Instant.now().toString()
+                    )
+                ) {
+                    filter {
+                        eq("trip_id", tripId)
+                        eq("driver_id", driverId)
+                    }
+                }
+
+                _events.value = TripRequestEvent.Accepted(tripId)
+            }.onFailure { e ->
+                _uiState.update { it.copy(isAccepting = false, error = e.message) }
+            }
+        }
+    }
+
+    fun rejectTrip(tripId: String) {
+        timerJob?.cancel()
+        viewModelScope.launch { rejectInternal(tripId, timeout = false) }
+    }
+
+    private suspend fun rejectInternal(tripId: String, timeout: Boolean) {
+        _uiState.update { it.copy(isRejecting = true) }
+        runCatching {
+            val client = supabaseClientProvider.client
+            val uid = client.auth.currentUserOrNull()?.id ?: return
+            val driver = client.postgrest["drivers"]
+                .select { filter { eq("profile_id", uid) } }
+                .decodeSingle<Map<String, Any?>>()
+            val driverId = driver["id"] as String
+
+            client.postgrest["trip_assignments"].update(
+                mapOf(
+                    "response" to if (timeout) "timeout" else "rejected",
+                    "responded_at" to java.time.Instant.now().toString()
+                )
+            ) {
+                filter {
+                    eq("trip_id", tripId)
+                    eq("driver_id", driverId)
+                }
+            }
+        }
+        _events.value = if (timeout) TripRequestEvent.Timeout else TripRequestEvent.Rejected
+    }
+
+    fun consumeEvent() { _events.value = null }
+}

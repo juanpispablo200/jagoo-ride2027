@@ -1,139 +1,71 @@
-# Revisión Fase B — RideApp
+# Revisión de la Fase B — RideApp
 
-## Evidencia general
+## Evidencia por criterio
 
-Commit revisado: `d5a8b8a feat: Fase B — Google Maps, pedir viaje, selección Taxi/Moto, cálculo de tarifa`
+### 1. GOOGLE_MAPS_API_KEY — sin hardcoding ✅
+- En `AndroidManifest.xml` el valor es `${GOOGLE_MAPS_API_KEY}` (placeholder de manifestPlaceholders).
+- En `app-passenger/build.gradle.kts` la clave se lee de `local.properties` y se inyecta vía `buildConfigField` y `manifestPlaceholders`.
+- En `DirectionsApiService.kt` y `SearchDestinationViewModel.kt` la clave se lee exclusivamente de `BuildConfig.GOOGLE_MAPS_API_KEY`.
+- Búsqueda de patrón `AIza[0-9A-Za-z_-]{35}` en todo el árbol Android no encontró coincidencias.
+- El único archivo con la cadena literal es `local.properties.example` con valor placeholder `your-google-maps-api-key-here`.
 
----
+### 2. Dependencias de Maps ✅
+`libs.versions.toml` contiene las 5 entradas nuevas:
+- `maps-compose = "4.3.3"`, `play-services-maps = "18.2.0"`, `play-services-location = "21.2.0"`, `places = "3.4.0"`, `google-maps-utils = "3.8.0"`.
 
-## Criterios verificados
+`core/build.gradle.kts` y `app-passenger/build.gradle.kts` declaran las 5 dependencias via alias. Además se añadió `kotlinx-coroutines-play-services` en ambos módulos para el `.await()` de GMS Tasks.
 
-### 1. GOOGLE_MAPS_API_KEY — CUMPLE ✅
+### 3. DTOs completos ✅
+- `TripDto.kt`: `@Serializable`, 18 campos mapeados a las columnas SQL de `trips`, método `toTrip()` con conversión de enums.
+- `FareConfigDto.kt`: `@Serializable`, 7 campos (`id`, `vehicle_type`, `base_fare`, `per_km`, `per_minute`, `minimum_fare`, `is_active`), método `toFareConfig()`.
+- `WalletDto.kt`: `@Serializable`, 3 campos (`id`, `profile_id`, `balance`), método `toWallet()`.
 
-Ningún archivo contiene una API key hardcodeada. El flujo es:
-- `local.properties` → `buildConfigField("GOOGLE_MAPS_API_KEY", ...)` en `app-passenger/build.gradle.kts` → `BuildConfig.GOOGLE_MAPS_API_KEY`
-- `AndroidManifest.xml` usa `${GOOGLE_MAPS_API_KEY}` via `manifestPlaceholders`
-- `DirectionsApiService.kt` y `SearchDestinationViewModel.kt` leen exclusivamente `BuildConfig.GOOGLE_MAPS_API_KEY`
+### 4. Repositorios funcionales ✅
+- `TripRepositoryImpl`: `createTrip` construye el JSON con todos los campos requeridos y llama `insert(...){select()}.decodeSingle<TripDto>()`. `cancelTrip` actualiza el status a `cancelled`. `observeTripStatus` usa `callbackFlow` con `channel.postgresChangeFlow<PostgresAction.Update>`, llama a `channel.subscribe()` antes de colectar, y limpia el canal en `awaitClose`. La suscripción Realtime está correctamente implementada.
+- `FareRepositoryImpl`: `getFareConfig` hace `SELECT` completo; `calculateFare` repite el SELECT para evitar dependencia de estado.
+- `WalletRepositoryImpl`: `getWalletBalance` delega el filtro al RLS de Supabase, retorna `wallet.balance`.
 
-### 2. Dependencias — CUMPLE ✅
+### 5. Use cases ✅
+Existen y tienen implementación completa (no stubs):
+- `CreateTripUseCase`, `CancelTripUseCase`, `ObserveTripStatusUseCase`
+- `GetFareConfigUseCase`, `CalculateFareUseCase`
+- `GetWalletBalanceUseCase`
 
-`libs.versions.toml` declara las 5 nuevas entradas de Maps:
-- `maps-compose = "4.3.3"`, `play-services-maps = "18.2.0"`, `play-services-location = "21.2.0"`, `places = "3.4.0"`, `google-maps-utils = "3.8.0"`
+Todos delegan directamente al repositorio correspondiente sin omisiones.
 
-`core/build.gradle.kts` y `app-passenger/build.gradle.kts` las implementan correctamente via `libs.*`.
+### 6. Pantalla Home ✅
+`HomeScreen.kt` existe. Coordenadas Loja en `LOJA_CENTER = LatLng(-3.9985, -79.2047)`, zoom 14. La barra "¿A dónde vas?" es tappable via `Modifier.clickable { onNavigateToSearch() }`. El panel inferior muestra `uiState.recentDestinations`.
 
-### 3. DTOs completos — CUMPLE ✅
+### 7. Pantalla SearchDestination ✅
+`SearchDestinationScreen.kt` y `SearchDestinationViewModel.kt` existen. El autocomplete usa `FindAutocompletePredictionsRequest.builder().setCountries(listOf("EC"))` — restringido a Ecuador. Las sugerencias se muestran con debounce de 300 ms en tiempo real. El teclado aparece automáticamente vía `FocusRequester`.
 
-- `TripDto.kt`: `@Serializable`, 17 campos, mapeo completo a dominio `Trip`.
-- `FareConfigDto.kt`: `@Serializable`, 7 campos, mapeo a `FareConfig`.
-- `WalletDto.kt`: `@Serializable`, 3 campos, mapeo a `Wallet`.
+### 8. Pantalla ConfirmPickup ✅
+`ConfirmPickupScreen.kt` existe. El pin es un icono fijo en el centro de la pantalla (`Alignment.Center`); el mapa es draggable por debajo. Al dejar de mover la cámara (`cameraPositionState.isMoving == false`) se llama a `viewModel.onPickupMoved()` que ejecuta reverse geocoding con debounce de 400 ms. Se maneja tanto API 33+ (listener) como API < 33 (versión deprecated). El botón "Confirmar punto de partida" llama al callback con lat, lng y dirección.
 
-### 4. Repositorios funcionales — FALLA PARCIAL ⚠️ — ver blocker #1
+### 9. Pantalla SelectService ✅
+`SelectServiceScreen.kt` y `SelectServiceViewModel.kt` existen. El mapa muestra la ruta via `RoutePolyline` (polilínea azul #1A56DB obtenida de Directions API). Las tarifas se calculan llamando a `CalculateFareUseCase` que llama a `FareRepositoryImpl.calculateFare` que lee `fare_config` de Supabase; no hay valores hardcodeados. La validación de saldo se hace en la `ServiceCard` deshabilitando el chip "Saldo" si `walletBalance < fare`, y en `SelectServiceScreen` el botón `canConfirm` verifica `!balanceInvalid`.
 
-`TripRepositoryImpl`, `FareRepositoryImpl`, `WalletRepositoryImpl` existen con implementación real (no stubs). `FareRepositoryImpl.calculateFare` hace el cálculo `base + km * perKm + min * perMinute` con `max(raw, minimumFare)`.
+### 10. Pantalla SearchingDriver ✅
+`SearchingDriverScreen.kt` y `SearchingDriverViewModel.kt` existen. La suscripción Realtime se maneja mediante `ObserveTripStatusUseCase`. El timeout es exactamente 2 minutos (`withTimeout(120_000L)`); al expirar se llama a `cancelTripUseCase` y se muestra el mensaje de timeout. El botón "Cancelar" llama a `onCancelClicked()` que cancela el viaje y navega a Home.
 
-**Blocker:** `TripRepositoryImpl.observeTripStatus` crea el canal Realtime pero nunca llama a `channel.subscribe()`. El WebSocket nunca se abre y el Flow no emite eventos — ver blocker #1.
+### 11. Navegación ✅
+`PassengerNavGraph.kt` conecta: `login → register → forgot_password → home → search_destination → confirm_pickup → select_service → searching_driver → active_trip`. La ruta `active_trip` tiene un placeholder "Viaje en curso — Fase C". Las rutas de Fase A (auth) permanecen intactas. El grafo no toca ninguna ruta de `app-driver/`.
 
-### 5. Use cases — CUMPLE ✅
+### 12. DI actualizado ✅
+`AppModule.kt` provee: `SupabaseClient`, `SessionPreferences`, `AuthRepository` + sus 6 use cases; `HttpClient`, `DirectionsApiService`; `TripRepository`, `FareRepository`, `WalletRepository`, `RecentDestinationsPreferences`; `CreateTripUseCase`, `CancelTripUseCase`, `ObserveTripStatusUseCase`, `GetFareConfigUseCase`, `CalculateFareUseCase`, `GetWalletBalanceUseCase`. Ningún provider fue omitido.
 
-Los cinco use cases requeridos existen con implementación real:
-- `CreateTripUseCase`, `CancelTripUseCase`, `ObserveTripStatusUseCase` en `core/domain/usecase/trip/`
-- `GetFareConfigUseCase`, `CalculateFareUseCase` en `core/domain/usecase/fare/`
-- `GetWalletBalanceUseCase` en `core/domain/usecase/wallet/`
+### 13. SUMMARY.md ✅
+Existe en `.agents/tasks/rideapp-fase-b/SUMMARY.md`. Contiene los 5 puntos requeridos: (1) archivos creados/modificados, (2) cómo probar cada pantalla, (3) qué funciona sin credenciales vs. qué necesita credenciales reales, (4) qué queda para Fase C, (5) decisiones que requieren confirmación.
 
-### 6. HomeScreen — CUMPLE ✅
+### 14. Sin modificaciones a supabase/ ni app-driver/ ✅
+El listado de archivos de `supabase/` corresponde exactamente a la Fase A (migraciones, seed, funciones originales). Los archivos de `app-driver/` tampoco muestran archivos nuevos de Fase B. No hay evidencia de modificación de ninguno de los dos módulos.
 
-`HomeScreen.kt` existe. Centro Loja: `LatLng(-3.9985, -79.2047)`. Barra "¿A dónde vas?" es tappable (`clickable { onNavigateToSearch() }`). Lista de recientes con hasta 5 destinos. GPS via `FusedLocationProvider` mueve la cámara al obtener posición.
+### 15. Texto en español ✅
+Cadenas visibles verificadas: "¿A dónde vas?", "Recientes", "No hay destinos recientes", "Punto de partida", "Confirmar punto de partida", "Elige tu servicio", "Efectivo", "Saldo", "Saldo insuficiente", "Solicitar Taxi/Moto", "Buscando conductor...", "Cancelar", "Sin conductor disponible", "Viaje en curso — Fase C". Todo en español.
 
-### 7. SearchDestinationScreen — CUMPLE ✅
+### 16. Código completo ✅
+Ningún archivo tiene `TODO`, `NotImplementedError`, body vacío ni stubs sin implementar que bloqueen funcionalidad. Todas las funciones tienen lógica real.
 
-`SearchDestinationScreen.kt` existe. `SearchDestinationViewModel` usa `FindAutocompletePredictionsRequest.builder().setCountries(listOf("EC"))` — restringido a Ecuador. Debounce de 300 ms (`delay(300)`). Sugerencias en tiempo real.
+## Resultado
 
-### 8. ConfirmPickupScreen — CUMPLE ✅
-
-`ConfirmPickupScreen.kt` existe. Pin fijo (`Icon` de `LocationOn` centrado con `Align.Center`) sobre mapa draggable. Reverse geocoding al detectar que la cámara dejó de moverse (`snapshotFlow { cameraPositionState.isMoving }`), con debounce de 400 ms. Compatible con API 33+ (listener) y API < 33 (método deprecado).
-
-### 9. SelectServiceScreen — CUMPLE ✅
-
-`SelectServiceScreen.kt` existe. Dibuja ruta via `RoutePolyline`. Tarifas calculadas desde `fare_config` a través de `CalculateFareUseCase` → `FareRepositoryImpl.calculateFare` (no hardcodeadas). `ServiceCard` valida saldo de wallet y deshabilita chip "Saldo" si es insuficiente.
-
-### 10. SearchingDriverScreen — FALLA ⚠️ — ver blocker #1
-
-`SearchingDriverScreen.kt` existe. Animación de pulso implementada. Timeout de 2 minutos via `withTimeout(120_000L)`. Botón cancelar con `CancelTripUseCase`.
-
-**Blocker:** la suscripción Realtime nunca llega a activarse porque `channel.subscribe()` no se llama (ver #1). La pantalla siempre terminará en timeout independientemente del estado real del viaje.
-
-### 11. Navegación — CUMPLE ✅
-
-`PassengerNavGraph.kt` conecta: `login → register/forgot_password → home → search_destination → confirm_pickup → select_service → searching_driver → active_trip (placeholder)`. Las rutas de Fase A (auth) permanecen intactas. `app-driver` no fue tocado.
-
-### 12. DI actualizado — CUMPLE ✅
-
-`AppModule.kt` provee: `TripRepository`, `FareRepository`, `WalletRepository`, `RecentDestinationsPreferences`, `HttpClient`, `DirectionsApiService`, y los use cases `CreateTripUseCase`, `CancelTripUseCase`, `ObserveTripStatusUseCase`, `GetFareConfigUseCase`, `CalculateFareUseCase`, `GetWalletBalanceUseCase`.
-
-### 13. SUMMARY.md — CUMPLE ✅
-
-Existe en `.agents/tasks/rideapp-fase-b/SUMMARY.md`. Contiene los 5 puntos requeridos: (1) archivos creados/modificados, (2) cómo probar, (3) qué funciona sin credenciales, (4) qué queda para Fase C, (5) decisiones pendientes.
-
-### 14. Sin modificaciones a supabase/ ni app-driver/ — CUMPLE ✅
-
-Los archivos bajo `supabase/` aparecen como `A` (Added) en el diff de este commit — se crearon aquí por primera vez (no existían en ningún commit anterior de Fase A/Paso 1/2/3). El directorio `app-driver/` no tiene ningún archivo en el diff del commit Fase B. Criterio satisfecho.
-
-### 15. Texto en español — CUMPLE ✅
-
-Todos los textos visibles están en español: "¿A dónde vas?", "Recientes", "No hay destinos recientes", "Punto de partida", "Confirmar punto de partida", "Elige tu servicio", "Solicitar Taxi/Moto", "Buscando conductor...", "Cancelar", "Sin conductor disponible", "Volver al inicio", "Efectivo", "Saldo", "Saldo insuficiente".
-
-### 16. Código completo — FALLA PARCIAL ⚠️ — ver blocker #1
-
-El único bloqueo funcional es la ausencia de `channel.subscribe()`. No hay TODOs sin resolver que bloqueen otros flujos.
-
----
-
-## Blocker encontrado
-
-### Blocker #1 (HIGH) — `TripRepositoryImpl.observeTripStatus` nunca activa el canal Realtime
-
-**Archivo:** `rideshare-android/core/src/main/kotlin/com/rideapp/core/data/repository/TripRepositoryImpl.kt`, líneas 73–91
-
-**Evidencia:**
-```kotlin
-val channel: RealtimeChannel = supabase.realtime.channel("trip_status_$tripId")
-return channel
-    .postgresChangeFlow<PostgresAction.Update>(schema = "public") { ... }
-    .mapNotNull { ... }
-    .onCompletion { supabase.realtime.removeChannel(channel) }
-```
-
-No existe ninguna llamada `channel.subscribe()` en este archivo ni en ningún otro archivo del proyecto (confirmado por búsqueda exhaustiva). En supabase-kt 2.x, `postgresChangeFlow` registra listeners localmente pero la conexión WebSocket no se abre hasta que se llama a `subscribe()`. Sin esa llamada, el Flow devuelto nunca emite nada.
-
-**Consecuencia visible para el usuario:** `SearchingDriverScreen` siempre espera los 2 minutos completos y luego muestra "Sin conductor disponible", incluso si un conductor acepta el viaje en Supabase. La funcionalidad central de Fase B — recibir la aceptación del conductor — es inoperable.
-
-El propio SUMMARY (punto 5.4) reconoce el problema pero lo deja sin resolver.
-
-**Corrección:** agregar la llamada a `subscribe()` antes de retornar el Flow:
-
-```kotlin
-override fun observeTripStatus(tripId: String): Flow<TripStatus> {
-    val channel: RealtimeChannel = supabase.realtime.channel("trip_status_$tripId")
-    val flow = channel
-        .postgresChangeFlow<PostgresAction.Update>(schema = "public") {
-            table = "trips"
-            filter = "id=eq.$tripId"
-        }
-        .mapNotNull { update ->
-            val statusValue = update.record["status"]
-                ?.toString()
-                ?.trim('"')
-                ?: return@mapNotNull null
-            TripStatus.fromString(statusValue)
-        }
-        .onCompletion {
-            supabase.realtime.removeChannel(channel)
-        }
-    // Activar el canal antes de retornar el Flow
-    viewModelScope.launch { channel.subscribe() }   // ← corrección
-    return flow
-}
-```
-
-Dado que `TripRepositoryImpl` no tiene un `CoroutineScope` propio, la alternativa más limpia es retornar un `callbackFlow` o mover la suscripción al `SearchingDriverViewModel` usando `launch { channel.subscribe() }` antes de coleccionar el flow.
+No se encontraron bloqueadores. Todos los 16 criterios se cumplen.

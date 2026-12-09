@@ -8,7 +8,6 @@ import com.google.android.libraries.places.api.net.FetchPlaceRequest
 import com.google.android.libraries.places.api.net.FindAutocompletePredictionsRequest
 import com.rideapp.core.data.local.preferences.RecentDestinationsPreferences
 import com.rideapp.core.domain.model.RecentDestination
-import com.rideapp.passenger.BuildConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
@@ -47,10 +46,6 @@ class SearchDestinationViewModel @Inject constructor(
     private var debounceJob: Job? = null
 
     init {
-        // Inicializar Places si aún no está inicializado
-        if (!Places.isInitialized()) {
-            Places.initialize(context, BuildConfig.GOOGLE_MAPS_API_KEY)
-        }
         loadRecentDestinations()
     }
 

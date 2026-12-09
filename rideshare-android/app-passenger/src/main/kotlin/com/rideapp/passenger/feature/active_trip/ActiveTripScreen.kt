@@ -1,0 +1,256 @@
+package com.rideapp.passenger.feature.active_trip
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Chat
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import coil.compose.AsyncImage
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MarkerState
+import com.google.maps.android.compose.rememberCameraPositionState
+
+@Composable
+fun ActiveTripScreen(
+    tripId: String,
+    onTripCompleted: () -> Unit,
+    viewModel: ActiveTripViewModel = hiltViewModel(),
+) {
+    val context = LocalContext.current
+    LaunchedEffect(tripId) { viewModel.loadTrip(tripId) }
+
+    val uiState by viewModel.uiState.collectAsState()
+    val event by viewModel.events.collectAsState()
+
+    LaunchedEffect(event) {
+        if (event is ActiveTripEvent.TripCompleted) {
+            viewModel.consumeEvent()
+            onTripCompleted()
+        }
+    }
+
+    val defaultLocation = LatLng(-3.9931, -79.2042)
+    val driverLatLng = uiState.driverLocation ?: defaultLocation
+    val cameraState = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(driverLatLng, 16f)
+    }
+
+    // Actualizar cámara cuando se mueve el conductor
+    LaunchedEffect(uiState.driverLocation) {
+        uiState.driverLocation?.let {
+            cameraState.position = CameraPosition.fromLatLngZoom(it, 16f)
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Mapa con marcador del conductor
+        GoogleMap(
+            modifier = Modifier.fillMaxSize(),
+            cameraPositionState = cameraState,
+        ) {
+            uiState.driverLocation?.let { loc ->
+                Marker(
+                    state = MarkerState(position = loc),
+                    title = uiState.driverInfo.name,
+                    snippet = uiState.driverInfo.licensePlate,
+                )
+            }
+        }
+
+        // Estado del viaje en la parte superior
+        Card(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 48.dp, start = 16.dp, end = 16.dp),
+            shape = RoundedCornerShape(50),
+            colors = CardDefaults.cardColors(
+                containerColor = when (uiState.tripStatus) {
+                    "driver_arrived" -> Color(0xFF16A34A)
+                    "in_progress" -> Color(0xFF1A56DB)
+                    else -> MaterialTheme.colorScheme.surface
+                }
+            ),
+        ) {
+            Text(
+                text = when (uiState.tripStatus) {
+                    "accepted" -> "Conductor en camino"
+                    "driver_arrived" -> "Conductor llegó"
+                    "in_progress" -> "Viaje en curso"
+                    else -> "Procesando..."
+                },
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+                style = MaterialTheme.typography.labelLarge,
+                color = when (uiState.tripStatus) {
+                    "driver_arrived", "in_progress" -> Color.White
+                    else -> MaterialTheme.colorScheme.onSurface
+                },
+                fontWeight = FontWeight.Bold,
+            )
+        }
+
+        // Tarjeta inferior con info del conductor
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .padding(16.dp),
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+            elevation = CardDefaults.cardElevation(12.dp),
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                // Info del conductor
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        // Avatar
+                        Card(shape = CircleShape, modifier = Modifier.size(56.dp)) {
+                            AsyncImage(
+                                model = uiState.driverInfo.avatarUrl
+                                    ?: "https://ui-avatars.com/api/?name=${uiState.driverInfo.name}&background=1A56DB&color=fff",
+                                contentDescription = "Foto del conductor",
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
+                        Column {
+                            Text(
+                                text = uiState.driverInfo.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                val rating = uiState.driverInfo.avgRating.toInt()
+                                repeat(5) { star ->
+                                    Text(
+                                        text = if (star < rating) "★" else "☆",
+                                        color = Color(0xFFF59E0B),
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                                Text(
+                                    text = "(${"%.1f".format(uiState.driverInfo.avgRating)})",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                    // Placa y tipo de vehículo
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            text = uiState.driverInfo.licensePlate,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = if (uiState.driverInfo.vehicleType == "taxi") "Taxi" else "Moto",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+
+                HorizontalDivider()
+
+                // Botones de acción
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    // Llamar al conductor
+                    Button(
+                        onClick = {
+                            val intent = Intent(
+                                Intent.ACTION_DIAL,
+                                android.net.Uri.parse("tel:${uiState.driverInfo.phone}")
+                            )
+                            context.startActivity(intent)
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF16A34A)),
+                    ) {
+                        Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Llamar")
+                    }
+
+                    // Chat (Fase D)
+                    OutlinedButton(
+                        onClick = { /* Fase D */ },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(Icons.Default.Chat, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Chat")
+                    }
+
+                    // SOS
+                    Button(
+                        onClick = {
+                            val intent = Intent(
+                                Intent.ACTION_DIAL,
+                                android.net.Uri.parse("tel:911")
+                            )
+                            context.startActivity(intent)
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
+                    ) {
+                        Icon(Icons.Default.Warning, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("SOS")
+                    }
+                }
+            }
+        }
+
+        if (uiState.isLoading) {
+            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+        }
+    }
+}

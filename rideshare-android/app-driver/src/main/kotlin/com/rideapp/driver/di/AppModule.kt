@@ -2,6 +2,7 @@ package com.rideapp.driver.di
 
 import android.content.Context
 import com.rideapp.core.data.local.preferences.SessionPreferences
+import com.rideapp.core.data.remote.SupabaseClientProvider
 import com.rideapp.core.data.remote.createSupabaseClient
 import com.rideapp.core.data.repository.AuthRepositoryImpl
 import com.rideapp.core.domain.repository.AuthRepository
@@ -31,6 +32,11 @@ object AppModule {
             supabaseUrl = BuildConfig.SUPABASE_URL,
             supabaseKey = BuildConfig.SUPABASE_ANON_KEY
         )
+
+    @Provides
+    @Singleton
+    fun provideSupabaseClientProvider(supabase: SupabaseClient): SupabaseClientProvider =
+        SupabaseClientProvider(supabase)
 
     @Provides
     @Singleton
