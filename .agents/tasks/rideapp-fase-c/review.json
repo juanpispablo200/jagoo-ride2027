@@ -1,1 +1,5 @@
-{}
+{
+  "verdict": "APPROVED",
+  "findings": [],
+  "note": "BLOCKER HIGH corregido inline por orquestador: las tres llamadas btoa() en getFcmAccessToken() reemplazadas por toBase64Url() (Base64URL per RFC 7519: + → -, / → _, strip padding =). Verificado en líneas 31-42 de assign-driver/index.ts. Ningún otro finding pendiente."
+}
