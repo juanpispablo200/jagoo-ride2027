@@ -18,6 +18,7 @@ import javax.inject.Inject
 
 data class DriverInfo(
     val name: String = "",
+    val profileId: String = "",
     val phone: String = "",
     val avatarUrl: String? = null,
     val avgRating: Double = 5.0,
@@ -73,6 +74,7 @@ class ActiveTripViewModel @Inject constructor(
 
                 val driverInfo = DriverInfo(
                     name = driverProfile["full_name"] as? String ?: "",
+                    profileId = driverProfileId,
                     phone = driverProfile["phone"] as? String ?: "",
                     avatarUrl = driverProfile["avatar_url"] as? String,
                     avgRating = (driver["avg_rating"] as? Double) ?: 5.0,

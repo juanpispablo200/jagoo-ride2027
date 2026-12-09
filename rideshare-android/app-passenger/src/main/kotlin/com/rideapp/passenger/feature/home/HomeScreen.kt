@@ -54,6 +54,8 @@ private val LOJA_CENTER = LatLng(-3.9985, -79.2047)
 fun HomeScreen(
     onNavigateToSearch: () -> Unit,
     onNavigateToProfile: () -> Unit,
+    onNavigateToWallet: () -> Unit = {},
+    onNavigateToTripHistory: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -204,6 +206,37 @@ fun HomeScreen(
                     }
                 }
                 Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    // Acceso rápido: Billetera (Cuenta)
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = onNavigateToWallet,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(
+                            imageVector = androidx.compose.material.icons.Icons.Filled.AccountBalanceWallet,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text("Billetera", style = MaterialTheme.typography.labelMedium)
+                    }
+                    // Acceso rápido: Actividad (historial de viajes)
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = onNavigateToTripHistory,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.History,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text("Actividad", style = MaterialTheme.typography.labelMedium)
+                    }
+                }
             }
         }
     }

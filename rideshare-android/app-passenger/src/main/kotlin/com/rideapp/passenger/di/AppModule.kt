@@ -7,10 +7,14 @@ import com.rideapp.core.data.remote.SupabaseClientProvider
 import com.rideapp.core.data.remote.createSupabaseClient
 import com.rideapp.core.data.repository.AuthRepositoryImpl
 import com.rideapp.core.data.repository.FareRepositoryImpl
+import com.rideapp.core.data.repository.RatingRepositoryImpl
+import com.rideapp.core.data.repository.TopUpRepositoryImpl
 import com.rideapp.core.data.repository.TripRepositoryImpl
 import com.rideapp.core.data.repository.WalletRepositoryImpl
 import com.rideapp.core.domain.repository.AuthRepository
 import com.rideapp.core.domain.repository.FareRepository
+import com.rideapp.core.domain.repository.RatingRepository
+import com.rideapp.core.domain.repository.TopUpRepository
 import com.rideapp.core.domain.repository.TripRepository
 import com.rideapp.core.domain.repository.WalletRepository
 import com.rideapp.core.domain.usecase.auth.GetCurrentUserUseCase
@@ -21,8 +25,11 @@ import com.rideapp.core.domain.usecase.auth.SignUpDriverUseCase
 import com.rideapp.core.domain.usecase.auth.SignUpPassengerUseCase
 import com.rideapp.core.domain.usecase.fare.CalculateFareUseCase
 import com.rideapp.core.domain.usecase.fare.GetFareConfigUseCase
+import com.rideapp.core.domain.usecase.rating.GetUserRatingsUseCase
+import com.rideapp.core.domain.usecase.rating.SubmitRatingUseCase
 import com.rideapp.core.domain.usecase.trip.CancelTripUseCase
 import com.rideapp.core.domain.usecase.trip.CreateTripUseCase
+import com.rideapp.core.domain.usecase.trip.GetTripHistoryUseCase
 import com.rideapp.core.domain.usecase.trip.ObserveTripStatusUseCase
 import com.rideapp.core.domain.usecase.wallet.GetWalletBalanceUseCase
 import com.rideapp.passenger.BuildConfig
@@ -93,7 +100,7 @@ object AppModule {
     @Singleton
     fun provideHttpClient(): HttpClient = HttpClient(Android)
 
-    // ─── Repositories Fase B ──────────────────────────────────────────────────
+    // ─── Repositories ─────────────────────────────────────────────────────────
 
     @Provides
     @Singleton
@@ -112,11 +119,21 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun provideRatingRepository(supabase: SupabaseClient): RatingRepository =
+        RatingRepositoryImpl(supabase)
+
+    @Provides
+    @Singleton
+    fun provideTopUpRepository(supabase: SupabaseClient): TopUpRepository =
+        TopUpRepositoryImpl(supabase)
+
+    @Provides
+    @Singleton
     fun provideRecentDestinationsPreferences(
         @ApplicationContext context: Context
     ): RecentDestinationsPreferences = RecentDestinationsPreferences(context)
 
-    // ─── Use cases Fase B ─────────────────────────────────────────────────────
+    // ─── Use cases ────────────────────────────────────────────────────────────
 
     @Provides
     fun provideCreateTripUseCase(repo: TripRepository) = CreateTripUseCase(repo)
@@ -128,6 +145,9 @@ object AppModule {
     fun provideObserveTripStatusUseCase(repo: TripRepository) = ObserveTripStatusUseCase(repo)
 
     @Provides
+    fun provideGetTripHistoryUseCase(repo: TripRepository) = GetTripHistoryUseCase(repo)
+
+    @Provides
     fun provideGetFareConfigUseCase(repo: FareRepository) = GetFareConfigUseCase(repo)
 
     @Provides
@@ -135,6 +155,12 @@ object AppModule {
 
     @Provides
     fun provideGetWalletBalanceUseCase(repo: WalletRepository) = GetWalletBalanceUseCase(repo)
+
+    @Provides
+    fun provideSubmitRatingUseCase(repo: RatingRepository) = SubmitRatingUseCase(repo)
+
+    @Provides
+    fun provideGetUserRatingsUseCase(repo: RatingRepository) = GetUserRatingsUseCase(repo)
 
     @Provides
     @Singleton

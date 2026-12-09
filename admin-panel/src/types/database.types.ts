@@ -3,6 +3,8 @@ export type DriverStatus = 'pending' | 'approved' | 'blocked'
 export type VehicleType = 'taxi' | 'moto'
 export type TripStatus = 'requested' | 'accepted' | 'driver_arrived' | 'in_progress' | 'completed' | 'cancelled'
 export type PaymentMethod = 'cash' | 'balance'
+export type ReportStatus = 'open' | 'in_review' | 'resolved' | 'dismissed'
+export type TopUpStatus = 'pending' | 'approved' | 'rejected'
 
 export interface Profile {
   id: string
@@ -10,8 +12,10 @@ export interface Profile {
   phone: string | null
   avatar_url: string | null
   role: UserRole
+  fcm_token: string | null
   is_active: boolean
   created_at: string
+  updated_at: string
 }
 
 export interface Driver {
@@ -55,11 +59,18 @@ export interface Trip {
   vehicle_type: VehicleType
   status: TripStatus
   origin_address: string | null
+  origin_lat: number | null
+  origin_lng: number | null
   destination_address: string | null
+  destination_lat: number | null
+  destination_lng: number | null
   calculated_fare: number | null
   final_fare: number | null
   payment_method: PaymentMethod
   requested_at: string
+  accepted_at: string | null
+  driver_arrived_at: string | null
+  started_at: string | null
   completed_at: string | null
   cancelled_at: string | null
   profiles?: Profile
@@ -73,7 +84,33 @@ export interface Report {
   trip_id: string | null
   type: string
   description: string
-  status: string
+  status: ReportStatus
+  admin_notes: string | null
   created_at: string
+  updated_at: string
   profiles?: Profile
+}
+
+export interface TopUpRequest {
+  id: string
+  user_id: string
+  amount: number
+  method: string
+  status: TopUpStatus
+  admin_notes: string | null
+  created_at: string
+  updated_at: string
+  profiles?: Profile
+}
+
+export interface WalletTransaction {
+  id: string
+  wallet_id: string
+  trip_id: string | null
+  type: string
+  amount: number
+  balance_before: number
+  balance_after: number
+  description: string | null
+  created_at: string
 }

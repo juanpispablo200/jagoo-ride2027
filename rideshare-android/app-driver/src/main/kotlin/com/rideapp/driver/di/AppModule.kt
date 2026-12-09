@@ -5,13 +5,19 @@ import com.rideapp.core.data.local.preferences.SessionPreferences
 import com.rideapp.core.data.remote.SupabaseClientProvider
 import com.rideapp.core.data.remote.createSupabaseClient
 import com.rideapp.core.data.repository.AuthRepositoryImpl
+import com.rideapp.core.data.repository.RatingRepositoryImpl
+import com.rideapp.core.data.repository.WalletRepositoryImpl
 import com.rideapp.core.domain.repository.AuthRepository
+import com.rideapp.core.domain.repository.RatingRepository
+import com.rideapp.core.domain.repository.WalletRepository
 import com.rideapp.core.domain.usecase.auth.GetCurrentUserUseCase
 import com.rideapp.core.domain.usecase.auth.ResetPasswordUseCase
 import com.rideapp.core.domain.usecase.auth.SignInUseCase
 import com.rideapp.core.domain.usecase.auth.SignOutUseCase
 import com.rideapp.core.domain.usecase.auth.SignUpDriverUseCase
 import com.rideapp.core.domain.usecase.auth.SignUpPassengerUseCase
+import com.rideapp.core.domain.usecase.rating.GetUserRatingsUseCase
+import com.rideapp.core.domain.usecase.rating.SubmitRatingUseCase
 import com.rideapp.driver.BuildConfig
 import dagger.Module
 import dagger.Provides
@@ -68,4 +74,24 @@ object AppModule {
 
     @Provides
     fun provideResetPasswordUseCase(repo: AuthRepository) = ResetPasswordUseCase(repo)
+
+    // ─── Repositories Fase D ──────────────────────────────────────────────────
+
+    @Provides
+    @Singleton
+    fun provideWalletRepository(supabase: SupabaseClient): WalletRepository =
+        WalletRepositoryImpl(supabase)
+
+    @Provides
+    @Singleton
+    fun provideRatingRepository(supabase: SupabaseClient): RatingRepository =
+        RatingRepositoryImpl(supabase)
+
+    // ─── Use cases Fase D ─────────────────────────────────────────────────────
+
+    @Provides
+    fun provideSubmitRatingUseCase(repo: RatingRepository) = SubmitRatingUseCase(repo)
+
+    @Provides
+    fun provideGetUserRatingsUseCase(repo: RatingRepository) = GetUserRatingsUseCase(repo)
 }

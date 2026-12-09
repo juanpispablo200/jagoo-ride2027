@@ -25,6 +25,7 @@ data class DriverActiveTripUiState(
     val tripStatus: String = "accepted",
     val passengerName: String = "",
     val passengerPhone: String = "",
+    val passengerProfileId: String = "",
     val originAddress: String = "",
     val destinationAddress: String = "",
     val finalFare: Double = 0.0,
@@ -68,6 +69,7 @@ class DriverActiveTripViewModel @Inject constructor(
                         tripStatus = trip["status"] as? String ?: "accepted",
                         passengerName = profile["full_name"] as? String ?: "",
                         passengerPhone = profile["phone"] as? String ?: "",
+                        passengerProfileId = passengerId,
                         originAddress = trip["origin_address"] as? String ?: "",
                         destinationAddress = trip["destination_address"] as? String ?: "",
                         finalFare = (trip["calculated_fare"] as? Double) ?: 0.0,
@@ -99,7 +101,11 @@ class DriverActiveTripViewModel @Inject constructor(
         }
     }
 
-    fun markArrived(tripId: String) = updateTripStatus(tripId, "driver_arrived")
+    fun markArrived(tripId: String) {
+        updateTripStatus(tripId, "driver_arrived")
+        // Notificar al pasajero vía Edge Function
+        notifyTripStatus(tripId, "driver_arrived")
+    }
 
     fun startTrip(tripId: String) {
         updateTripStatus(tripId, "in_progress")
@@ -116,6 +122,13 @@ class DriverActiveTripViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true) }
             runCatching {
                 val client = supabaseClientProvider.client
+                // Notificar al pasajero que el viaje se completó
+                runCatching {
+                    client.functions.invoke(
+                        function = "notify-trip-status",
+                        body = mapOf("trip_id" to tripId, "event_type" to "trip_completed"),
+                    )
+                }
                 // Invocar Edge Function process-payment
                 client.functions.invoke(
                     function = "process-payment",
@@ -128,6 +141,17 @@ class DriverActiveTripViewModel @Inject constructor(
                 _events.value = DriverActiveTripEvent.TripCompleted
             }.onFailure { e ->
                 _uiState.update { it.copy(isLoading = false, error = e.message) }
+            }
+        }
+    }
+
+    private fun notifyTripStatus(tripId: String, eventType: String) {
+        viewModelScope.launch {
+            runCatching {
+                supabaseClientProvider.client.functions.invoke(
+                    function = "notify-trip-status",
+                    body = mapOf("trip_id" to tripId, "event_type" to eventType),
+                )
             }
         }
     }

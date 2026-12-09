@@ -1,21 +1,7 @@
 package com.rideapp.passenger.navigation
 
 import android.net.Uri
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -26,11 +12,16 @@ import com.rideapp.passenger.feature.active_trip.ActiveTripScreen
 import com.rideapp.passenger.feature.auth.presentation.ForgotPasswordScreen
 import com.rideapp.passenger.feature.auth.presentation.LoginScreen
 import com.rideapp.passenger.feature.auth.presentation.RegisterScreen
+import com.rideapp.passenger.feature.chat.ChatScreen
 import com.rideapp.passenger.feature.confirm_pickup.ConfirmPickupScreen
 import com.rideapp.passenger.feature.home.HomeScreen
+import com.rideapp.passenger.feature.rating.RatingScreen
 import com.rideapp.passenger.feature.search_destination.SearchDestinationScreen
 import com.rideapp.passenger.feature.searching_driver.SearchingDriverScreen
 import com.rideapp.passenger.feature.select_service.SelectServiceScreen
+import com.rideapp.passenger.feature.trip_history.TripHistoryScreen
+import com.rideapp.passenger.feature.wallet.TopUpRequestScreen
+import com.rideapp.passenger.feature.wallet.WalletScreen
 
 private object Routes {
     const val LOGIN = "login"
@@ -42,7 +33,11 @@ private object Routes {
     const val SELECT_SERVICE = "select_service/{pickupLat}/{pickupLng}/{pickupAddress}/{destinationLat}/{destinationLng}/{destinationName}"
     const val SEARCHING_DRIVER = "searching_driver/{tripId}"
     const val ACTIVE_TRIP = "active_trip/{tripId}"
-    const val RATING_PLACEHOLDER = "rating_placeholder"
+    const val RATING_PLACEHOLDER = "rating_placeholder/{tripId}/{driverProfileId}/{driverName}/{driverAvatarUrl}"
+    const val WALLET = "wallet"
+    const val TOP_UP_REQUEST = "top_up_request"
+    const val TRIP_HISTORY = "trip_history"
+    const val CHAT = "chat/{tripId}"
 }
 
 // ─── Helpers para construir rutas con parámetros ──────────────────────────────
@@ -57,6 +52,14 @@ fun selectServiceRoute(
 
 fun searchingDriverRoute(tripId: String): String = "searching_driver/$tripId"
 fun activeTripRoute(tripId: String): String = "active_trip/$tripId"
+fun ratingRoute(
+    tripId: String,
+    driverProfileId: String,
+    driverName: String,
+    driverAvatarUrl: String?,
+): String = "rating_placeholder/$tripId/$driverProfileId/${Uri.encode(driverName)}/${Uri.encode(driverAvatarUrl ?: "no_avatar")}"
+
+fun chatRoute(tripId: String): String = "chat/$tripId"
 
 @Composable
 fun PassengerNavGraph(
@@ -103,7 +106,15 @@ fun PassengerNavGraph(
         composable(Routes.HOME) {
             HomeScreen(
                 onNavigateToSearch = { navController.navigate(Routes.SEARCH_DESTINATION) },
-                onNavigateToProfile = { /* Fase D */ }
+                onNavigateToProfile = {
+                    navController.navigate(Routes.WALLET)
+                },
+                onNavigateToWallet = {
+                    navController.navigate(Routes.WALLET)
+                },
+                onNavigateToTripHistory = {
+                    navController.navigate(Routes.TRIP_HISTORY)
+                }
             )
         }
 
@@ -197,52 +208,91 @@ fun PassengerNavGraph(
             val tripId = backStackEntry.arguments?.getString("tripId") ?: ""
             ActiveTripScreen(
                 tripId = tripId,
-                onTripCompleted = {
-                    navController.navigate(Routes.RATING_PLACEHOLDER) {
+                onTripCompleted = { driverProfileId, driverName, driverAvatarUrl ->
+                    navController.navigate(
+                        ratingRoute(tripId, driverProfileId, driverName, driverAvatarUrl)
+                    ) {
                         popUpTo(Routes.HOME)
                     }
+                },
+                onNavigateToChat = { tid ->
+                    navController.navigate(chatRoute(tid))
                 }
             )
         }
 
         // ── Calificación (Fase D) ─────────────────────────────────────────────
 
-        composable(Routes.RATING_PLACEHOLDER) {
-            RatingPlaceholderScreen(
-                onDone = {
+        composable(
+            route = Routes.RATING_PLACEHOLDER,
+            arguments = listOf(
+                navArgument("tripId") { type = NavType.StringType },
+                navArgument("driverProfileId") { type = NavType.StringType },
+                navArgument("driverName") { type = NavType.StringType },
+                navArgument("driverAvatarUrl") { type = NavType.StringType; nullable = true; defaultValue = null },
+            )
+        ) { backStackEntry ->
+            val tripId = backStackEntry.arguments?.getString("tripId") ?: ""
+            val driverProfileId = backStackEntry.arguments?.getString("driverProfileId") ?: ""
+            val driverName = Uri.decode(backStackEntry.arguments?.getString("driverName") ?: "")
+            val driverAvatarUrl = backStackEntry.arguments?.getString("driverAvatarUrl")
+                ?.let { Uri.decode(it) }
+                ?.takeIf { it.isNotBlank() && it != "no_avatar" }
+
+            RatingScreen(
+                tripId = tripId,
+                driverProfileId = driverProfileId,
+                driverName = driverName,
+                driverAvatarUrl = driverAvatarUrl,
+                onNavigateToHome = {
                     navController.navigate(Routes.HOME) {
                         popUpTo(Routes.HOME) { inclusive = true }
                     }
                 }
             )
         }
-    }
-}
 
-/** Placeholder de calificación — se implementa en Fase D */
-@Composable
-private fun RatingPlaceholderScreen(onDone: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            text = "¡Viaje completado!",
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = "La calificación del conductor estará disponible en la Fase D.",
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.height(32.dp))
-        Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
-            Text("Volver al inicio")
+        // ── Billetera ─────────────────────────────────────────────────────────
+
+        composable(Routes.WALLET) {
+            WalletScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToTopUp = { navController.navigate(Routes.TOP_UP_REQUEST) },
+            )
+        }
+
+        composable(Routes.TOP_UP_REQUEST) {
+            TopUpRequestScreen(
+                onNavigateBack = { navController.popBackStack() },
+            )
+        }
+
+        // ── Historial de viajes ───────────────────────────────────────────────
+
+        composable(Routes.TRIP_HISTORY) {
+            TripHistoryScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onRepeatTrip = { _ ->
+                    // Navigate to search_destination; the user can re-enter the destination
+                    navController.navigate(Routes.SEARCH_DESTINATION)
+                },
+            )
+        }
+
+        // ── Chat en viaje ─────────────────────────────────────────────────────
+
+        composable(
+            route = Routes.CHAT,
+            arguments = listOf(
+                navArgument("tripId") { type = NavType.StringType },
+            )
+        ) { backStackEntry ->
+            val tripId = backStackEntry.arguments?.getString("tripId") ?: ""
+            // El ChatViewModel resuelve el usuario actual desde Supabase Auth
+            ChatScreen(
+                tripId = tripId,
+                onNavigateBack = { navController.popBackStack() },
+            )
         }
     }
 }

@@ -39,6 +39,7 @@ import com.google.maps.android.compose.rememberCameraPositionState
 fun DriverStatusScreen(
     viewModel: DriverStatusViewModel = hiltViewModel(),
     onTripRequestReceived: (String) -> Unit,
+    onNavigateToEarnings: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -130,6 +131,13 @@ fun DriverStatusScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                androidx.compose.material3.OutlinedButton(
+                    onClick = onNavigateToEarnings,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Ver ganancias")
                 }
             }
         }

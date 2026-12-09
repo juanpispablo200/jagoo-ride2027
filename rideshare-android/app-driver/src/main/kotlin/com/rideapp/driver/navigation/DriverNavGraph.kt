@@ -1,20 +1,22 @@
 package com.rideapp.driver.navigation
 
 import android.net.Uri
+import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import androidx.compose.runtime.Composable
+import com.rideapp.driver.feature.active_trip.DriverActiveTripScreen
 import com.rideapp.driver.feature.auth.presentation.DriverLoginScreen
 import com.rideapp.driver.feature.auth.presentation.DriverRegisterScreen
 import com.rideapp.driver.feature.auth.presentation.PendingApprovalScreen
+import com.rideapp.driver.feature.chat.ChatScreen
+import com.rideapp.driver.feature.earnings.EarningsScreen
+import com.rideapp.driver.feature.rating.DriverRatingScreen
 import com.rideapp.driver.feature.status.DriverStatusScreen
 import com.rideapp.driver.feature.trip_request.TripRequestScreen
-import com.rideapp.driver.feature.active_trip.DriverActiveTripScreen
-import com.rideapp.driver.feature.rating.DriverRatingPlaceholderScreen
 
 private object Routes {
     const val LOGIN = "login"
@@ -24,7 +26,9 @@ private object Routes {
     const val DRIVER_STATUS = "driver_status"
     const val TRIP_REQUEST = "trip_request/{tripId}/{originAddress}/{destinationAddress}/{estimatedFare}/{vehicleType}"
     const val DRIVER_ACTIVE_TRIP = "driver_active_trip/{tripId}"
-    const val DRIVER_RATING = "driver_rating"
+    const val DRIVER_RATING = "driver_rating/{tripId}/{passengerProfileId}/{passengerName}"
+    const val EARNINGS = "earnings"
+    const val DRIVER_CHAT = "driver_chat/{tripId}"
 }
 
 fun tripRequestRoute(
@@ -36,6 +40,14 @@ fun tripRequestRoute(
 ): String = "trip_request/$tripId/${Uri.encode(originAddress)}/${Uri.encode(destinationAddress)}/$estimatedFare/$vehicleType"
 
 fun driverActiveTripRoute(tripId: String): String = "driver_active_trip/$tripId"
+
+fun driverRatingRoute(
+    tripId: String,
+    passengerProfileId: String,
+    passengerName: String,
+): String = "driver_rating/$tripId/$passengerProfileId/${Uri.encode(passengerName)}"
+
+fun driverChatRoute(tripId: String): String = "driver_chat/$tripId"
 
 @Composable
 fun DriverNavGraph(
@@ -87,8 +99,11 @@ fun DriverNavGraph(
         // HOME redirige a DRIVER_STATUS (compatibilidad con referencias existentes)
         composable(Routes.HOME) {
             DriverStatusScreen(
-                onTripRequestReceived = { tripId ->
+                onTripRequestReceived = { _ ->
                     // Sin datos de FCM aquí; la navegación real la maneja MainActivity
+                },
+                onNavigateToEarnings = {
+                    navController.navigate(Routes.EARNINGS)
                 }
             )
         }
@@ -97,8 +112,11 @@ fun DriverNavGraph(
 
         composable(Routes.DRIVER_STATUS) {
             DriverStatusScreen(
-                onTripRequestReceived = { tripId ->
+                onTripRequestReceived = { _ ->
                     // Sin datos de FCM aquí; la navegación real la maneja MainActivity
+                },
+                onNavigateToEarnings = {
+                    navController.navigate(Routes.EARNINGS)
                 }
             )
         }
@@ -149,23 +167,65 @@ fun DriverNavGraph(
             val tripId = backStackEntry.arguments?.getString("tripId") ?: ""
             DriverActiveTripScreen(
                 tripId = tripId,
-                onTripCompleted = {
-                    navController.navigate(Routes.DRIVER_RATING) {
+                onTripCompleted = { passengerProfileId, passengerName ->
+                    navController.navigate(
+                        driverRatingRoute(tripId, passengerProfileId, passengerName)
+                    ) {
                         popUpTo(Routes.DRIVER_STATUS)
                     }
+                },
+                onNavigateToChat = { tid ->
+                    navController.navigate(driverChatRoute(tid))
                 }
             )
         }
 
         // ── Calificación (Fase D) ─────────────────────────────────────────────
 
-        composable(Routes.DRIVER_RATING) {
-            DriverRatingPlaceholderScreen(
-                onDone = {
+        composable(
+            route = Routes.DRIVER_RATING,
+            arguments = listOf(
+                navArgument("tripId") { type = NavType.StringType },
+                navArgument("passengerProfileId") { type = NavType.StringType },
+                navArgument("passengerName") { type = NavType.StringType },
+            )
+        ) { backStackEntry ->
+            val tripId = backStackEntry.arguments?.getString("tripId") ?: ""
+            val passengerProfileId = backStackEntry.arguments?.getString("passengerProfileId") ?: ""
+            val passengerName = Uri.decode(backStackEntry.arguments?.getString("passengerName") ?: "")
+            DriverRatingScreen(
+                tripId = tripId,
+                passengerProfileId = passengerProfileId,
+                passengerName = passengerName,
+                onNavigateToDriverStatus = {
                     navController.navigate(Routes.DRIVER_STATUS) {
                         popUpTo(Routes.DRIVER_STATUS) { inclusive = true }
                     }
                 }
+            )
+        }
+
+        // ── Ganancias ─────────────────────────────────────────────────────────
+
+        composable(Routes.EARNINGS) {
+            EarningsScreen(
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // ── Chat en viaje ─────────────────────────────────────────────────────
+
+        composable(
+            route = Routes.DRIVER_CHAT,
+            arguments = listOf(
+                navArgument("tripId") { type = NavType.StringType },
+            )
+        ) { backStackEntry ->
+            val tripId = backStackEntry.arguments?.getString("tripId") ?: ""
+            // El ChatViewModel resuelve el usuario actual desde Supabase Auth
+            ChatScreen(
+                tripId = tripId,
+                onNavigateBack = { navController.popBackStack() },
             )
         }
     }

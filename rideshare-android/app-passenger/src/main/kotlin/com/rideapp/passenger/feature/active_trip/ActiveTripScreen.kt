@@ -50,7 +50,8 @@ import com.google.maps.android.compose.rememberCameraPositionState
 @Composable
 fun ActiveTripScreen(
     tripId: String,
-    onTripCompleted: () -> Unit,
+    onTripCompleted: (driverProfileId: String, driverName: String, driverAvatarUrl: String?) -> Unit,
+    onNavigateToChat: (tripId: String) -> Unit = {},
     viewModel: ActiveTripViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -62,7 +63,11 @@ fun ActiveTripScreen(
     LaunchedEffect(event) {
         if (event is ActiveTripEvent.TripCompleted) {
             viewModel.consumeEvent()
-            onTripCompleted()
+            onTripCompleted(
+                uiState.driverInfo.profileId,
+                uiState.driverInfo.name,
+                uiState.driverInfo.avatarUrl,
+            )
         }
     }
 
@@ -221,7 +226,7 @@ fun ActiveTripScreen(
 
                     // Chat (Fase D)
                     OutlinedButton(
-                        onClick = { /* Fase D */ },
+                        onClick = { onNavigateToChat(tripId) },
                         modifier = Modifier.weight(1f),
                     ) {
                         Icon(Icons.Default.Chat, contentDescription = null, modifier = Modifier.size(18.dp))

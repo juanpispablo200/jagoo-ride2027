@@ -9,6 +9,7 @@ import {
   DollarSign,
   Users,
   Flag,
+  CreditCard,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -19,6 +20,7 @@ const navItems = [
   { label: 'Tarifas', href: '/dashboard/fare-config', icon: DollarSign },
   { label: 'Usuarios', href: '/dashboard/users', icon: Users },
   { label: 'Reportes', href: '/dashboard/reports', icon: Flag },
+  { label: 'Recargas', href: '/dashboard/top-ups', icon: CreditCard },
 ]
 
 export default function Sidebar() {

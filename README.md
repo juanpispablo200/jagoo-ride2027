@@ -1,6 +1,6 @@
-# RideApp — Fase A
+# RideApp — Fase D ✅
 
-App de transporte de pasajeros para Loja, Ecuador. Dos servicios: **Taxi** y **Moto**. Dos apps Android nativas (pasajero y conductor) más un panel web de administración. **Fase A completada**: base de datos, autenticación, registro completo de pasajeros y conductores, y panel admin con gestión de conductores y tarifas.
+App de transporte de pasajeros para Loja, Ecuador. Dos servicios: **Taxi** y **Moto**. Dos apps Android nativas (pasajero y conductor) más un panel web de administración. **Fases A, B, C y D completadas**: el sistema está completo y funcional.
 
 ---
 
@@ -8,7 +8,7 @@ App de transporte de pasajeros para Loja, Ecuador. Dos servicios: **Taxi** y **M
 
 RideApp es un sistema de transporte urbano para la ciudad de Loja, Ecuador, con solo dos servicios: Taxi y Moto. El stack usa Android (Kotlin + Jetpack Compose) para las apps móviles, Supabase como backend completo (Auth, Postgres, Realtime, Storage) y Next.js 14 para el panel de administración web.
 
-**Estado actual: Fase A completada.** Están listos el esquema de base de datos con 15 migraciones SQL, las políticas RLS, los triggers, el seed inicial de tarifas, las dos apps Android con login y registro, y el panel admin con aprobación de conductores y configuración de tarifas. No se ha avanzado a la Fase B.
+**Estado actual: Fase D completada.** El sistema completo está listo: esquema de base de datos, autenticación, registro, flujo de viaje end-to-end, calificaciones mutuas, billetera, historial de viajes, chat en tiempo real, notificaciones FCM y panel admin completo.
 
 ---
 
@@ -193,10 +193,59 @@ Confirma cada punto antes de avanzar a la Fase B:
 
 | Fase | Qué se construye |
 |---|---|
-| **Fase A (actual) ✅** | Base de datos, auth, registro completo, panel admin básico |
-| **Fase B** | Google Maps, pedir viaje, selección Taxi/Moto, cálculo de tarifa |
-| **Fase C** | App del conductor completa, asignación en tiempo real, FCM, estados del viaje |
-| **Fase D** | Calificaciones, billetera, historial, panel admin completo |
+| **Fase A ✅** | Base de datos, auth, registro completo, panel admin básico |
+| **Fase B ✅** | Google Maps, pedir viaje, selección Taxi/Moto, cálculo de tarifa |
+| **Fase C ✅** | App del conductor completa, asignación en tiempo real, FCM, estados del viaje |
+| **Fase D ✅** | Calificaciones, billetera, historial, panel admin completo |
+
+El proyecto está **completo**. Para desplegarlo a producción consulta la sección de credenciales y Firebase.
+
+---
+
+## Verificación Fase D
+
+- [ ] Calificación pasajero → conductor funciona (INSERT en ratings)
+- [ ] Calificación conductor → pasajero funciona
+- [ ] Billetera muestra saldo y transacciones
+- [ ] Solicitud de recarga crea registro en top_up_requests
+- [ ] Admin puede aprobar/rechazar recargas
+- [ ] Historial de viajes muestra lista paginada
+- [ ] Chat en viaje funciona en tiempo real (Broadcast)
+- [ ] Notificación FCM al pasajero cuando conductor acepta
+- [ ] Notificación FCM al pasajero cuando conductor llega
+- [ ] Notificación FCM al pasajero cuando viaje completa
+- [ ] Panel admin: trips con filtros y Realtime
+- [ ] Panel admin: usuarios con desactivar cuenta
+- [ ] Panel admin: reportes con cambio de estado
+- [ ] Panel admin: recargas pendientes aprobables
+- [ ] Panel admin: dashboard con métricas en tiempo real
+
+---
+
+## Configurar Firebase
+
+### Pasos para obtener google-services.json
+1. Ve a https://console.firebase.google.com/
+2. Crea un nuevo proyecto o usa uno existente.
+3. Ve a Configuración del proyecto → Tus apps.
+4. Para app-passenger:
+   - Haz clic en 'Agregar app' → Android.
+   - Package name: `com.rideapp.passenger`
+   - Descarga `google-services.json`.
+   - Cópialo a `rideshare-android/app-passenger/google-services.json`.
+5. Para app-driver:
+   - Haz clic en 'Agregar app' → Android.
+   - Package name: `com.rideapp.driver`
+   - Descarga `google-services.json`.
+   - Cópialo a `rideshare-android/app-driver/google-services.json`.
+6. Habilita Firebase Cloud Messaging (FCM) en tu proyecto Firebase.
+
+### Pasos para obtener FIREBASE_SERVICE_ACCOUNT_JSON
+1. En Firebase Console → Configuración del proyecto → Cuentas de servicio.
+2. Haz clic en 'Generar nueva clave privada'.
+3. Descarga el archivo JSON.
+4. En Supabase: Dashboard → Edge Functions → Secrets.
+5. Agrega variable: `FIREBASE_SERVICE_ACCOUNT_JSON` = (contenido completo del JSON descargado).
 
 ---
 

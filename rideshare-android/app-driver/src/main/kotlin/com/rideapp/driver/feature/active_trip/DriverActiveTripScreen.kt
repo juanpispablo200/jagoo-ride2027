@@ -39,7 +39,8 @@ import com.google.maps.android.compose.rememberCameraPositionState
 @Composable
 fun DriverActiveTripScreen(
     tripId: String,
-    onTripCompleted: () -> Unit,
+    onTripCompleted: (passengerProfileId: String, passengerName: String) -> Unit,
+    onNavigateToChat: (tripId: String) -> Unit = {},
     viewModel: DriverActiveTripViewModel = hiltViewModel(),
 ) {
     LaunchedEffect(tripId) { viewModel.loadTrip(tripId) }
@@ -50,7 +51,7 @@ fun DriverActiveTripScreen(
     LaunchedEffect(event) {
         if (event is DriverActiveTripEvent.TripCompleted) {
             viewModel.consumeEvent()
-            onTripCompleted()
+            onTripCompleted(uiState.passengerProfileId, uiState.passengerName)
         }
     }
 
@@ -161,6 +162,14 @@ fun DriverActiveTripScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                }
+
+                // Botón Chat
+                androidx.compose.material3.OutlinedButton(
+                    onClick = { onNavigateToChat(tripId) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Chat con el pasajero")
                 }
             }
         }

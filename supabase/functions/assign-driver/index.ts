@@ -29,13 +29,17 @@ async function getFcmAccessToken(serviceAccount: Record<string, string>): Promis
     false,
     ['sign']
   )
+  // Base64URL: RFC 7519 exige + → -, / → _, sin padding =
+  const toBase64Url = (str: string): string =>
+    btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+
   // Crear JWT
-  const header = btoa(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))
-  const body = btoa(JSON.stringify(payload))
+  const header = toBase64Url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))
+  const body = toBase64Url(JSON.stringify(payload))
   const signingInput = `${header}.${body}`
   const encoder = new TextEncoder()
   const signature = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', cryptoKey, encoder.encode(signingInput))
-  const jwt = `${signingInput}.${btoa(String.fromCharCode(...new Uint8Array(signature)))}`
+  const jwt = `${signingInput}.${toBase64Url(String.fromCharCode(...new Uint8Array(signature)))}`
   // Intercambiar JWT por access token
   const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
@@ -146,10 +150,53 @@ async function findAndAssignDriver(supabase: ReturnType<typeof createClient>, tr
     // Verificar si fue aceptado
     const { data: updatedTrip } = await supabase
       .from('trips')
-      .select('status')
+      .select('status, passenger_id')
       .eq('id', tripId)
       .single()
-    if (updatedTrip?.status !== 'requested') return true
+    if (updatedTrip?.status !== 'requested') {
+      // Notificar al pasajero que el conductor está en camino
+      if (updatedTrip?.passenger_id) {
+        const { data: passengerProfile } = await supabase
+          .from('profiles')
+          .select('fcm_token, full_name')
+          .eq('id', updatedTrip.passenger_id)
+          .single()
+
+        if (passengerProfile?.fcm_token) {
+          try {
+            const accessToken = await getFcmAccessToken(serviceAccount)
+            const projectId = serviceAccount.project_id
+            await fetch(
+              `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`,
+              {
+                method: 'POST',
+                headers: {
+                  'Authorization': `Bearer ${accessToken}`,
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                  message: {
+                    token: passengerProfile.fcm_token,
+                    notification: {
+                      title: 'Conductor en camino',
+                      body: `Tu conductor ${driver.full_name ?? ''} está en camino.`,
+                    },
+                    data: {
+                      type: 'trip_accepted',
+                      trip_id: tripId,
+                    },
+                    android: { priority: 'high' },
+                  },
+                }),
+              }
+            )
+          } catch (err) {
+            console.error('Error notificando al pasajero:', err)
+          }
+        }
+      }
+      return true
+    }
 
     // Marcar como timeout
     await supabase.from('trip_assignments').update({
