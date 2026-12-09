@@ -1,0 +1,65 @@
+package com.rideapp.driver.di
+
+import android.content.Context
+import com.rideapp.core.data.local.preferences.SessionPreferences
+import com.rideapp.core.data.remote.createSupabaseClient
+import com.rideapp.core.data.repository.AuthRepositoryImpl
+import com.rideapp.core.domain.repository.AuthRepository
+import com.rideapp.core.domain.usecase.auth.GetCurrentUserUseCase
+import com.rideapp.core.domain.usecase.auth.ResetPasswordUseCase
+import com.rideapp.core.domain.usecase.auth.SignInUseCase
+import com.rideapp.core.domain.usecase.auth.SignOutUseCase
+import com.rideapp.core.domain.usecase.auth.SignUpDriverUseCase
+import com.rideapp.core.domain.usecase.auth.SignUpPassengerUseCase
+import com.rideapp.driver.BuildConfig
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import io.github.jan.supabase.SupabaseClient
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object AppModule {
+
+    @Provides
+    @Singleton
+    fun provideSupabaseClient(): SupabaseClient =
+        createSupabaseClient(
+            supabaseUrl = BuildConfig.SUPABASE_URL,
+            supabaseKey = BuildConfig.SUPABASE_ANON_KEY
+        )
+
+    @Provides
+    @Singleton
+    fun provideSessionPreferences(@ApplicationContext context: Context): SessionPreferences =
+        SessionPreferences(context)
+
+    @Provides
+    @Singleton
+    fun provideAuthRepository(
+        supabase: SupabaseClient,
+        sessionPreferences: SessionPreferences,
+        @ApplicationContext context: Context
+    ): AuthRepository = AuthRepositoryImpl(supabase, sessionPreferences, context)
+
+    @Provides
+    fun provideSignInUseCase(repo: AuthRepository) = SignInUseCase(repo)
+
+    @Provides
+    fun provideSignUpDriverUseCase(repo: AuthRepository) = SignUpDriverUseCase(repo)
+
+    @Provides
+    fun provideSignUpPassengerUseCase(repo: AuthRepository) = SignUpPassengerUseCase(repo)
+
+    @Provides
+    fun provideSignOutUseCase(repo: AuthRepository) = SignOutUseCase(repo)
+
+    @Provides
+    fun provideGetCurrentUserUseCase(repo: AuthRepository) = GetCurrentUserUseCase(repo)
+
+    @Provides
+    fun provideResetPasswordUseCase(repo: AuthRepository) = ResetPasswordUseCase(repo)
+}

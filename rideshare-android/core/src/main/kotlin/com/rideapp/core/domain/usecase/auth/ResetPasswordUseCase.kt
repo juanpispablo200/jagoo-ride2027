@@ -1,0 +1,12 @@
+package com.rideapp.core.domain.usecase.auth
+
+import com.rideapp.core.domain.model.AuthResult
+import com.rideapp.core.domain.repository.AuthRepository
+import javax.inject.Inject
+
+class ResetPasswordUseCase @Inject constructor(
+    private val repository: AuthRepository
+) {
+    suspend operator fun invoke(email: String): AuthResult<Unit> =
+        repository.resetPassword(email)
+}

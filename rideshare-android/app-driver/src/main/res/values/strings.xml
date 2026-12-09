@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RideApp Conductor</string>
+
+    <!-- Auth -->
+    <string name="login_title">Iniciar sesión — Conductor</string>
+    <string name="register_step1_title">Registro de conductor — Paso 1 de 2</string>
+    <string name="register_step2_title">Registro de conductor — Paso 2 de 2</string>
+    <string name="pending_title">Cuenta en revisión</string>
+
+    <!-- Fields -->
+    <string name="field_email">Email</string>
+    <string name="field_password">Contraseña</string>
+    <string name="field_confirm_password">Confirmar contraseña</string>
+    <string name="field_full_name">Nombre completo</string>
+    <string name="field_phone">Teléfono</string>
+    <string name="field_plate">Placa</string>
+    <string name="field_brand">Marca del vehículo</string>
+    <string name="field_model">Modelo</string>
+    <string name="field_year">Año (opcional)</string>
+    <string name="field_color">Color (opcional)</string>
+
+    <!-- Buttons -->
+    <string name="btn_login">Iniciar sesión</string>
+    <string name="btn_next">Siguiente</string>
+    <string name="btn_back">Atrás</string>
+    <string name="btn_register">Registrarme</string>
+    <string name="btn_logout">Cerrar sesión</string>
+
+    <!-- Document upload -->
+    <string name="btn_upload_cedula">Subir cédula</string>
+    <string name="btn_upload_license">Subir licencia de conducir</string>
+    <string name="btn_upload_vehicle">Subir foto del vehículo</string>
+
+    <!-- Messages -->
+    <string name="pending_message">Tu solicitud está siendo revisada por nuestro equipo. Te notificaremos por email cuando tu cuenta sea aprobada.</string>
+    <string name="error_blocked">Tu cuenta ha sido bloqueada. Contacta soporte</string>
+    <string name="error_passenger_app">Usa la app de pasajeros</string>
+
+    <!-- Vehicle types -->
+    <string name="vehicle_taxi">Taxi</string>
+    <string name="vehicle_moto">Moto</string>
+</resources>
