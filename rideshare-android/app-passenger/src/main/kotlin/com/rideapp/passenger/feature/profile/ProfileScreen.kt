@@ -1,34 +1,44 @@
 package com.rideapp.passenger.feature.profile
 
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AccountBalance
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -36,21 +46,41 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.rideapp.core.ui.theme.BackgroundLight
+import com.rideapp.core.ui.theme.BorderSubtle
+import com.rideapp.core.ui.theme.ErrorColor
+import com.rideapp.core.ui.theme.OnBackgroundLight
+import com.rideapp.core.ui.theme.Primary
+import com.rideapp.core.ui.theme.PrimaryContainer
+import com.rideapp.core.ui.theme.TaxiAmber
+import com.rideapp.core.ui.theme.TextSecondary
+import com.rideapp.passenger.ui.PassengerTab
+import com.rideapp.passenger.ui.RideAppBottomBar
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     onNavigateBack: () -> Unit,
     onNavigateToWallet: () -> Unit,
     onNavigateToHistory: () -> Unit,
     onSignedOut: () -> Unit,
+    onSelectTab: (PassengerTab) -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
     var showReportDialog by remember { mutableStateOf(false) }
+    var showEditDialog by remember { mutableStateOf(false) }
+    var showSafetyDialog by remember { mutableStateOf(false) }
     var reportDescription by remember { mutableStateOf("") }
 
     LaunchedEffect(uiState.signedOut) {
@@ -58,138 +88,340 @@ fun ProfileScreen(
     }
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Mi Perfil") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
-                    }
-                }
+        containerColor = BackgroundLight,
+        bottomBar = {
+            RideAppBottomBar(
+                selectedTab = PassengerTab.ACCOUNT,
+                onSelectTab = onSelectTab,
             )
         }
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(BackgroundLight)
                 .padding(padding)
-                .padding(16.dp)
+                .padding(horizontal = 20.dp)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            if (uiState.email.isNotBlank()) {
-                Text(
-                    text = uiState.email,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Spacer(Modifier.height(14.dp))
+
+            // ── Cabecera: Nombre grande + Avatar circular (estilo captura Cuenta) ──
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = uiState.fullName.ifBlank { "Mi cuenta" },
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 28.sp,
+                            lineHeight = 34.sp,
+                        ),
+                        color = OnBackgroundLight,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = Color.White,
+                            border = BorderStroke(1.dp, BorderSubtle),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Icon(
+                                    Icons.Default.Star,
+                                    contentDescription = null,
+                                    tint = TaxiAmber,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                                Text("5,0", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = OnBackgroundLight)
+                            }
+                        }
+                        if (uiState.email.isNotBlank()) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = PrimaryContainer,
+                            ) {
+                                Text(
+                                    text = "Pasajero",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Primary,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(Modifier.width(12.dp))
+
+                Surface(
+                    shape = CircleShape,
+                    color = PrimaryContainer,
+                    border = BorderStroke(2.dp, Color.White),
+                    modifier = Modifier.size(68.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = "Perfil",
+                            tint = Primary,
+                            modifier = Modifier.size(34.dp),
+                        )
+                    }
+                }
+            }
+
+            // ── Grilla 2x2: Ayuda, Billetera, Seguridad, Editar perfil ────────
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                AccountTile(
+                    label = "Ayuda",
+                    icon = Icons.Default.HelpOutline,
+                    onClick = { showReportDialog = true },
+                    modifier = Modifier.weight(1f),
+                )
+                AccountTile(
+                    label = "Billetera",
+                    icon = Icons.Default.AccountBalanceWallet,
+                    onClick = onNavigateToWallet,
+                    modifier = Modifier.weight(1f),
                 )
             }
 
-            OutlinedTextField(
-                value = uiState.fullName,
-                onValueChange = viewModel::onFullNameChanged,
-                label = { Text("Nombre completo") },
-                singleLine = true,
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-            )
-
-            OutlinedTextField(
-                value = uiState.phone,
-                onValueChange = viewModel::onPhoneChanged,
-                label = { Text("Teléfono") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Button(
-                onClick = { viewModel.saveProfile() },
-                enabled = !uiState.isSaving,
-                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(if (uiState.isSaving) "Guardando..." else "Guardar cambios")
+                AccountTile(
+                    label = "Seguridad",
+                    icon = Icons.Default.Security,
+                    onClick = { showSafetyDialog = true },
+                    modifier = Modifier.weight(1f),
+                )
+                AccountTile(
+                    label = "Editar datos",
+                    icon = Icons.Default.Edit,
+                    onClick = { showEditDialog = true },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            // ── Tarjeta "RideApp Saldo" (como Uber Saldo $6,00) ───────────────
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = Color.White,
+                border = BorderStroke(1.dp, BorderSubtle),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable(onClick = onNavigateToWallet),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 18.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column {
+                        Text(
+                            text = "RideApp Saldo",
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = OnBackgroundLight,
+                        )
+                        Text(
+                            text = "Toca para ver movimientos o recargar",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary,
+                        )
+                    }
+                    Text(
+                        text = "\$%.2f".format(uiState.walletBalance),
+                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                        color = Primary,
+                    )
+                }
             }
 
             uiState.message?.let { msg ->
-                Text(text = msg, color = MaterialTheme.colorScheme.primary)
+                Surface(shape = RoundedCornerShape(12.dp), color = PrimaryContainer) {
+                    Text(
+                        text = msg,
+                        color = Primary,
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                    )
+                }
             }
             uiState.error?.let { err ->
-                Text(text = err, color = MaterialTheme.colorScheme.error)
+                Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFFFDECEC)) {
+                    Text(
+                        text = err,
+                        color = ErrorColor,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                    )
+                }
             }
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+            Spacer(Modifier.height(4.dp))
 
             OutlinedButton(
-                onClick = onNavigateToWallet,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(Icons.Default.AccountBalance, contentDescription = null)
-                Spacer(modifier = Modifier.padding(4.dp))
-                Text("Mi Billetera")
-            }
-
-            OutlinedButton(
-                onClick = onNavigateToHistory,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(Icons.Default.History, contentDescription = null)
-                Spacer(modifier = Modifier.padding(4.dp))
-                Text("Historial de viajes")
-            }
-
-            OutlinedButton(
-                onClick = { showReportDialog = true },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(Icons.Default.Flag, contentDescription = null)
-                Spacer(modifier = Modifier.padding(4.dp))
-                Text("Reportar un problema")
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(
                 onClick = { viewModel.signOut() },
                 enabled = !uiState.isLoading,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, ErrorColor.copy(alpha = 0.45f)),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = ErrorColor),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
             ) {
-                Icon(Icons.Default.Logout, contentDescription = null)
-                Spacer(modifier = Modifier.padding(4.dp))
-                Text("Cerrar sesión")
+                Icon(Icons.Default.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Cerrar sesión", fontWeight = FontWeight.SemiBold)
             }
+
+            Spacer(Modifier.height(16.dp))
         }
+    }
+
+    if (showEditDialog) {
+        AlertDialog(
+            onDismissRequest = { showEditDialog = false },
+            title = { Text("Editar mis datos") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = uiState.fullName,
+                        onValueChange = viewModel::onFullNameChanged,
+                        label = { Text("Nombre completo") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = uiState.phone,
+                        onValueChange = viewModel::onPhoneChanged,
+                        label = { Text("Teléfono") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = !uiState.isSaving,
+                    onClick = {
+                        viewModel.saveProfile()
+                        showEditDialog = false
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Primary),
+                ) { Text("Guardar") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showEditDialog = false }) { Text("Cancelar") }
+            },
+        )
     }
 
     if (showReportDialog) {
         AlertDialog(
             onDismissRequest = { showReportDialog = false },
-            title = { Text("Reportar un problema") },
+            title = { Text("Ayuda y reportes") },
             text = {
                 OutlinedTextField(
                     value = reportDescription,
                     onValueChange = { reportDescription = it },
-                    label = { Text("Describe lo sucedido") },
+                    label = { Text("Describe tu problema (mín. 10 caracteres)") },
                     minLines = 3,
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
             confirmButton = {
-                TextButton(
+                Button(
                     enabled = !uiState.isSubmittingReport && reportDescription.trim().length >= 10,
                     onClick = {
                         viewModel.submitReport(type = "other", description = reportDescription)
                         reportDescription = ""
                         showReportDialog = false
-                    }
-                ) {
-                    Text("Enviar")
-                }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Primary),
+                ) { Text("Enviar") }
             },
             dismissButton = {
-                TextButton(onClick = { showReportDialog = false }) {
-                    Text("Cancelar")
-                }
-            }
+                TextButton(onClick = { showReportDialog = false }) { Text("Cancelar") }
+            },
         )
+    }
+
+    if (showSafetyDialog) {
+        AlertDialog(
+            onDismissRequest = { showSafetyDialog = false },
+            title = { Text("Centro de seguridad") },
+            text = {
+                Text(
+                    "En caso de emergencia durante un viaje en Loja puedes llamar directo al ECU 911 o reportar un incidente al administrador."
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showSafetyDialog = false
+                        context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:911")))
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = ErrorColor),
+                ) { Text("Llamar al 911") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSafetyDialog = false }) { Text("Cerrar") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun AccountTile(
+    label: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier
+            .height(64.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
+        color = Color.White,
+        border = BorderStroke(1.dp, BorderSubtle),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(icon, contentDescription = label, tint = Primary, modifier = Modifier.size(22.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                color = OnBackgroundLight,
+            )
+        }
     }
 }

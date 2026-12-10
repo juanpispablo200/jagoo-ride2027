@@ -6,6 +6,7 @@ import com.rideapp.core.domain.model.AuthResult
 import com.rideapp.core.domain.usecase.auth.GetCurrentUserUseCase
 import com.rideapp.core.domain.usecase.auth.SignOutUseCase
 import com.rideapp.core.domain.usecase.report.SubmitReportUseCase
+import com.rideapp.core.domain.usecase.wallet.GetWalletBalanceUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
@@ -24,6 +25,7 @@ data class ProfileUiState(
     val fullName: String = "",
     val phone: String = "",
     val email: String = "",
+    val walletBalance: Double = 0.0,
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
     val isSubmittingReport: Boolean = false,
@@ -37,6 +39,7 @@ class ProfileViewModel @Inject constructor(
     private val getCurrentUserUseCase: GetCurrentUserUseCase,
     private val signOutUseCase: SignOutUseCase,
     private val submitReportUseCase: SubmitReportUseCase,
+    private val getWalletBalanceUseCase: GetWalletBalanceUseCase,
     private val supabase: SupabaseClient,
 ) : ViewModel() {
 
@@ -54,6 +57,11 @@ class ProfileViewModel @Inject constructor(
                         isLoading = false,
                     )
                 }
+            }
+        }
+        viewModelScope.launch {
+            getWalletBalanceUseCase().onSuccess { balance ->
+                _uiState.update { it.copy(walletBalance = balance) }
             }
         }
     }

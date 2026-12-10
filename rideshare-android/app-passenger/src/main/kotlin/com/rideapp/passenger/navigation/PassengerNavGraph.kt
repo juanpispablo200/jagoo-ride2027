@@ -21,9 +21,11 @@ import com.rideapp.passenger.feature.rating.RatingScreen
 import com.rideapp.passenger.feature.search_destination.SearchDestinationScreen
 import com.rideapp.passenger.feature.searching_driver.SearchingDriverScreen
 import com.rideapp.passenger.feature.select_service.SelectServiceScreen
+import com.rideapp.passenger.feature.services.ServicesScreen
 import com.rideapp.passenger.feature.trip_history.TripHistoryScreen
 import com.rideapp.passenger.feature.wallet.TopUpRequestScreen
 import com.rideapp.passenger.feature.wallet.WalletScreen
+import com.rideapp.passenger.ui.PassengerTab
 
 private object Routes {
     const val WELCOME = "welcome"
@@ -32,6 +34,7 @@ private object Routes {
     const val REGISTER_WITH_PHONE = "register/{presetPhone}"
     const val FORGOT_PASSWORD = "forgot_password"
     const val HOME = "home"
+    const val OPTIONS = "options"
     const val SEARCH_DESTINATION = "search_destination"
     const val SEARCH_DESTINATION_WITH_PRESET = "search_destination/{presetDestination}"
     const val CONFIRM_PICKUP = "confirm_pickup/{destinationLat}/{destinationLng}/{destinationName}"
@@ -73,6 +76,20 @@ fun searchDestinationWithPresetRoute(presetDestination: String): String =
 fun PassengerNavGraph(
     navController: NavHostController = rememberNavController()
 ) {
+    val navigateToTab: (PassengerTab) -> Unit = { tab ->
+        val route = when (tab) {
+            PassengerTab.HOME -> Routes.HOME
+            PassengerTab.OPTIONS -> Routes.OPTIONS
+            PassengerTab.ACTIVITY -> Routes.TRIP_HISTORY
+            PassengerTab.ACCOUNT -> Routes.PROFILE
+        }
+        navController.navigate(route) {
+            popUpTo(Routes.HOME) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = Routes.WELCOME
@@ -144,20 +161,30 @@ fun PassengerNavGraph(
             )
         }
 
-        // ── Home ──────────────────────────────────────────────────────────────
+        // ── Home (Inicio) ────────────────────────────────────────────────────
 
         composable(Routes.HOME) {
             HomeScreen(
                 onNavigateToSearch = { navController.navigate(Routes.SEARCH_DESTINATION) },
-                onNavigateToProfile = {
-                    navController.navigate(Routes.PROFILE)
+                onNavigateToSearchWithPreset = { preset ->
+                    navController.navigate(searchDestinationWithPresetRoute(preset))
                 },
-                onNavigateToWallet = {
-                    navController.navigate(Routes.WALLET)
-                },
-                onNavigateToTripHistory = {
-                    navController.navigate(Routes.TRIP_HISTORY)
-                }
+                onNavigateToProfile = { navigateToTab(PassengerTab.ACCOUNT) },
+                onNavigateToWallet = { navController.navigate(Routes.WALLET) },
+                onNavigateToTripHistory = { navigateToTab(PassengerTab.ACTIVITY) },
+                onSelectTab = navigateToTab,
+            )
+        }
+
+        // ── Opciones (Taxi / Moto) ───────────────────────────────────────────
+
+        composable(Routes.OPTIONS) {
+            ServicesScreen(
+                onRequestTaxi = { navController.navigate(Routes.SEARCH_DESTINATION) },
+                onRequestMoto = { navController.navigate(Routes.SEARCH_DESTINATION) },
+                onNavigateToWallet = { navController.navigate(Routes.WALLET) },
+                onNavigateToHistory = { navigateToTab(PassengerTab.ACTIVITY) },
+                onSelectTab = navigateToTab,
             )
         }
 
@@ -327,7 +354,7 @@ fun PassengerNavGraph(
             )
         }
 
-        // ── Historial de viajes ───────────────────────────────────────────────
+        // ── Historial de viajes (Actividad) ──────────────────────────────────
 
         composable(Routes.TRIP_HISTORY) {
             TripHistoryScreen(
@@ -339,6 +366,7 @@ fun PassengerNavGraph(
                         navController.navigate(Routes.SEARCH_DESTINATION)
                     }
                 },
+                onSelectTab = navigateToTab,
             )
         }
 
@@ -348,12 +376,13 @@ fun PassengerNavGraph(
             ProfileScreen(
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateToWallet = { navController.navigate(Routes.WALLET) },
-                onNavigateToHistory = { navController.navigate(Routes.TRIP_HISTORY) },
+                onNavigateToHistory = { navigateToTab(PassengerTab.ACTIVITY) },
                 onSignedOut = {
-                    navController.navigate(Routes.LOGIN) {
+                    navController.navigate(Routes.WELCOME) {
                         popUpTo(0) { inclusive = true }
                     }
                 },
+                onSelectTab = navigateToTab,
             )
         }
 
