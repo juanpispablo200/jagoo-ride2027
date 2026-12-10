@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.PolyUtil
 import com.rideapp.core.domain.model.PaymentMethod
 import com.rideapp.core.domain.model.TripCreationData
@@ -24,6 +25,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.math.asin
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.pow
+import kotlin.math.round
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 sealed class SelectServiceNavEvent {
     data class GoToSearchingDriver(val tripId: String) : SelectServiceNavEvent()
@@ -36,23 +44,32 @@ class SelectServiceViewModel @Inject constructor(
     private val calculateFareUseCase: CalculateFareUseCase,
     private val getWalletBalanceUseCase: GetWalletBalanceUseCase,
     private val createTripUseCase: CreateTripUseCase,
-    private val directionsApiService: DirectionsApiService
+    private val directionsApiService: DirectionsApiService,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(SelectServiceUiState())
+    val pickupLat: Double = savedStateHandle.get<Float>("pickupLat")?.toDouble() ?: -3.9985
+    val pickupLng: Double = savedStateHandle.get<Float>("pickupLng")?.toDouble() ?: -79.2047
+    val pickupAddress: String = Uri.decode(savedStateHandle.get<String>("pickupAddress") ?: "")
+    val destLat: Double = savedStateHandle.get<Float>("destinationLat")?.toDouble() ?: -4.0176
+    val destLng: Double = savedStateHandle.get<Float>("destinationLng")?.toDouble() ?: -79.2059
+    val destName: String = Uri.decode(savedStateHandle.get<String>("destinationName") ?: "")
+    private val preferredVehicle: String = savedStateHandle.get<String>("preferredVehicle") ?: "taxi"
+
+    private val _uiState = MutableStateFlow(
+        SelectServiceUiState(
+            selectedTier = if (preferredVehicle == "moto") RideTier.MOTO else RideTier.TAXI,
+        )
+    )
     val uiState: StateFlow<SelectServiceUiState> = _uiState.asStateFlow()
 
     private val _navEvent = MutableSharedFlow<SelectServiceNavEvent>()
     val navEvent: SharedFlow<SelectServiceNavEvent> = _navEvent.asSharedFlow()
 
-    val pickupLat: Double = savedStateHandle.get<Float>("pickupLat")?.toDouble() ?: 0.0
-    val pickupLng: Double = savedStateHandle.get<Float>("pickupLng")?.toDouble() ?: 0.0
-    val pickupAddress: String = Uri.decode(savedStateHandle.get<String>("pickupAddress") ?: "")
-    val destLat: Double = savedStateHandle.get<Float>("destinationLat")?.toDouble() ?: 0.0
-    val destLng: Double = savedStateHandle.get<Float>("destinationLng")?.toDouble() ?: 0.0
-    val destName: String = Uri.decode(savedStateHandle.get<String>("destinationName") ?: "")
-
     init {
+        loadData()
+    }
+
+    fun retryLoad() {
         loadData()
     }
 
@@ -60,80 +77,93 @@ class SelectServiceViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
 
-            // Cargar en paralelo: ruta, tarifas y saldo
             val directionsDeferred = async {
-                directionsApiService.getDirections(pickupLat, pickupLng, destLat, destLng)
+                runCatching {
+                    directionsApiService.getDirections(pickupLat, pickupLng, destLat, destLng)
+                }.getOrElse { Result.failure(it) }
             }
-            val fareConfigDeferred = async { getFareConfigUseCase() }
-            val walletDeferred = async { getWalletBalanceUseCase() }
+            val fareConfigDeferred = async { runCatching { getFareConfigUseCase() }.getOrElse { Result.failure(it) } }
+            val walletDeferred = async { runCatching { getWalletBalanceUseCase() }.getOrElse { Result.failure(it) } }
 
             val directionsResult = directionsDeferred.await()
-            val fareConfigResult = fareConfigDeferred.await()
-            val walletResult = walletDeferred.await()
+            fareConfigDeferred.await()
+            val walletBalance = walletDeferred.await().getOrElse { 0.0 }
 
-            if (directionsResult.isFailure || fareConfigResult.isFailure) {
-                _uiState.update {
-                    it.copy(isLoading = false, error = "No se pudo cargar la información de la ruta")
-                }
-                return@launch
-            }
+            val fallbackDistKm = max(0.8, haversineKm(pickupLat, pickupLng, destLat, destLng) * 1.25)
+            val fallbackDurationMin = max(3.0, fallbackDistKm * 2.8)
 
-            val directions = directionsResult.getOrThrow()
-            // PolyUtil.decode returns List<com.google.android.gms.maps.model.LatLng> directly
-            val routePoints = PolyUtil.decode(directions.encodedPolyline)
+            val (routePoints, distanceKm, durationMin) = directionsResult.fold(
+                onSuccess = { dir ->
+                    val decoded = runCatching { PolyUtil.decode(dir.encodedPolyline) }
+                        .getOrElse { emptyList() }
+                        .ifEmpty { listOf(LatLng(pickupLat, pickupLng), LatLng(destLat, destLng)) }
+                    Triple(
+                        decoded,
+                        dir.distanceKm.takeIf { it > 0.0 } ?: fallbackDistKm,
+                        dir.durationMin.takeIf { it > 0.0 } ?: fallbackDurationMin,
+                    )
+                },
+                onFailure = {
+                    Triple(
+                        listOf(LatLng(pickupLat, pickupLng), LatLng(destLat, destLng)),
+                        fallbackDistKm,
+                        fallbackDurationMin,
+                    )
+                },
+            )
 
-            val distanceKm = directions.distanceKm
-            val durationMin = directions.durationMin
-            val walletBalance = walletResult.getOrElse { 0.0 }
+            val taxiFare = calculateFareUseCase(VehicleType.TAXI, distanceKm, durationMin)
+                .getOrNull()
+                ?: roundCurrency(max(3.00, 1.50 + distanceKm * 0.70 + durationMin * 0.12))
 
-            // Calcular tarifas
-            val taxiFareResult = calculateFareUseCase(VehicleType.TAXI, distanceKm, durationMin)
-            val motoFareResult = calculateFareUseCase(VehicleType.MOTO, distanceKm, durationMin)
+            val motoFare = calculateFareUseCase(VehicleType.MOTO, distanceKm, durationMin)
+                .getOrNull()
+                ?: roundCurrency(max(2.00, 1.00 + distanceKm * 0.50 + durationMin * 0.08))
+
+            val taxiPlusFare = roundCurrency(taxiFare * 1.22)
 
             _uiState.update {
                 it.copy(
                     isLoading = false,
+                    error = null,
                     routePoints = routePoints,
                     distanceKm = distanceKm,
                     durationMin = durationMin,
-                    taxiFare = taxiFareResult.getOrNull(),
-                    motoFare = motoFareResult.getOrNull(),
-                    walletBalance = walletBalance
+                    taxiFare = taxiFare,
+                    taxiPlusFare = taxiPlusFare,
+                    motoFare = motoFare,
+                    walletBalance = walletBalance,
                 )
             }
         }
     }
 
-    fun onServiceSelected(vehicleType: VehicleType) {
-        _uiState.update { it.copy(selectedVehicleType = vehicleType) }
+    fun onTierSelected(tier: RideTier) {
+        _uiState.update { it.copy(selectedTier = tier, error = null) }
     }
 
     fun onPaymentMethodSelected(method: PaymentMethod) {
-        _uiState.update { it.copy(selectedPaymentMethod = method) }
+        _uiState.update { it.copy(selectedPaymentMethod = method, error = null) }
     }
 
     fun onConfirm() {
         val state = _uiState.value
-        val vehicleType = state.selectedVehicleType ?: return
-        val fare = when (vehicleType) {
-            VehicleType.TAXI -> state.taxiFare
-            VehicleType.MOTO -> state.motoFare
-        } ?: return
+        val fare = state.selectedFare ?: return
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isCreatingTrip = true) }
+            _uiState.update { it.copy(isCreatingTrip = true, error = null) }
             val data = TripCreationData(
-                vehicleType = vehicleType,
+                vehicleType = state.selectedVehicleType,
                 originLat = pickupLat,
                 originLng = pickupLng,
-                originAddress = pickupAddress,
+                originAddress = pickupAddress.ifBlank { "Ubicación actual · Loja" },
                 destinationLat = destLat,
                 destinationLng = destLng,
-                destinationAddress = destName,
+                destinationAddress = destName.ifBlank { "Destino en Loja" },
                 estimatedDistanceKm = state.distanceKm,
                 estimatedDurationMin = state.durationMin,
                 calculatedFare = fare,
-                paymentMethod = state.selectedPaymentMethod
+                paymentMethod = state.selectedPaymentMethod,
             )
             createTripUseCase(data)
                 .onSuccess { trip ->
@@ -142,9 +172,23 @@ class SelectServiceViewModel @Inject constructor(
                 }
                 .onFailure { e ->
                     _uiState.update {
-                        it.copy(isCreatingTrip = false, error = "No se pudo crear el viaje: ${e.message}")
+                        it.copy(
+                            isCreatingTrip = false,
+                            error = "No se pudo solicitar el viaje: ${e.message ?: "intenta nuevamente"}",
+                        )
                     }
                 }
         }
     }
+
+    private fun haversineKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+        val r = 6371.0
+        val dLat = Math.toRadians(lat2 - lat1)
+        val dLon = Math.toRadians(lon2 - lon1)
+        val a = sin(dLat / 2).pow(2) +
+            cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sin(dLon / 2).pow(2)
+        return 2 * r * asin(sqrt(a.coerceIn(0.0, 1.0)))
+    }
+
+    private fun roundCurrency(value: Double): Double = round(value * 100.0) / 100.0
 }

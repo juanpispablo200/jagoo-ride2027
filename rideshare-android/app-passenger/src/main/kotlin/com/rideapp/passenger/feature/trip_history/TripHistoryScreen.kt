@@ -6,14 +6,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,7 +26,6 @@ import androidx.compose.material.icons.filled.TwoWheeler
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,16 +47,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.rideapp.core.domain.model.Trip
 import com.rideapp.core.domain.model.TripStatus
 import com.rideapp.core.domain.model.VehicleType
+import com.rideapp.passenger.ui.FloatingBottomBarClearance
+import com.rideapp.passenger.ui.PassengerDarkColors
 import com.rideapp.passenger.ui.PassengerTab
 import com.rideapp.passenger.ui.RideAppBottomBar
+import com.rideapp.passenger.ui.rememberHorizontalMargin
+import com.rideapp.passenger.ui.responsiveMaxWidth
 import java.text.SimpleDateFormat
 import java.util.Locale
-
-private val DarkBg = Color(0xFF111111)
-private val DarkCard = Color(0xFF1A1A1A)
-private val DarkCardAlt = Color(0xFF262626)
-private val DarkBorder = Color(0xFF2E2E2E)
-private val DarkMuted = Color(0xFFA0A0A0)
 
 @Composable
 fun TripHistoryScreen(
@@ -65,6 +65,7 @@ fun TripHistoryScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var filterVehicle by rememberSaveable { mutableStateOf("all") }
+    val horizontalMargin = rememberHorizontalMargin()
 
     val filteredTrips = when (filterVehicle) {
         "taxi" -> uiState.trips.filter { it.vehicleType == VehicleType.TAXI }
@@ -72,121 +73,145 @@ fun TripHistoryScreen(
         else -> uiState.trips
     }
 
-    Scaffold(
-        containerColor = DarkBg,
-        bottomBar = {
-            RideAppBottomBar(
-                selectedTab = PassengerTab.ACTIVITY,
-                onSelectTab = onSelectTab,
-            )
-        }
-    ) { padding ->
-        Column(
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(PassengerDarkColors.Background),
+    ) {
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .background(DarkBg)
-                .padding(padding)
-                .padding(horizontal = 20.dp),
+                .statusBarsPadding(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            contentPadding = PaddingValues(
+                start = horizontalMargin,
+                end = horizontalMargin,
+                top = 20.dp,
+                bottom = FloatingBottomBarClearance + 24.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Spacer(Modifier.height(20.dp))
-
-            Text(
-                text = "Actividad",
-                fontSize = 32.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DarkFilterPill("Todos", filterVehicle == "all") { filterVehicle = "all" }
-                DarkFilterPill("Taxi", filterVehicle == "taxi") { filterVehicle = "taxi" }
-                DarkFilterPill("Moto", filterVehicle == "moto") { filterVehicle = "moto" }
+            item(key = "activity_header") {
+                Column(modifier = Modifier.responsiveMaxWidth()) {
+                    Text(
+                        text = "Actividad",
+                        fontSize = 30.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DarkFilterPill("Todos", filterVehicle == "all") { filterVehicle = "all" }
+                        DarkFilterPill("Taxi", filterVehicle == "taxi") { filterVehicle = "taxi" }
+                        DarkFilterPill("Moto", filterVehicle == "moto") { filterVehicle = "moto" }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                }
             }
-
-            Spacer(Modifier.height(16.dp))
 
             if (uiState.isLoading) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = Color.White)
+                item(key = "activity_loading") {
+                    Box(
+                        modifier = Modifier
+                            .responsiveMaxWidth()
+                            .padding(vertical = 64.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CircularProgressIndicator(color = Color.White)
+                    }
                 }
-                return@Scaffold
-            }
-
-            if (filteredTrips.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            } else if (filteredTrips.isEmpty()) {
+                item(key = "activity_empty") {
+                    Column(
+                        modifier = Modifier
+                            .responsiveMaxWidth()
+                            .padding(vertical = 64.dp, horizontal = 16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
                         Text(
                             text = "Aún no tienes viajes aquí",
-                            fontSize = 17.sp,
+                            fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
+                            textAlign = TextAlign.Center,
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
                             text = "Cuando pidas un Taxi o una Moto aparecerá tu historial con opción de reagendar.",
-                            fontSize = 13.sp,
-                            color = DarkMuted,
+                            fontSize = 14.sp,
+                            color = PassengerDarkColors.TextMuted,
+                            textAlign = TextAlign.Center,
                         )
                     }
                 }
-                return@Scaffold
-            }
-
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(filteredTrips) { trip ->
-                    DarkActivityItem(
-                        trip = trip,
-                        onRepeatTrip = { onRepeatTrip(trip.destinationAddress) },
-                    )
-                }
-
-                if (uiState.hasMore) {
-                    item {
-                        if (uiState.isLoadingMore) {
-                            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
-                            }
-                        } else {
-                            OutlinedButton(
-                                onClick = { viewModel.loadMore() },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp),
-                                shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, DarkBorder),
-                            ) { Text("Ver más viajes", color = Color.White) }
-                        }
+            } else {
+                items(
+                    items = filteredTrips,
+                    key = { it.id },
+                ) { trip ->
+                    Box(modifier = Modifier.responsiveMaxWidth()) {
+                        DarkActivityItem(
+                            trip = trip,
+                            onRepeatTrip = { onRepeatTrip(trip.destinationAddress) },
+                        )
                     }
                 }
 
-                item { Spacer(Modifier.height(16.dp)) }
+                if (uiState.hasMore) {
+                    item(key = "activity_load_more") {
+                        Box(modifier = Modifier.responsiveMaxWidth()) {
+                            if (uiState.isLoadingMore) {
+                                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                    CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
+                                }
+                            } else {
+                                OutlinedButton(
+                                    onClick = { viewModel.loadMore() },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .defaultMinSize(minHeight = 48.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, PassengerDarkColors.Border),
+                                ) {
+                                    Text("Ver más viajes", color = Color.White)
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
+
+        RideAppBottomBar(
+            selectedTab = PassengerTab.ACTIVITY,
+            onSelectTab = onSelectTab,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
 }
 
 @Composable
 private fun DarkFilterPill(label: String, selected: Boolean, onClick: () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = if (selected) Color.White else DarkCard,
-        border = BorderStroke(1.dp, if (selected) Color.White else DarkBorder),
+        shape = RoundedCornerShape(24.dp),
+        color = if (selected) Color.White else PassengerDarkColors.Card,
+        border = BorderStroke(1.dp, if (selected) Color.White else PassengerDarkColors.Border),
         modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
+            .defaultMinSize(minHeight = 48.dp)
+            .clip(RoundedCornerShape(24.dp))
             .clickable(onClick = onClick),
     ) {
-        Text(
-            text = label,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = if (selected) Color(0xFF111111) else Color.White,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        )
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+        ) {
+            Text(
+                text = label,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (selected) PassengerDarkColors.Background else Color.White,
+            )
+        }
     }
 }
 
@@ -216,15 +241,15 @@ private fun DarkActivityItem(trip: Trip, onRepeatTrip: () -> Unit) {
     ) {
         Surface(
             shape = RoundedCornerShape(12.dp),
-            color = DarkCard,
-            border = BorderStroke(1.dp, DarkBorder),
-            modifier = Modifier.width(50.dp),
+            color = PassengerDarkColors.Card,
+            border = BorderStroke(1.dp, PassengerDarkColors.Border),
+            modifier = Modifier.defaultMinSize(minWidth = 52.dp),
         ) {
             Column(
-                modifier = Modifier.padding(vertical = 10.dp),
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(monthText, fontSize = 11.sp, color = DarkMuted)
+                Text(monthText, fontSize = 11.sp, color = PassengerDarkColors.TextMuted)
                 Text(dayText, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
             }
         }
@@ -232,8 +257,8 @@ private fun DarkActivityItem(trip: Trip, onRepeatTrip: () -> Unit) {
         Surface(
             modifier = Modifier.weight(1f),
             shape = RoundedCornerShape(16.dp),
-            color = DarkCard,
-            border = BorderStroke(1.dp, DarkBorder),
+            color = PassengerDarkColors.Card,
+            border = BorderStroke(1.dp, PassengerDarkColors.Border),
         ) {
             Column(
                 modifier = Modifier.padding(14.dp),
@@ -245,15 +270,15 @@ private fun DarkActivityItem(trip: Trip, onRepeatTrip: () -> Unit) {
                 ) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = DarkCardAlt,
-                        modifier = Modifier.size(52.dp),
+                        color = PassengerDarkColors.CardAlt,
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = if (isTaxi) Icons.Default.DirectionsCar else Icons.Default.TwoWheeler,
                                 contentDescription = vehicleLabel,
                                 tint = Color.White,
-                                modifier = Modifier.size(28.dp),
+                                modifier = Modifier.size(26.dp),
                             )
                         }
                     }
@@ -262,7 +287,7 @@ private fun DarkActivityItem(trip: Trip, onRepeatTrip: () -> Unit) {
                         Text(
                             text = if (timeText.isNotBlank()) "$vehicleLabel · $timeText" else vehicleLabel,
                             fontSize = 12.sp,
-                            color = DarkMuted,
+                            color = PassengerDarkColors.TextMuted,
                         )
                         Text(
                             text = trip.destinationAddress.ifBlank { trip.originAddress.ifBlank { "Viaje en Loja" } },
@@ -273,12 +298,17 @@ private fun DarkActivityItem(trip: Trip, onRepeatTrip: () -> Unit) {
                             overflow = TextOverflow.Ellipsis,
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(text = fareText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = DarkMuted)
+                            Text(
+                                text = fareText,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = PassengerDarkColors.TextMuted,
+                            )
                             if (statusText != null) {
                                 Text(
                                     text = "· $statusText",
                                     fontSize = 12.sp,
-                                    color = if (trip.status == TripStatus.CANCELLED) Color(0xFFEF4444) else Color(0xFF22C55E),
+                                    color = if (trip.status == TripStatus.CANCELLED) PassengerDarkColors.Danger else PassengerDarkColors.EmeraldBright,
                                     fontWeight = FontWeight.SemiBold,
                                 )
                             }
@@ -289,14 +319,15 @@ private fun DarkActivityItem(trip: Trip, onRepeatTrip: () -> Unit) {
                 if (trip.destinationAddress.isNotBlank()) {
                     Surface(
                         shape = RoundedCornerShape(24.dp),
-                        color = DarkCardAlt,
-                        border = BorderStroke(1.dp, DarkBorder),
+                        color = PassengerDarkColors.CardAlt,
+                        border = BorderStroke(1.dp, PassengerDarkColors.Border),
                         modifier = Modifier
+                            .defaultMinSize(minHeight = 48.dp)
                             .clip(RoundedCornerShape(24.dp))
                             .clickable(onClick = onRepeatTrip),
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
