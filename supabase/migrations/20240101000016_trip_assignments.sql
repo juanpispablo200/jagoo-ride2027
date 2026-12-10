@@ -21,7 +21,7 @@ CREATE POLICY "trip_assignments: conductor actualiza su respuesta"
 
 CREATE POLICY "trip_assignments: admin ve todas"
     ON public.trip_assignments FOR SELECT
-    USING (auth.user_role() = 'admin');
+    USING (public.user_role() = 'admin');
 
 -- Permite al conductor asignado (con una asignación pendiente de respuesta)
 -- hacer UPDATE en trips para pasar de requested → accepted.

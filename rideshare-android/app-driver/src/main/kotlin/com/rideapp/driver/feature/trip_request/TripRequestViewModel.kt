@@ -14,11 +14,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import javax.inject.Inject
 
 data class TripRequestUiState(
     val tripRequest: TripRequest? = null,
-    val timerProgress: Float = 1f, // 1.0 = full, 0.0 = expired
+    val timerProgress: Float = 1f,
     val timerSeconds: Int = 15,
     val isAccepting: Boolean = false,
     val isRejecting: Boolean = false,
@@ -76,7 +81,6 @@ class TripRequestViewModel @Inject constructor(
                 seconds--
                 _uiState.update { it.copy(timerSeconds = seconds, timerProgress = seconds / 15f) }
             }
-            // Timer expiró → rechazar automáticamente
             rejectInternal(tripId, timeout = true)
         }
     }
@@ -84,28 +88,30 @@ class TripRequestViewModel @Inject constructor(
     fun acceptTrip(tripId: String) {
         timerJob?.cancel()
         viewModelScope.launch {
-            _uiState.update { it.copy(isAccepting = true) }
+            _uiState.update { it.copy(isAccepting = true, error = null) }
             runCatching {
                 val client = supabaseClientProvider.client
-                val uid = client.auth.currentUserOrNull()?.id ?: return@launch
+                val uid = client.auth.currentUserOrNull()?.id ?: error("Usuario no autenticado")
                 val driver = client.postgrest["drivers"]
                     .select { filter { eq("profile_id", uid) } }
-                    .decodeSingle<Map<String, Any?>>()
-                val driverId = driver["id"] as String
+                    .decodeSingle<JsonObject>()
+                val driverId = driver["id"]?.jsonPrimitive?.contentOrNull
+                    ?: error("Conductor no encontrado")
+                val now = java.time.Instant.now().toString()
 
                 client.postgrest["trips"].update(
-                    mapOf(
-                        "driver_id" to driverId,
-                        "status" to "accepted",
-                        "accepted_at" to java.time.Instant.now().toString()
-                    )
+                    buildJsonObject {
+                        put("driver_id", driverId)
+                        put("status", "accepted")
+                        put("accepted_at", now)
+                    }
                 ) { filter { eq("id", tripId) } }
 
                 client.postgrest["trip_assignments"].update(
-                    mapOf(
-                        "response" to "accepted",
-                        "responded_at" to java.time.Instant.now().toString()
-                    )
+                    buildJsonObject {
+                        put("response", "accepted")
+                        put("responded_at", now)
+                    }
                 ) {
                     filter {
                         eq("trip_id", tripId)
@@ -132,14 +138,14 @@ class TripRequestViewModel @Inject constructor(
             val uid = client.auth.currentUserOrNull()?.id ?: return
             val driver = client.postgrest["drivers"]
                 .select { filter { eq("profile_id", uid) } }
-                .decodeSingle<Map<String, Any?>>()
-            val driverId = driver["id"] as String
+                .decodeSingle<JsonObject>()
+            val driverId = driver["id"]?.jsonPrimitive?.contentOrNull ?: return
 
             client.postgrest["trip_assignments"].update(
-                mapOf(
-                    "response" to if (timeout) "timeout" else "rejected",
-                    "responded_at" to java.time.Instant.now().toString()
-                )
+                buildJsonObject {
+                    put("response", if (timeout) "timeout" else "rejected")
+                    put("responded_at", java.time.Instant.now().toString())
+                }
             ) {
                 filter {
                     eq("trip_id", tripId)

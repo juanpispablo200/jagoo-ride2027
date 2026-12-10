@@ -17,6 +17,7 @@ import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.storage.storage
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.buildJsonObject
@@ -71,7 +72,7 @@ class AuthRepositoryImpl @Inject constructor(
             }
         }
         val session = supabase.auth.currentSessionOrNull()
-            ?: return AuthResult.Error("Error al crear la cuenta. Intenta de nuevo")
+            ?: return AuthResult.Error("Cuenta creada. Revisa tu correo para confirmarla (o desactiva 'Confirm email' en Supabase)")
         val userId = session.user?.id ?: return AuthResult.Error("Error al crear la cuenta. Intenta de nuevo")
         val userEmail = session.user?.email ?: email
 
@@ -116,21 +117,21 @@ class AuthRepositoryImpl @Inject constructor(
                 bucket.upload(path, bytes) { upsert = true }
                 // driver-documents is a private bucket; use a signed URL so the admin
                 // panel can display the document during driver review.
-                bucket.createSignedUrl(path, expiresIn = 3600L)
+                bucket.createSignedUrl(path, expiresIn = 3600.seconds)
             }
 
             val licenseUrl = data.licenseUri?.let { uri ->
                 val bytes = readUri(uri)
                 val path = "$userId/license_${System.currentTimeMillis()}"
                 bucket.upload(path, bytes) { upsert = true }
-                bucket.createSignedUrl(path, expiresIn = 3600L)
+                bucket.createSignedUrl(path, expiresIn = 3600.seconds)
             }
 
             val vehiclePhotoUrl = data.vehiclePhotoUri?.let { uri ->
                 val bytes = readUri(uri)
                 val path = "$userId/vehicle_${System.currentTimeMillis()}"
                 bucket.upload(path, bytes) { upsert = true }
-                bucket.createSignedUrl(path, expiresIn = 3600L)
+                bucket.createSignedUrl(path, expiresIn = 3600.seconds)
             }
 
             // 3. Insert driver record
@@ -232,7 +233,18 @@ class AuthRepositoryImpl @Inject constructor(
             message.contains("unable to validate email") ->
                 "Email inválido"
 
-            else -> "Ocurrió un error. Intenta de nuevo"
+            message.contains("rate limit") ||
+            message.contains("too many requests") ->
+                "Demasiados intentos. Espera unos minutos o desactiva 'Confirm email' en Supabase"
+
+            message.contains("email not confirmed") ->
+                "Debes confirmar tu correo antes de iniciar sesión"
+
+            else -> {
+                val detail = e.message?.lines()?.firstOrNull()?.take(120)
+                if (detail.isNullOrBlank()) "Ocurrió un error. Intenta de nuevo"
+                else "Error: $detail"
+            }
         }
     }
 }

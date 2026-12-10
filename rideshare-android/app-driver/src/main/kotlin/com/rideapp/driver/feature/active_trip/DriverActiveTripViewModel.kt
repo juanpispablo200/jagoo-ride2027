@@ -10,14 +10,27 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.jan.supabase.functions.functions
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.filter.FilterOperation
+import io.github.jan.supabase.postgrest.query.filter.FilterOperator
 import io.github.jan.supabase.realtime.PostgresAction
+import io.github.jan.supabase.realtime.RealtimeChannel
 import io.github.jan.supabase.realtime.channel
 import io.github.jan.supabase.realtime.postgresChangeFlow
 import io.github.jan.supabase.realtime.realtime
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import javax.inject.Inject
 
 data class DriverActiveTripUiState(
@@ -28,6 +41,10 @@ data class DriverActiveTripUiState(
     val passengerProfileId: String = "",
     val originAddress: String = "",
     val destinationAddress: String = "",
+    val originLat: Double? = null,
+    val originLng: Double? = null,
+    val destinationLat: Double? = null,
+    val destinationLng: Double? = null,
     val finalFare: Double = 0.0,
     val isLoading: Boolean = false,
     val error: String? = null,
@@ -49,30 +66,41 @@ class DriverActiveTripViewModel @Inject constructor(
     private val _events = MutableStateFlow<DriverActiveTripEvent?>(null)
     val events: StateFlow<DriverActiveTripEvent?> = _events
 
+    private var tripChannel: RealtimeChannel? = null
+    private val cleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     fun loadTrip(tripId: String) {
-        _uiState.update { it.copy(tripId = tripId, isLoading = true) }
+        _uiState.update { it.copy(tripId = tripId, isLoading = true, error = null) }
         viewModelScope.launch {
             runCatching {
                 val client = supabaseClientProvider.client
                 val trip = client.postgrest["trips"]
                     .select { filter { eq("id", tripId) } }
-                    .decodeSingle<Map<String, Any?>>()
+                    .decodeSingle<JsonObject>()
 
-                val passengerId = trip["passenger_id"] as? String ?: ""
-                val profile = client.postgrest["profiles"]
-                    .select { filter { eq("id", passengerId) } }
-                    .decodeSingle<Map<String, Any?>>()
+                val passengerId = trip["passenger_id"]?.jsonPrimitive?.contentOrNull ?: ""
+                val profile = if (passengerId.isNotEmpty()) {
+                    runCatching {
+                        client.postgrest["profiles"]
+                            .select { filter { eq("id", passengerId) } }
+                            .decodeSingle<JsonObject>()
+                    }.getOrNull()
+                } else null
 
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        tripStatus = trip["status"] as? String ?: "accepted",
-                        passengerName = profile["full_name"] as? String ?: "",
-                        passengerPhone = profile["phone"] as? String ?: "",
+                        tripStatus = trip["status"]?.jsonPrimitive?.contentOrNull ?: "accepted",
+                        passengerName = profile?.get("full_name")?.jsonPrimitive?.contentOrNull ?: "Pasajero",
+                        passengerPhone = profile?.get("phone")?.jsonPrimitive?.contentOrNull ?: "",
                         passengerProfileId = passengerId,
-                        originAddress = trip["origin_address"] as? String ?: "",
-                        destinationAddress = trip["destination_address"] as? String ?: "",
-                        finalFare = (trip["calculated_fare"] as? Double) ?: 0.0,
+                        originAddress = trip["origin_address"]?.jsonPrimitive?.contentOrNull ?: "",
+                        destinationAddress = trip["destination_address"]?.jsonPrimitive?.contentOrNull ?: "",
+                        originLat = trip["origin_lat"]?.jsonPrimitive?.doubleOrNull,
+                        originLng = trip["origin_lng"]?.jsonPrimitive?.doubleOrNull,
+                        destinationLat = trip["destination_lat"]?.jsonPrimitive?.doubleOrNull,
+                        destinationLng = trip["destination_lng"]?.jsonPrimitive?.doubleOrNull,
+                        finalFare = trip["calculated_fare"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
                     )
                 }
 
@@ -88,13 +116,14 @@ class DriverActiveTripViewModel @Inject constructor(
             runCatching {
                 val client = supabaseClientProvider.client
                 val channel = client.realtime.channel("driver-trip-$tripId")
+                tripChannel = channel
                 val flow = channel.postgresChangeFlow<PostgresAction.Update>(schema = "public") {
                     table = "trips"
-                    filter = "id=eq.$tripId"
+                    filter(FilterOperation("id", FilterOperator.EQ, tripId))
                 }
                 channel.subscribe()
                 flow.collect { update ->
-                    val newStatus = update.record["status"] as? String ?: return@collect
+                    val newStatus = update.record["status"]?.jsonPrimitive?.contentOrNull ?: return@collect
                     _uiState.update { it.copy(tripStatus = newStatus) }
                 }
             }
@@ -103,13 +132,11 @@ class DriverActiveTripViewModel @Inject constructor(
 
     fun markArrived(tripId: String) {
         updateTripStatus(tripId, "driver_arrived")
-        // Notificar al pasajero vía Edge Function
         notifyTripStatus(tripId, "driver_arrived")
     }
 
     fun startTrip(tripId: String) {
         updateTripStatus(tripId, "in_progress")
-        // Notificar al servicio de ubicación que hay un viaje en curso
         val intent = Intent(context, LocationBroadcastService::class.java).apply {
             action = LocationBroadcastService.ACTION_UPDATE_TRIP
             putExtra(LocationBroadcastService.EXTRA_TRIP_ID, tripId)
@@ -119,25 +146,28 @@ class DriverActiveTripViewModel @Inject constructor(
 
     fun finishTrip(tripId: String) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+            _uiState.update { it.copy(isLoading = true, error = null) }
             runCatching {
                 val client = supabaseClientProvider.client
-                // Notificar al pasajero que el viaje se completó
                 runCatching {
                     client.functions.invoke(
                         function = "notify-trip-status",
-                        body = mapOf("trip_id" to tripId, "event_type" to "trip_completed"),
+                        body = buildJsonObject {
+                            put("trip_id", tripId)
+                            put("event_type", "trip_completed")
+                        },
                     )
                 }
-                // Invocar Edge Function process-payment
                 client.functions.invoke(
                     function = "process-payment",
-                    body = mapOf("trip_id" to tripId),
+                    body = buildJsonObject {
+                        put("trip_id", tripId)
+                    },
                 )
-                // Limpiar tripId del servicio de ubicación
                 context.startService(Intent(context, LocationBroadcastService::class.java).apply {
                     action = LocationBroadcastService.ACTION_CLEAR_TRIP
                 })
+                _uiState.update { it.copy(isLoading = false) }
                 _events.value = DriverActiveTripEvent.TripCompleted
             }.onFailure { e ->
                 _uiState.update { it.copy(isLoading = false, error = e.message) }
@@ -150,7 +180,10 @@ class DriverActiveTripViewModel @Inject constructor(
             runCatching {
                 supabaseClientProvider.client.functions.invoke(
                     function = "notify-trip-status",
-                    body = mapOf("trip_id" to tripId, "event_type" to eventType),
+                    body = buildJsonObject {
+                        put("trip_id", tripId)
+                        put("event_type", eventType)
+                    },
                 )
             }
         }
@@ -160,10 +193,13 @@ class DriverActiveTripViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching {
                 val client = supabaseClientProvider.client
-                val updates = mutableMapOf<String, Any>("status" to status)
-                when (status) {
-                    "driver_arrived" -> updates["driver_arrived_at"] = java.time.Instant.now().toString()
-                    "in_progress" -> updates["started_at"] = java.time.Instant.now().toString()
+                val now = java.time.Instant.now().toString()
+                val updates = buildJsonObject {
+                    put("status", status)
+                    when (status) {
+                        "driver_arrived" -> put("driver_arrived_at", now)
+                        "in_progress" -> put("started_at", now)
+                    }
                 }
                 client.postgrest["trips"].update(updates) {
                     filter { eq("id", tripId) }
@@ -177,4 +213,18 @@ class DriverActiveTripViewModel @Inject constructor(
 
     fun consumeEvent() { _events.value = null }
     fun clearError() = _uiState.update { it.copy(error = null) }
+
+    override fun onCleared() {
+        super.onCleared()
+        val ch = tripChannel
+        tripChannel = null
+        if (ch != null) {
+            cleanupScope.launch {
+                runCatching { supabaseClientProvider.client.realtime.removeChannel(ch) }
+                cleanupScope.cancel()
+            }
+        } else {
+            cleanupScope.cancel()
+        }
+    }
 }

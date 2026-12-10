@@ -35,9 +35,9 @@ CREATE POLICY "top_up: usuario crea solicitud"
 -- RLS: admin ve todas
 CREATE POLICY "top_up: admin ve todas"
   ON public.top_up_requests FOR SELECT
-  USING (auth.user_role() = 'admin');
+  USING (public.user_role() = 'admin');
 
 -- RLS: admin puede actualizar (aprobar/rechazar)
 CREATE POLICY "top_up: admin actualiza"
   ON public.top_up_requests FOR UPDATE
-  USING (auth.user_role() = 'admin');
+  USING (public.user_role() = 'admin');

@@ -68,7 +68,7 @@ function EditModal({ report, onClose, onSaved }: EditModalProps) {
           <label className="mb-1 block text-sm font-medium">Estado</label>
           <select
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
+            onChange={(e) => setStatus(e.target.value as 'open' | 'in_review' | 'resolved' | 'dismissed')}
             className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="open">Abierto</option>

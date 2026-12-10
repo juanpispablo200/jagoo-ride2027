@@ -22,7 +22,7 @@ export function useTrips(filters: UseTripsFilters = {}) {
       const supabase = createClient()
       let query = supabase
         .from('trips')
-        .select('*, profiles!trips_passenger_id_fkey(id, full_name, phone), drivers(id, license_plate, vehicle_model, profiles(full_name))')
+        .select('*, profiles!trips_passenger_id_fkey(id, full_name, phone), drivers(id, license_plate, vehicle_model, profiles!drivers_profile_id_fkey(full_name))')
         .order('requested_at', { ascending: false })
 
       if (filters.status && filters.status !== 'todos') {

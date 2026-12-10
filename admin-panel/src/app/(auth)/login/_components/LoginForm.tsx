@@ -59,11 +59,18 @@ export default function LoginForm() {
       return
     }
 
-    const { data: profile } = await supabase
+    const { data: profile, error: profileError } = await supabase
       .from('profiles')
       .select('role')
       .eq('id', user.id)
       .single()
+
+    if (profileError) {
+      await supabase.auth.signOut()
+      setLoading(false)
+      setError(`Error leyendo perfil: ${profileError.message}`)
+      return
+    }
 
     if (profile?.role !== 'admin') {
       await supabase.auth.signOut()
@@ -72,7 +79,7 @@ export default function LoginForm() {
       return
     }
 
-    router.push('/dashboard')
+    window.location.href = '/dashboard'
   }
 
   return (

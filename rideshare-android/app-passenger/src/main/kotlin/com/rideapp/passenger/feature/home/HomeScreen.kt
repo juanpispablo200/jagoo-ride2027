@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
@@ -216,7 +217,7 @@ fun HomeScreen(
                         modifier = Modifier.weight(1f),
                     ) {
                         Icon(
-                            imageVector = androidx.compose.material.icons.Icons.Filled.AccountBalanceWallet,
+                            imageVector = androidx.compose.material.icons.Icons.Default.AccountBalance,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )

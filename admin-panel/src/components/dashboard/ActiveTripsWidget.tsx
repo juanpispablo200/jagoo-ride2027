@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Activity } from 'lucide-react'
 
 export default function ActiveTripsWidget() {
@@ -35,19 +34,17 @@ export default function ActiveTripsWidget() {
   }, [])
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">
-          Viajes activos ahora
-        </CardTitle>
-        <Activity className="h-5 w-5 text-green-500 animate-pulse" />
-      </CardHeader>
-      <CardContent>
-        <div className="text-3xl font-bold">
-          {activeCount === null ? '—' : activeCount}
+    <div className="rounded-2xl border border-[#E6EBE8] bg-white p-5 transition-shadow hover:shadow-sm">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-sm font-medium text-[#4B5563]">Viajes activos</p>
+        <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-[#E6F4EE] text-[#0D6E4F]">
+          <Activity className="h-[18px] w-[18px]" />
         </div>
-        <p className="mt-1 text-xs text-muted-foreground">Actualización en tiempo real</p>
-      </CardContent>
-    </Card>
+      </div>
+      <div className="mt-2 text-3xl font-bold tracking-tight text-[#111C18]">
+        {activeCount === null ? '—' : activeCount}
+      </div>
+      <p className="mt-1.5 text-xs text-[#6B7280]">Se actualiza en tiempo real</p>
+    </div>
   )
 }

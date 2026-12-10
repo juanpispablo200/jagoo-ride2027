@@ -14,6 +14,7 @@ import com.rideapp.driver.feature.auth.presentation.DriverRegisterScreen
 import com.rideapp.driver.feature.auth.presentation.PendingApprovalScreen
 import com.rideapp.driver.feature.chat.ChatScreen
 import com.rideapp.driver.feature.earnings.EarningsScreen
+import com.rideapp.driver.feature.profile.DriverProfileScreen
 import com.rideapp.driver.feature.rating.DriverRatingScreen
 import com.rideapp.driver.feature.status.DriverStatusScreen
 import com.rideapp.driver.feature.trip_request.TripRequestScreen
@@ -28,6 +29,7 @@ private object Routes {
     const val DRIVER_ACTIVE_TRIP = "driver_active_trip/{tripId}"
     const val DRIVER_RATING = "driver_rating/{tripId}/{passengerProfileId}/{passengerName}"
     const val EARNINGS = "earnings"
+    const val DRIVER_PROFILE = "driver_profile"
     const val DRIVER_CHAT = "driver_chat/{tripId}"
 }
 
@@ -104,6 +106,9 @@ fun DriverNavGraph(
                 },
                 onNavigateToEarnings = {
                     navController.navigate(Routes.EARNINGS)
+                },
+                onNavigateToProfile = {
+                    navController.navigate(Routes.DRIVER_PROFILE)
                 }
             )
         }
@@ -117,6 +122,9 @@ fun DriverNavGraph(
                 },
                 onNavigateToEarnings = {
                     navController.navigate(Routes.EARNINGS)
+                },
+                onNavigateToProfile = {
+                    navController.navigate(Routes.DRIVER_PROFILE)
                 }
             )
         }
@@ -210,6 +218,19 @@ fun DriverNavGraph(
         composable(Routes.EARNINGS) {
             EarningsScreen(
                 onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // ── Perfil del conductor ──────────────────────────────────────────────
+
+        composable(Routes.DRIVER_PROFILE) {
+            DriverProfileScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onSignedOut = {
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                },
             )
         }
 

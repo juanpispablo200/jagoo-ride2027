@@ -25,7 +25,7 @@ export function useDrivers(filter: DriverFilter = 'all') {
 
     let query = supabase
       .from('drivers')
-      .select('*, profiles!inner(*)', { count: 'exact' })
+      .select('*, profiles!drivers_profile_id_fkey!inner(*)', { count: 'exact' })
       .order('created_at', { ascending: false })
       .range(from, to)
 

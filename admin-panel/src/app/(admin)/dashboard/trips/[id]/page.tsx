@@ -34,7 +34,7 @@ export default async function TripDetailPage({ params }: PageProps) {
 
   const { data: trip } = await supabase
     .from('trips')
-    .select('*, profiles!trips_passenger_id_fkey(full_name, phone), drivers(license_plate, vehicle_model, vehicle_color, profiles(full_name, phone))')
+    .select('*, profiles!trips_passenger_id_fkey(full_name, phone), drivers(license_plate, vehicle_model, vehicle_color, profiles!drivers_profile_id_fkey(full_name, phone))')
     .eq('id', id)
     .single()
 

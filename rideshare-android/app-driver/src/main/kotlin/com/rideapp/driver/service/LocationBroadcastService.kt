@@ -83,17 +83,17 @@ class LocationBroadcastService : Service() {
 
                 serviceScope.launch {
                     if (tripId != null) {
-                        // Viaje en curso: INSERT en trip_locations
+                        // Viaje en curso: INSERT en trip_locations con JsonObject tipado
                         runCatching {
                             supabase.postgrest["trip_locations"].insert(
-                                mapOf(
-                                    "trip_id" to tripId,
-                                    "driver_id" to driverId,
-                                    "lat" to location.latitude,
-                                    "lng" to location.longitude,
-                                    "heading" to location.bearing.toDouble(),
-                                    "speed_kmh" to (location.speed * 3.6),
-                                )
+                                buildJsonObject {
+                                    put("trip_id", tripId)
+                                    put("driver_id", driverId)
+                                    put("lat", location.latitude)
+                                    put("lng", location.longitude)
+                                    put("heading", location.bearing.toDouble())
+                                    put("speed_kmh", (location.speed * 3.6).toDouble())
+                                }
                             )
                         }
                     } else {
@@ -102,7 +102,7 @@ class LocationBroadcastService : Service() {
                             val ch = supabase.realtime.channel("driver:$driverId")
                             ch.broadcast(
                                 event = "location",
-                                payload = buildJsonObject {
+                                message = buildJsonObject {
                                     put("lat", location.latitude)
                                     put("lng", location.longitude)
                                     put("heading", location.bearing.toDouble())
@@ -111,16 +111,16 @@ class LocationBroadcastService : Service() {
                         }
                     }
 
-                    // Actualizar ubicación actual en la tabla drivers
+                    // Actualizar ubicación actual en la tabla drivers (por drivers.id)
                     runCatching {
                         supabase.postgrest["drivers"].update(
-                            mapOf(
-                                "current_lat" to location.latitude,
-                                "current_lng" to location.longitude,
-                                "location_updated_at" to java.time.Instant.now().toString(),
-                            )
+                            buildJsonObject {
+                                put("current_lat", location.latitude)
+                                put("current_lng", location.longitude)
+                                put("location_updated_at", java.time.Instant.now().toString())
+                            }
                         ) {
-                            filter { eq("profile_id", driverId) }
+                            filter { eq("id", driverId) }
                         }
                     }
                 }

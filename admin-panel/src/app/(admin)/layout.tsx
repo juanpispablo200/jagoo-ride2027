@@ -26,11 +26,14 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex h-screen overflow-hidden bg-[#F6F8F7]">
       <Sidebar />
       <div className="flex flex-1 flex-col overflow-hidden">
-        <Header userName={profile.full_name ?? 'Administrador'} />
-        <main className="flex-1 overflow-y-auto bg-background p-6">
+        <Header
+          userName={profile.full_name || 'Administrador'}
+          userEmail={user.email ?? 'admin@rideapp.com'}
+        />
+        <main className="flex-1 overflow-y-auto bg-[#F6F8F7] px-6 py-6 lg:px-8">
           {children}
         </main>
       </div>

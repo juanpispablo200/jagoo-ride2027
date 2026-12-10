@@ -39,25 +39,31 @@ CREATE TRIGGER reports_updated_at
 -- ══════════════════════════════════════════════════
 -- 2. Crear profile + wallet automáticamente al registrar usuario
 -- ══════════════════════════════════════════════════
-CREATE OR REPLACE FUNCTION handle_new_user()
-RETURNS TRIGGER AS $$
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
 BEGIN
     -- Crear perfil con datos básicos del signup (email metadata)
     INSERT INTO public.profiles (id, full_name, phone, role)
     VALUES (
         NEW.id,
         COALESCE(NEW.raw_user_meta_data->>'full_name', ''),
-        NEW.raw_user_meta_data->>'phone',
-        COALESCE((NEW.raw_user_meta_data->>'role')::user_role, 'passenger')
-    );
+        NULLIF(NEW.raw_user_meta_data->>'phone', ''),
+        COALESCE(NULLIF(NEW.raw_user_meta_data->>'role', '')::public.user_role, 'passenger'::public.user_role)
+    )
+    ON CONFLICT (id) DO NOTHING;
 
     -- Crear wallet
     INSERT INTO public.wallets (profile_id)
-    VALUES (NEW.id);
+    VALUES (NEW.id)
+    ON CONFLICT (profile_id) DO NOTHING;
 
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
 
 CREATE TRIGGER on_auth_user_created
     AFTER INSERT ON auth.users

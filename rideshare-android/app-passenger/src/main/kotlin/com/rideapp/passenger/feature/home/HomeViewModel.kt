@@ -5,10 +5,14 @@ import android.content.Context
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
+import com.google.firebase.messaging.FirebaseMessaging
 import com.rideapp.core.data.local.preferences.RecentDestinationsPreferences
 import com.rideapp.core.domain.usecase.auth.GetCurrentUserUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +27,7 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     private val getCurrentUserUseCase: GetCurrentUserUseCase,
     private val recentDestinationsPreferences: RecentDestinationsPreferences,
+    private val supabase: SupabaseClient,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -32,6 +37,19 @@ class HomeViewModel @Inject constructor(
     init {
         loadUserName()
         loadRecentDestinations()
+        syncFcmToken()
+    }
+
+    private fun syncFcmToken() {
+        viewModelScope.launch {
+            runCatching {
+                val uid = supabase.auth.currentUserOrNull()?.id ?: return@runCatching
+                val fcmToken = FirebaseMessaging.getInstance().token.await()
+                supabase.postgrest["profiles"].update(mapOf("fcm_token" to fcmToken)) {
+                    filter { eq("id", uid) }
+                }
+            }
+        }
     }
 
     private fun loadUserName() {

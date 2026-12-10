@@ -9,6 +9,8 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
+import io.github.jan.supabase.postgrest.query.filter.FilterOperation
+import io.github.jan.supabase.postgrest.query.filter.FilterOperator
 import io.github.jan.supabase.realtime.PostgresAction
 import io.github.jan.supabase.realtime.channel
 import io.github.jan.supabase.realtime.postgresChangeFlow
@@ -85,7 +87,7 @@ class TripRepositoryImpl @Inject constructor(
         val changeFlow = channel
             .postgresChangeFlow<PostgresAction.Update>(schema = "public") {
                 table = "trips"
-                filter = "id=eq.$tripId"
+                filter(FilterOperation("id", FilterOperator.EQ, tripId))
             }
             .mapNotNull { update ->
                 val statusValue = update.record["status"]

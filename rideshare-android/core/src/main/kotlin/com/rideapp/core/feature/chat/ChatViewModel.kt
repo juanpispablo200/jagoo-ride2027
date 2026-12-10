@@ -5,10 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.rideapp.core.data.remote.SupabaseClientProvider
 import com.rideapp.core.domain.model.ChatMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.jan.supabase.annotations.SupabaseInternal
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.realtime.RealtimeChannel
+import io.github.jan.supabase.realtime.broadcastFlow
 import io.github.jan.supabase.realtime.channel
 import io.github.jan.supabase.realtime.realtime
 import kotlinx.coroutines.CoroutineScope
@@ -78,7 +79,7 @@ class ChatViewModel @Inject constructor(
             val membership = runCatching {
                 client.postgrest
                     .from("trips")
-                    .select(columns = "passenger_id, drivers(profile_id)") {
+                    .select(columns = Columns.raw("passenger_id, drivers(profile_id)")) {
                         filter { eq("id", tripId) }
                     }
                     .decodeSingle<JsonObject>()
@@ -114,31 +115,34 @@ class ChatViewModel @Inject constructor(
 
             runCatching {
                 val ch = client.realtime.channel("chat:$tripId")
-
-                // Registrar el listener de broadcast antes de suscribirse
-                @OptIn(SupabaseInternal::class)
-                ch.callbackManager.addBroadcastCallback("message") { payload: JsonObject ->
-                    val senderId = payload["senderId"]?.jsonPrimitive?.contentOrNull ?: return@addBroadcastCallback
-                    val senderName = payload["senderName"]?.jsonPrimitive?.contentOrNull ?: ""
-                    val text = payload["text"]?.jsonPrimitive?.contentOrNull ?: return@addBroadcastCallback
-                    val timestamp = payload["timestamp"]?.jsonPrimitive?.contentOrNull?.toLongOrNull()
-                        ?: System.currentTimeMillis()
-
-                    // Ignorar mensajes propios (ya se agregan localmente al enviar)
-                    if (senderId == _currentUserId.value) return@addBroadcastCallback
-
-                    _messages.update {
-                        it + ChatMessage(
-                            senderId = senderId,
-                            senderName = senderName,
-                            text = text,
-                            timestamp = timestamp,
-                        )
-                    }
-                }
+                val broadcastMessages = ch.broadcastFlow<JsonObject>(event = "message")
 
                 ch.subscribe()
                 channel = ch
+
+                viewModelScope.launch {
+                    broadcastMessages.collect { payload ->
+                        val senderId = payload["senderId"]?.jsonPrimitive?.contentOrNull ?: return@collect
+                        val senderName = payload["senderName"]?.jsonPrimitive?.contentOrNull ?: ""
+                        val text = payload["text"]?.jsonPrimitive?.contentOrNull ?: return@collect
+                        val timestamp = payload["timestamp"]?.jsonPrimitive?.contentOrNull?.toLongOrNull()
+                            ?: System.currentTimeMillis()
+
+                        // Ignorar mensajes propios (ya se agregan localmente al enviar)
+                        if (senderId == _currentUserId.value) return@collect
+
+                        _messages.update {
+                            it + ChatMessage(
+                                senderId = senderId,
+                                senderName = senderName,
+                                text = text,
+                                timestamp = timestamp,
+                            )
+                        }
+                    }
+                }
+            }.onFailure { e ->
+                _error.value = e.message ?: "No se pudo conectar al chat del viaje."
             }
         }
     }
@@ -181,6 +185,7 @@ class ChatViewModel @Inject constructor(
         channel = null
         if (ch != null) {
             cleanupScope.launch {
+                runCatching { ch.unsubscribe() }
                 runCatching { supabaseClientProvider.client.realtime.removeChannel(ch) }
                 cleanupScope.cancel()
             }

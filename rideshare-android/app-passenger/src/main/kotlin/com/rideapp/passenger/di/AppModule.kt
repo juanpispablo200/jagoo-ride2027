@@ -8,12 +8,14 @@ import com.rideapp.core.data.remote.createSupabaseClient
 import com.rideapp.core.data.repository.AuthRepositoryImpl
 import com.rideapp.core.data.repository.FareRepositoryImpl
 import com.rideapp.core.data.repository.RatingRepositoryImpl
+import com.rideapp.core.data.repository.ReportRepositoryImpl
 import com.rideapp.core.data.repository.TopUpRepositoryImpl
 import com.rideapp.core.data.repository.TripRepositoryImpl
 import com.rideapp.core.data.repository.WalletRepositoryImpl
 import com.rideapp.core.domain.repository.AuthRepository
 import com.rideapp.core.domain.repository.FareRepository
 import com.rideapp.core.domain.repository.RatingRepository
+import com.rideapp.core.domain.repository.ReportRepository
 import com.rideapp.core.domain.repository.TopUpRepository
 import com.rideapp.core.domain.repository.TripRepository
 import com.rideapp.core.domain.repository.WalletRepository
@@ -27,6 +29,7 @@ import com.rideapp.core.domain.usecase.fare.CalculateFareUseCase
 import com.rideapp.core.domain.usecase.fare.GetFareConfigUseCase
 import com.rideapp.core.domain.usecase.rating.GetUserRatingsUseCase
 import com.rideapp.core.domain.usecase.rating.SubmitRatingUseCase
+import com.rideapp.core.domain.usecase.report.SubmitReportUseCase
 import com.rideapp.core.domain.usecase.trip.CancelTripUseCase
 import com.rideapp.core.domain.usecase.trip.CreateTripUseCase
 import com.rideapp.core.domain.usecase.trip.GetTripHistoryUseCase
@@ -129,6 +132,11 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun provideReportRepository(supabase: SupabaseClient): ReportRepository =
+        ReportRepositoryImpl(supabase)
+
+    @Provides
+    @Singleton
     fun provideRecentDestinationsPreferences(
         @ApplicationContext context: Context
     ): RecentDestinationsPreferences = RecentDestinationsPreferences(context)
@@ -161,6 +169,9 @@ object AppModule {
 
     @Provides
     fun provideGetUserRatingsUseCase(repo: RatingRepository) = GetUserRatingsUseCase(repo)
+
+    @Provides
+    fun provideSubmitReportUseCase(repo: ReportRepository) = SubmitReportUseCase(repo)
 
     @Provides
     @Singleton

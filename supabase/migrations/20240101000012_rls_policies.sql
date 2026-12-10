@@ -3,7 +3,7 @@
 -- ══════════════════════════════════════════════════
 -- Función auxiliar: obtener rol del usuario actual
 -- ══════════════════════════════════════════════════
-CREATE OR REPLACE FUNCTION auth.user_role()
+CREATE OR REPLACE FUNCTION public.user_role()
 RETURNS user_role AS $$
     SELECT role FROM public.profiles WHERE id = auth.uid();
 $$ LANGUAGE sql STABLE SECURITY DEFINER;
@@ -18,7 +18,7 @@ CREATE POLICY "profiles: usuario ve su propio perfil"
 CREATE POLICY "profiles: pasajero ve perfil básico de conductor en viaje activo"
     ON public.profiles FOR SELECT
     USING (
-        auth.user_role() = 'passenger' AND
+        public.user_role() = 'passenger' AND
         id IN (
             SELECT d.profile_id FROM public.drivers d
             JOIN public.trips t ON t.driver_id = d.id
@@ -29,7 +29,7 @@ CREATE POLICY "profiles: pasajero ve perfil básico de conductor en viaje activo
 
 CREATE POLICY "profiles: admin ve todos"
     ON public.profiles FOR SELECT
-    USING (auth.user_role() = 'admin');
+    USING (public.user_role() = 'admin');
 
 CREATE POLICY "profiles: usuario edita su propio perfil"
     ON public.profiles FOR UPDATE
@@ -55,7 +55,7 @@ CREATE POLICY "drivers: pasajero ve conductor asignado"
 
 CREATE POLICY "drivers: admin ve todos"
     ON public.drivers FOR SELECT
-    USING (auth.user_role() = 'admin');
+    USING (public.user_role() = 'admin');
 
 CREATE POLICY "drivers: conductor actualiza su estado"
     ON public.drivers FOR UPDATE
@@ -69,7 +69,7 @@ CREATE POLICY "drivers: conductor actualiza su estado"
 
 CREATE POLICY "drivers: admin puede aprobar/bloquear"
     ON public.drivers FOR UPDATE
-    USING (auth.user_role() = 'admin');
+    USING (public.user_role() = 'admin');
 
 CREATE POLICY "drivers: conductor inserta su propio registro"
     ON public.drivers FOR INSERT
@@ -88,7 +88,7 @@ CREATE POLICY "vehicles: conductor ve sus propios vehículos"
 
 CREATE POLICY "vehicles: admin ve todos"
     ON public.vehicles FOR SELECT
-    USING (auth.user_role() = 'admin');
+    USING (public.user_role() = 'admin');
 
 CREATE POLICY "vehicles: conductor inserta sus propios vehículos"
     ON public.vehicles FOR INSERT
@@ -114,11 +114,11 @@ CREATE POLICY "trips: conductor ve viajes asignados o disponibles"
 
 CREATE POLICY "trips: admin ve todos"
     ON public.trips FOR SELECT
-    USING (auth.user_role() = 'admin');
+    USING (public.user_role() = 'admin');
 
 CREATE POLICY "trips: pasajero crea viaje"
     ON public.trips FOR INSERT
-    WITH CHECK (passenger_id = auth.uid() AND auth.user_role() = 'passenger');
+    WITH CHECK (passenger_id = auth.uid() AND public.user_role() = 'passenger');
 
 CREATE POLICY "trips: pasajero cancela su viaje"
     ON public.trips FOR UPDATE
@@ -177,7 +177,7 @@ CREATE POLICY "fare_config: todos pueden leer"
 
 CREATE POLICY "fare_config: solo admin edita"
     ON public.fare_config FOR UPDATE
-    USING (auth.user_role() = 'admin');
+    USING (public.user_role() = 'admin');
 
 -- ══════════════════════════════════════════════════
 -- wallets
@@ -190,7 +190,7 @@ CREATE POLICY "wallets: usuario ve su propia billetera"
 
 CREATE POLICY "wallets: admin ve todas"
     ON public.wallets FOR SELECT
-    USING (auth.user_role() = 'admin');
+    USING (public.user_role() = 'admin');
 
 -- ══════════════════════════════════════════════════
 -- wallet_transactions
@@ -203,7 +203,7 @@ CREATE POLICY "wallet_tx: usuario ve sus transacciones"
 
 CREATE POLICY "wallet_tx: admin ve todas"
     ON public.wallet_transactions FOR SELECT
-    USING (auth.user_role() = 'admin');
+    USING (public.user_role() = 'admin');
 
 -- ══════════════════════════════════════════════════
 -- notifications
@@ -226,7 +226,7 @@ CREATE POLICY "reports: usuario ve sus reportes enviados"
 
 CREATE POLICY "reports: admin ve todos"
     ON public.reports FOR SELECT
-    USING (auth.user_role() = 'admin');
+    USING (public.user_role() = 'admin');
 
 CREATE POLICY "reports: usuario autenticado puede crear"
     ON public.reports FOR INSERT
@@ -234,4 +234,4 @@ CREATE POLICY "reports: usuario autenticado puede crear"
 
 CREATE POLICY "reports: admin puede actualizar estado"
     ON public.reports FOR UPDATE
-    USING (auth.user_role() = 'admin');
+    USING (public.user_role() = 'admin');

@@ -16,10 +16,10 @@ RideApp es un sistema de transporte urbano para la ciudad de Loja, Ecuador, con 
 
 ```
 Nueva carpeta/
-├── supabase/               ← migraciones SQL, seed, políticas RLS y Edge Functions placeholder
-│   ├── migrations/         ← 15 archivos .sql numerados en orden (001 → 015)
-│   ├── seed.sql            ← tarifas iniciales de Taxi y Moto
-│   └── functions/          ← Edge Functions placeholder (se implementan en Fase C)
+├── supabase/               ← migraciones SQL, seed, políticas RLS y Edge Functions
+│   ├── migrations/         ← 20 archivos .sql numerados en orden (001 → 020)
+│   ├── seed/               ← tarifas iniciales de Taxi/Moto y usuario admin
+│   └── functions/          ← 5 Edge Functions implementadas (assign-driver, calculate-fare, notify-trip-status, process-payment, send-fcm-notification)
 ├── rideshare-android/      ← monorepo Android: módulos core, app-passenger y app-driver
 │   ├── core/               ← modelos, cliente Supabase, repositorio de auth, tema visual
 │   ├── app-passenger/      ← app del pasajero (login, registro, recuperación de contraseña)
@@ -257,6 +257,6 @@ El proyecto está **completo**. Para desplegarlo a producción consulta la secci
 
 - Un conductor con `status != 'approved'` no puede poner `is_online = true`. Este comportamiento está bloqueado por un trigger en la base de datos.
 
-- Las Edge Functions en `supabase/functions/` son placeholders vacíos en la Fase A. Se implementan en la Fase C (asignación de conductor, notificaciones FCM y procesamiento de pagos).
+- Las 5 Edge Functions en `supabase/functions/` (`assign-driver`, `calculate-fare`, `notify-trip-status`, `process-payment` y `send-fcm-notification`) están implementadas. Las de FCM degradan de forma segura si falta `FIREBASE_SERVICE_ACCOUNT_JSON`.
 
 - `local.properties` y `.env.local` están en `.gitignore`. Nunca commitees credenciales reales.

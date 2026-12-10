@@ -12,9 +12,11 @@ import com.rideapp.passenger.feature.active_trip.ActiveTripScreen
 import com.rideapp.passenger.feature.auth.presentation.ForgotPasswordScreen
 import com.rideapp.passenger.feature.auth.presentation.LoginScreen
 import com.rideapp.passenger.feature.auth.presentation.RegisterScreen
+import com.rideapp.passenger.feature.auth.presentation.WelcomeScreen
 import com.rideapp.passenger.feature.chat.ChatScreen
 import com.rideapp.passenger.feature.confirm_pickup.ConfirmPickupScreen
 import com.rideapp.passenger.feature.home.HomeScreen
+import com.rideapp.passenger.feature.profile.ProfileScreen
 import com.rideapp.passenger.feature.rating.RatingScreen
 import com.rideapp.passenger.feature.search_destination.SearchDestinationScreen
 import com.rideapp.passenger.feature.searching_driver.SearchingDriverScreen
@@ -24,8 +26,10 @@ import com.rideapp.passenger.feature.wallet.TopUpRequestScreen
 import com.rideapp.passenger.feature.wallet.WalletScreen
 
 private object Routes {
+    const val WELCOME = "welcome"
     const val LOGIN = "login"
     const val REGISTER = "register"
+    const val REGISTER_WITH_PHONE = "register/{presetPhone}"
     const val FORGOT_PASSWORD = "forgot_password"
     const val HOME = "home"
     const val SEARCH_DESTINATION = "search_destination"
@@ -38,6 +42,7 @@ private object Routes {
     const val WALLET = "wallet"
     const val TOP_UP_REQUEST = "top_up_request"
     const val TRIP_HISTORY = "trip_history"
+    const val PROFILE = "profile"
     const val CHAT = "chat/{tripId}"
 }
 
@@ -70,8 +75,24 @@ fun PassengerNavGraph(
 ) {
     NavHost(
         navController = navController,
-        startDestination = Routes.LOGIN
+        startDestination = Routes.WELCOME
     ) {
+
+        // ── Bienvenida (estilo Uber en paleta RideApp) ────────────────────────
+
+        composable(Routes.WELCOME) {
+            WelcomeScreen(
+                onContinueWithPhone = { phone ->
+                    if (phone.isNotBlank()) {
+                        navController.navigate("register/${Uri.encode(phone)}")
+                    } else {
+                        navController.navigate(Routes.REGISTER)
+                    }
+                },
+                onContinueWithEmail = { navController.navigate(Routes.LOGIN) },
+                onFindAccount = { navController.navigate(Routes.LOGIN) },
+            )
+        }
 
         // ── Auth ──────────────────────────────────────────────────────────────
 
@@ -81,18 +102,37 @@ fun PassengerNavGraph(
                 onNavigateToForgotPassword = { navController.navigate(Routes.FORGOT_PASSWORD) },
                 onNavigateToHome = {
                     navController.navigate(Routes.HOME) {
-                        popUpTo(Routes.LOGIN) { inclusive = true }
+                        popUpTo(Routes.WELCOME) { inclusive = true }
                     }
-                }
+                },
+                onNavigateBack = { navController.popBackStack() },
             )
         }
 
         composable(Routes.REGISTER) {
             RegisterScreen(
-                onNavigateToLogin = { navController.popBackStack() },
+                onNavigateToLogin = { navController.navigate(Routes.LOGIN) },
                 onNavigateToHome = {
                     navController.navigate(Routes.HOME) {
-                        popUpTo(Routes.LOGIN) { inclusive = true }
+                        popUpTo(Routes.WELCOME) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(
+            route = Routes.REGISTER_WITH_PHONE,
+            arguments = listOf(
+                navArgument("presetPhone") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val presetPhone = Uri.decode(backStackEntry.arguments?.getString("presetPhone") ?: "")
+            RegisterScreen(
+                presetPhone = presetPhone,
+                onNavigateToLogin = { navController.navigate(Routes.LOGIN) },
+                onNavigateToHome = {
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.WELCOME) { inclusive = true }
                     }
                 }
             )
@@ -110,7 +150,7 @@ fun PassengerNavGraph(
             HomeScreen(
                 onNavigateToSearch = { navController.navigate(Routes.SEARCH_DESTINATION) },
                 onNavigateToProfile = {
-                    navController.navigate(Routes.WALLET)
+                    navController.navigate(Routes.PROFILE)
                 },
                 onNavigateToWallet = {
                     navController.navigate(Routes.WALLET)
@@ -297,6 +337,21 @@ fun PassengerNavGraph(
                         navController.navigate(searchDestinationWithPresetRoute(destinationAddress))
                     } else {
                         navController.navigate(Routes.SEARCH_DESTINATION)
+                    }
+                },
+            )
+        }
+
+        // ── Perfil y cuenta ──────────────────────────────────────────────────
+
+        composable(Routes.PROFILE) {
+            ProfileScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToWallet = { navController.navigate(Routes.WALLET) },
+                onNavigateToHistory = { navController.navigate(Routes.TRIP_HISTORY) },
+                onSignedOut = {
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(0) { inclusive = true }
                     }
                 },
             )

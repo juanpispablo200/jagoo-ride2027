@@ -40,6 +40,7 @@ fun DriverStatusScreen(
     viewModel: DriverStatusViewModel = hiltViewModel(),
     onTripRequestReceived: (String) -> Unit,
     onNavigateToEarnings: () -> Unit = {},
+    onNavigateToProfile: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -133,11 +134,22 @@ fun DriverStatusScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
-                androidx.compose.material3.OutlinedButton(
-                    onClick = onNavigateToEarnings,
+                Row(
                     modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text("Ver ganancias")
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = onNavigateToEarnings,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text("Ver ganancias")
+                    }
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = onNavigateToProfile,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text("Mi perfil")
+                    }
                 }
             }
         }

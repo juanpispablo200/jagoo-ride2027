@@ -6,6 +6,8 @@ import com.rideapp.core.domain.repository.RatingRepository
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.filter.FilterOperation
+import io.github.jan.supabase.postgrest.query.filter.FilterOperator
 import io.github.jan.supabase.realtime.PostgresAction
 import io.github.jan.supabase.realtime.channel
 import io.github.jan.supabase.realtime.postgresChangeFlow
@@ -69,7 +71,7 @@ class RatingRepositoryImpl @Inject constructor(
         val changeFlow = channel
             .postgresChangeFlow<PostgresAction.Insert>(schema = "public") {
                 table = "ratings"
-                filter = "rated_id=eq.$userId"
+                filter(FilterOperation("rated_id", FilterOperator.EQ, userId))
             }
 
         val job = launch {

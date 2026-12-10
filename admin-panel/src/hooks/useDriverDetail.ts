@@ -16,7 +16,7 @@ export function useDriverDetail(driverId: string) {
     const supabase = createClient()
     const { data, error: fetchError } = await supabase
       .from('drivers')
-      .select('*, profiles!inner(*)')
+      .select('*, profiles!drivers_profile_id_fkey!inner(*)')
       .eq('id', driverId)
       .single()
 

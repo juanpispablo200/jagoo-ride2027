@@ -5,6 +5,8 @@
 --  2. Retorna id, full_name y fcm_token del conductor, necesarios para
 --     registrar la asignación, enviar FCM al conductor y notificar al pasajero.
 
+DROP FUNCTION IF EXISTS public.find_nearby_drivers(DOUBLE PRECISION, DOUBLE PRECISION, vehicle_type, DOUBLE PRECISION, INTEGER);
+
 CREATE OR REPLACE FUNCTION public.find_nearby_drivers(
     lat                DOUBLE PRECISION,
     lng                DOUBLE PRECISION,
