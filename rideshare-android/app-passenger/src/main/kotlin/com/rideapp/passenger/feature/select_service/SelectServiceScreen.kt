@@ -32,7 +32,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,16 +58,12 @@ import com.rideapp.core.domain.model.PaymentMethod
 import com.rideapp.core.domain.model.VehicleType
 import com.rideapp.core.ui.components.RideAppMap
 import com.rideapp.core.ui.components.RoutePolyline
-import com.rideapp.core.ui.theme.BorderSubtle
-import com.rideapp.core.ui.theme.ErrorColor
-import com.rideapp.core.ui.theme.MotoBlue
-import com.rideapp.core.ui.theme.MotoBlueSoft
-import com.rideapp.core.ui.theme.OnBackgroundLight
-import com.rideapp.core.ui.theme.Primary
-import com.rideapp.core.ui.theme.PrimaryContainer
-import com.rideapp.core.ui.theme.TaxiAmberDark
-import com.rideapp.core.ui.theme.TaxiAmberSoft
-import com.rideapp.core.ui.theme.TextSecondary
+
+private val DarkSheet = Color(0xFF141414)
+private val DarkCard = Color(0xFF1E1E1E)
+private val DarkBorder = Color(0xFF2E2E2E)
+private val DarkMuted = Color(0xFFA0A0A0)
+private val RideEmerald = Color(0xFF16A34A)
 
 @Composable
 fun SelectServiceScreen(
@@ -103,7 +98,6 @@ fun SelectServiceScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // ── Mapa con ruta ─────────────────────────────────────────────────────
         RideAppMap(
             modifier = Modifier.fillMaxSize(),
             cameraPositionState = cameraPositionState
@@ -117,7 +111,7 @@ fun SelectServiceScreen(
             )
         }
 
-        // ── Cabecera flotante: botón volver circular + píldora de ruta ────────
+        // Cabecera flotante oscura
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -130,25 +124,21 @@ fun SelectServiceScreen(
             Surface(
                 onClick = onNavigateBack,
                 shape = CircleShape,
-                color = Color.White,
-                border = BorderStroke(1.dp, BorderSubtle),
-                shadowElevation = 4.dp,
+                color = DarkSheet,
+                border = BorderStroke(1.dp, DarkBorder),
+                shadowElevation = 6.dp,
                 modifier = Modifier.size(44.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Volver",
-                        tint = OnBackgroundLight,
-                    )
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = Color.White)
                 }
             }
 
             Surface(
                 shape = RoundedCornerShape(24.dp),
-                color = Color.White,
-                border = BorderStroke(1.dp, BorderSubtle),
-                shadowElevation = 4.dp,
+                color = DarkSheet,
+                border = BorderStroke(1.dp, DarkBorder),
+                shadowElevation = 6.dp,
                 modifier = Modifier.weight(1f),
             ) {
                 Column(
@@ -157,15 +147,16 @@ fun SelectServiceScreen(
                 ) {
                     Text(
                         text = viewModel.pickupAddress.ifBlank { "Tu ubicación" },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Primary,
+                        fontSize = 11.sp,
+                        color = DarkMuted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = viewModel.destName.ifBlank { "Destino en Loja" },
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                        color = OnBackgroundLight,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -173,14 +164,14 @@ fun SelectServiceScreen(
             }
         }
 
-        // ── Bottom Sheet "Elige un viaje" (estilo captura 3) ──────────────────
+        // Bottom Sheet oscuro "Elige un viaje"
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter),
             shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-            color = Color.White,
-            shadowElevation = 12.dp,
+            color = DarkSheet,
+            shadowElevation = 14.dp,
         ) {
             Column(
                 modifier = Modifier
@@ -189,76 +180,59 @@ fun SelectServiceScreen(
                     .padding(horizontal = 18.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                // Drag handle
                 Box(
                     modifier = Modifier
                         .width(40.dp)
                         .height(4.dp)
-                        .background(BorderSubtle, RoundedCornerShape(2.dp))
+                        .background(DarkBorder, RoundedCornerShape(2.dp))
                         .align(Alignment.CenterHorizontally)
                 )
 
                 Text(
                     text = "Elige un viaje",
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = OnBackgroundLight,
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 )
 
-                HorizontalDivider(color = BorderSubtle)
+                HorizontalDivider(color = DarkBorder)
 
                 if (uiState.isLoading) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 32.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        CircularProgressIndicator(color = Primary)
+                    Box(modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = Color.White)
                     }
                 } else if (uiState.error != null) {
-                    Text(
-                        text = uiState.error!!,
-                        color = ErrorColor,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(vertical = 12.dp),
-                    )
+                    Text(uiState.error!!, color = Color(0xFFFCA5A5), fontSize = 14.sp, modifier = Modifier.padding(vertical = 12.dp))
                 } else {
-                    // Opción Taxi
                     uiState.taxiFare?.let { taxiFare ->
-                        RideOptionRow(
-                            title = "RideApp Taxi",
+                        DarkRideOptionRow(
+                            title = "Taxi",
                             capacity = 4,
                             etaText = "5 min · Cómodo",
-                            badge = "Más popular",
+                            badge = "Más rápido",
                             fare = taxiFare,
                             icon = Icons.Default.DirectionsCar,
-                            iconTint = TaxiAmberDark,
-                            iconBg = TaxiAmberSoft,
                             selected = uiState.selectedVehicleType == VehicleType.TAXI,
                             onClick = { viewModel.onServiceSelected(VehicleType.TAXI) },
                         )
                     }
 
-                    // Opción Moto
                     uiState.motoFare?.let { motoFare ->
-                        RideOptionRow(
-                            title = "RideApp Moto",
+                        DarkRideOptionRow(
+                            title = "Moto",
                             capacity = 1,
-                            etaText = "3 min · Más rápido",
+                            etaText = "3 min · Ágil",
                             badge = "Más económico",
                             fare = motoFare,
                             icon = Icons.Default.TwoWheeler,
-                            iconTint = MotoBlue,
-                            iconBg = MotoBlueSoft,
                             selected = uiState.selectedVehicleType == VehicleType.MOTO,
                             onClick = { viewModel.onServiceSelected(VehicleType.MOTO) },
                         )
                     }
 
-                    HorizontalDivider(color = BorderSubtle)
+                    HorizontalDivider(color = DarkBorder)
 
-                    // Selector de método de pago (Efectivo / Saldo)
                     val isCash = uiState.selectedPaymentMethod == PaymentMethod.CASH
                     val selectedFare = when (uiState.selectedVehicleType) {
                         VehicleType.TAXI -> uiState.taxiFare
@@ -285,33 +259,34 @@ fun SelectServiceScreen(
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
-                                color = PrimaryContainer,
+                                color = Color(0xFFD9F99D),
                                 modifier = Modifier.size(36.dp),
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = if (isCash) Icons.Default.Payments else Icons.Default.AccountBalanceWallet,
                                         contentDescription = null,
-                                        tint = Primary,
+                                        tint = Color(0xFF14532D),
                                         modifier = Modifier.size(20.dp),
                                     )
                                 }
                             }
                             Column {
                                 Text(
-                                    text = if (isCash) "Efectivo" else "RideApp Saldo (\$%.2f)".format(uiState.walletBalance),
-                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                                    color = OnBackgroundLight,
+                                    text = if (isCash) "Efectivo" else "Saldo RideApp (\$%.2f)".format(uiState.walletBalance),
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color.White,
                                 )
                                 Text(
                                     text = if (balanceInvalid) "Saldo insuficiente — toca para cambiar a Efectivo"
                                     else "Toca para cambiar entre Efectivo y Saldo",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (balanceInvalid) ErrorColor else TextSecondary,
+                                    fontSize = 11.sp,
+                                    color = if (balanceInvalid) Color(0xFFFCA5A5) else DarkMuted,
                                 )
                             }
                         }
-                        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = TextSecondary)
+                        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = DarkMuted)
                     }
 
                     val canConfirm = uiState.selectedVehicleType != null && !balanceInvalid && !uiState.isCreatingTrip
@@ -326,25 +301,19 @@ fun SelectServiceScreen(
                         enabled = canConfirm,
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Primary,
-                            contentColor = Color.White,
+                            containerColor = Color.White,
+                            contentColor = Color(0xFF111111),
+                            disabledContainerColor = DarkCard,
+                            disabledContentColor = DarkMuted,
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(54.dp),
                     ) {
                         if (uiState.isCreatingTrip) {
-                            CircularProgressIndicator(
-                                color = Color.White,
-                                strokeWidth = 2.dp,
-                                modifier = Modifier.size(22.dp),
-                            )
+                            CircularProgressIndicator(color = Color(0xFF111111), strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
                         } else {
-                            Text(
-                                text = buttonLabel,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
+                            Text(text = buttonLabel, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -354,15 +323,13 @@ fun SelectServiceScreen(
 }
 
 @Composable
-private fun RideOptionRow(
+private fun DarkRideOptionRow(
     title: String,
     capacity: Int,
     etaText: String,
     badge: String,
     fare: Double,
     icon: ImageVector,
-    iconTint: Color,
-    iconBg: Color,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
@@ -372,10 +339,10 @@ private fun RideOptionRow(
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
-        color = if (selected) PrimaryContainer.copy(alpha = 0.35f) else Color.White,
+        color = if (selected) DarkCard else Color.Transparent,
         border = BorderStroke(
             width = if (selected) 2.dp else 1.dp,
-            color = if (selected) Primary else BorderSubtle,
+            color = if (selected) Color.White else DarkBorder,
         ),
     ) {
         Row(
@@ -385,49 +352,32 @@ private fun RideOptionRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = iconBg,
-                modifier = Modifier.size(52.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(icon, contentDescription = title, tint = iconTint, modifier = Modifier.size(28.dp))
-                }
-            }
+            Icon(icon, contentDescription = title, tint = Color.White, modifier = Modifier.size(34.dp))
 
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = OnBackgroundLight,
-                    )
-                    Icon(Icons.Default.Person, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(14.dp))
-                    Text(text = "$capacity", fontSize = 12.sp, color = TextSecondary, fontWeight = FontWeight.Medium)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Icon(Icons.Default.Person, contentDescription = null, tint = DarkMuted, modifier = Modifier.size(14.dp))
+                    Text("$capacity", fontSize = 12.sp, color = DarkMuted)
                 }
-                Text(text = etaText, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = PrimaryContainer,
-                ) {
+                Text(etaText, fontSize = 12.sp, color = DarkMuted)
+                Surface(shape = RoundedCornerShape(6.dp), color = RideEmerald) {
                     Row(
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
-                        Icon(Icons.Default.Bolt, contentDescription = null, tint = Primary, modifier = Modifier.size(12.dp))
-                        Text(badge, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Primary)
+                        Icon(Icons.Default.Bolt, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
+                        Text(badge, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                     }
                 }
             }
 
             Text(
                 text = "\$%.2f".format(fare),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                color = OnBackgroundLight,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
             )
         }
     }

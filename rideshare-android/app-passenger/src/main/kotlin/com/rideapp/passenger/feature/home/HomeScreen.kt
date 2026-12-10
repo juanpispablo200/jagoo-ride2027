@@ -66,21 +66,23 @@ import com.rideapp.core.ui.components.LocationStateBanner
 import com.rideapp.core.ui.components.RideAppMap
 import com.rideapp.core.ui.components.isGpsEnabled
 import com.rideapp.core.ui.components.isNetworkAvailable
-import com.rideapp.core.ui.theme.BackgroundLight
-import com.rideapp.core.ui.theme.BorderSubtle
-import com.rideapp.core.ui.theme.MotoBlue
-import com.rideapp.core.ui.theme.MotoBlueSoft
-import com.rideapp.core.ui.theme.OnBackgroundLight
-import com.rideapp.core.ui.theme.Primary
-import com.rideapp.core.ui.theme.PrimaryContainer
-import com.rideapp.core.ui.theme.TaxiAmberDark
-import com.rideapp.core.ui.theme.TaxiAmberSoft
-import com.rideapp.core.ui.theme.TextSecondary
 import com.rideapp.passenger.ui.PassengerTab
 import com.rideapp.passenger.ui.RideAppBottomBar
 
-// Centro de Loja, Ecuador
 private val LOJA_CENTER = LatLng(-3.9985, -79.2047)
+
+private val DarkBg = Color(0xFF111111)
+private val DarkCard = Color(0xFF1C1C1C)
+private val DarkCardAlt = Color(0xFF252525)
+private val DarkBorder = Color(0xFF2D2D2D)
+private val DarkMuted = Color(0xFFA0A0A0)
+private val RideEmerald = Color(0xFF16A34A)
+
+private val LOJA_POPULAR_DESTINATIONS = listOf(
+    Pair("Parque Lineal La Tebaida", "Gardenias, Loja"),
+    Pair("Universidad Internacional (UIDE)", "C. Agustín Carrión Palacios, Loja"),
+    Pair("Supermaxi La Pradera", "18 de Noviembre, Loja"),
+)
 
 @Composable
 fun HomeScreen(
@@ -152,7 +154,7 @@ fun HomeScreen(
     }
 
     Scaffold(
-        containerColor = BackgroundLight,
+        containerColor = DarkBg,
         bottomBar = {
             RideAppBottomBar(
                 selectedTab = PassengerTab.HOME,
@@ -163,83 +165,132 @@ fun HomeScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(DarkBg)
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState()),
         ) {
-            // ── Cabecera superior: ubicación + tabs Taxi / Moto ───────────────
+            // ── Banner superior RideApp 2026 ──────────────────────────────────
             Surface(
-                color = Color.White,
+                color = Color(0xFF0A0A0A),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Column(
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 16.dp, start = 20.dp, end = 20.dp),
+                        .padding(horizontal = 20.dp, vertical = 18.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Viaja por Loja",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = "Taxi y Moto al instante con tarifa clara.",
+                            fontSize = 12.sp,
+                            color = DarkMuted,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Surface(
+                            onClick = onNavigateToSearch,
+                            shape = RoundedCornerShape(20.dp),
+                            color = Color(0xFFD4D4D4),
                         ) {
-                            Surface(
-                                shape = CircleShape,
-                                color = Primary,
-                                modifier = Modifier.size(10.dp),
-                            ) {}
                             Text(
-                                text = "Ubicación actual · Loja",
-                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                                color = OnBackgroundLight,
-                            )
-                        }
-                        if (uiState.userName.isNotBlank()) {
-                            Text(
-                                text = "Hola, ${uiState.userName.substringBefore(" ")}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondary,
+                                text = "Pedir ahora",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF111111),
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
                             )
                         }
                     }
-
-                    Spacer(Modifier.height(14.dp))
-
-                    // Tabs de servicio: Taxi y Moto (estilo captura Inicio)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(24.dp),
-                    ) {
-                        ServiceTabItem(
-                            label = "Taxi",
-                            icon = Icons.Default.DirectionsCar,
-                            selected = selectedService == "taxi",
-                            accentColor = TaxiAmberDark,
-                            onClick = { selectedService = "taxi" },
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            text = "RideApp",
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White,
                         )
-                        ServiceTabItem(
-                            label = "Moto",
-                            icon = Icons.Default.TwoWheeler,
-                            selected = selectedService == "moto",
-                            accentColor = MotoBlue,
-                            onClick = { selectedService = "moto" },
+                        Text(
+                            text = "2026",
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = RideEmerald,
                         )
                     }
                 }
             }
 
-            HorizontalDivider(color = BorderSubtle)
+            // ── Cabecera Ubicación + Tabs Viajes / Moto ───────────────────────
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp, start = 20.dp, end = 20.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = Color(0xFF3B82F6),
+                            modifier = Modifier.size(9.dp),
+                        ) {}
+                        Text(
+                            text = "Ubicación actual · Loja",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.White,
+                        )
+                    }
+                    if (uiState.userName.isNotBlank()) {
+                        Text(
+                            text = "Hola, ${uiState.userName.substringBefore(" ")}",
+                            fontSize = 12.sp,
+                            color = DarkMuted,
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                ) {
+                    DarkServiceTab(
+                        label = "Viajes",
+                        icon = Icons.Default.DirectionsCar,
+                        selected = selectedService == "taxi",
+                        onClick = { selectedService = "taxi" },
+                    )
+                    DarkServiceTab(
+                        label = "Moto",
+                        icon = Icons.Default.TwoWheeler,
+                        selected = selectedService == "moto",
+                        onClick = { selectedService = "moto" },
+                    )
+                }
+            }
+
+            HorizontalDivider(color = DarkBorder)
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                // Banner de GPS / permisos / sin internet
                 LocationStateBanner(
                     state = bannerState.value,
                     onRequestPermission = {
@@ -247,12 +298,11 @@ fun HomeScreen(
                     },
                 )
 
-                // ── Buscador principal "¿A dónde vas?" + pill "Ahora" ─────────
+                // ── Buscador oscuro "¿A dónde vas?" + pill "Ahora" ────────────
                 Surface(
                     shape = RoundedCornerShape(28.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.dp, BorderSubtle),
-                    shadowElevation = 2.dp,
+                    color = DarkCard,
+                    border = BorderStroke(1.dp, DarkBorder),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(58.dp)
@@ -268,7 +318,7 @@ fun HomeScreen(
                         Icon(
                             imageVector = Icons.Default.Search,
                             contentDescription = "Buscar destino",
-                            tint = OnBackgroundLight,
+                            tint = Color.White,
                             modifier = Modifier.size(22.dp),
                         )
                         Spacer(Modifier.width(12.dp))
@@ -276,12 +326,12 @@ fun HomeScreen(
                             text = "¿A dónde vas?",
                             fontSize = 17.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = TextSecondary,
+                            color = DarkMuted,
                             modifier = Modifier.weight(1f),
                         )
                         Surface(
                             shape = RoundedCornerShape(20.dp),
-                            color = PrimaryContainer,
+                            color = DarkCardAlt,
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
@@ -291,118 +341,99 @@ fun HomeScreen(
                                 Icon(
                                     imageVector = Icons.Default.Schedule,
                                     contentDescription = null,
-                                    tint = Primary,
-                                    modifier = Modifier.size(16.dp),
+                                    tint = Color.White,
+                                    modifier = Modifier.size(15.dp),
                                 )
                                 Text(
                                     text = "Ahora",
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = Primary,
+                                    color = Color.White,
                                 )
                             }
                         }
                     }
                 }
 
-                // ── Destinos recientes (estilo tarjeta de la captura 1) ───────
-                if (uiState.recentDestinations.isNotEmpty()) {
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, BorderSubtle),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            uiState.recentDestinations.take(3).forEachIndexed { index, dest ->
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable { onNavigateToSearchWithPreset(dest.name) }
-                                        .padding(horizontal = 16.dp, vertical = 14.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
+                // ── Tarjeta de destinos recientes o sugeridos de Loja ─────────
+                val displayedDestinations: List<Pair<String, String>> =
+                    if (uiState.recentDestinations.isNotEmpty()) {
+                        uiState.recentDestinations.take(3).map { it.name to it.address.ifBlank { "Loja" } }
+                    } else {
+                        LOJA_POPULAR_DESTINATIONS
+                    }
+
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = DarkCard,
+                    border = BorderStroke(1.dp, DarkBorder),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        displayedDestinations.forEachIndexed { index, (title, subtitle) ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onNavigateToSearchWithPreset(title) }
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = DarkCardAlt,
+                                    modifier = Modifier.size(40.dp),
                                 ) {
-                                    Surface(
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = BackgroundLight,
-                                        modifier = Modifier.size(40.dp),
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(
-                                                imageVector = Icons.Default.AccessTime,
-                                                contentDescription = null,
-                                                tint = OnBackgroundLight,
-                                                modifier = Modifier.size(20.dp),
-                                            )
-                                        }
-                                    }
-                                    Spacer(Modifier.width(14.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = dest.name,
-                                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                                            color = OnBackgroundLight,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                        Text(
-                                            text = dest.address.ifBlank { "Loja" },
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = TextSecondary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Default.AccessTime,
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(20.dp),
                                         )
                                     }
-                                    Icon(
-                                        imageVector = Icons.Default.ChevronRight,
-                                        contentDescription = null,
-                                        tint = TextSecondary,
+                                }
+                                Spacer(Modifier.width(14.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = title,
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color.White,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = subtitle,
+                                        fontSize = 12.sp,
+                                        color = DarkMuted,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                 }
-                                if (index < uiState.recentDestinations.take(3).lastIndex) {
-                                    HorizontalDivider(
-                                        color = BorderSubtle,
-                                        modifier = Modifier.padding(horizontal = 16.dp),
-                                    )
-                                }
+                                Icon(
+                                    imageVector = Icons.Default.ChevronRight,
+                                    contentDescription = null,
+                                    tint = DarkMuted,
+                                )
+                            }
+                            if (index < displayedDestinations.lastIndex) {
+                                HorizontalDivider(
+                                    color = DarkBorder,
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                )
                             }
                         }
                     }
                 }
 
-                // ── Accesos rápidos: Pedir Taxi / Pedir Moto ──────────────────
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    QuickServicePill(
-                        title = "Pedir Taxi",
-                        subtitle = "Desde \$3.00",
-                        icon = Icons.Default.DirectionsCar,
-                        tint = TaxiAmberDark,
-                        bg = TaxiAmberSoft,
-                        onClick = onNavigateToSearch,
-                        modifier = Modifier.weight(1f),
-                    )
-                    QuickServicePill(
-                        title = "Pedir Moto",
-                        subtitle = "Desde \$2.00",
-                        icon = Icons.Default.TwoWheeler,
-                        tint = MotoBlue,
-                        bg = MotoBlueSoft,
-                        onClick = onNavigateToSearch,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-
                 // ── Mapa interactivo de Loja ──────────────────────────────────
                 Surface(
                     shape = RoundedCornerShape(18.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.dp, BorderSubtle),
+                    color = DarkCard,
+                    border = BorderStroke(1.dp, DarkBorder),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(240.dp),
+                        .height(210.dp),
                 ) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         RideAppMap(
@@ -418,16 +449,17 @@ fun HomeScreen(
                         }
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = Color.White.copy(alpha = 0.94f),
-                            border = BorderStroke(1.dp, BorderSubtle),
+                            color = Color(0xE6111111),
+                            border = BorderStroke(1.dp, DarkBorder),
                             modifier = Modifier
                                 .align(Alignment.TopStart)
                                 .padding(12.dp),
                         ) {
                             Text(
                                 text = "Mapa en vivo · Loja",
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = Primary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             )
                         }
@@ -441,11 +473,10 @@ fun HomeScreen(
 }
 
 @Composable
-private fun ServiceTabItem(
+private fun DarkServiceTab(
     label: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     selected: Boolean,
-    accentColor: Color,
     onClick: () -> Unit,
 ) {
     Column(
@@ -462,14 +493,14 @@ private fun ServiceTabItem(
             Icon(
                 imageVector = icon,
                 contentDescription = label,
-                tint = if (selected) accentColor else TextSecondary,
+                tint = if (selected) Color.White else DarkMuted,
                 modifier = Modifier.size(20.dp),
             )
             Text(
                 text = label,
                 fontSize = 15.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = if (selected) OnBackgroundLight else TextSecondary,
+                color = if (selected) Color.White else DarkMuted,
             )
         }
         Box(
@@ -477,49 +508,9 @@ private fun ServiceTabItem(
                 .width(64.dp)
                 .height(3.dp)
                 .background(
-                    color = if (selected) Primary else Color.Transparent,
+                    color = if (selected) Color.White else Color.Transparent,
                     shape = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp),
                 )
         )
-    }
-}
-
-@Composable
-private fun QuickServicePill(
-    title: String,
-    subtitle: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    tint: Color,
-    bg: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        color = Color.White,
-        border = BorderStroke(1.dp, BorderSubtle),
-    ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = bg,
-                modifier = Modifier.size(44.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(icon, contentDescription = title, tint = tint, modifier = Modifier.size(24.dp))
-                }
-            }
-            Column {
-                Text(title, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = OnBackgroundLight)
-                Text(subtitle, fontSize = 12.sp, color = TextSecondary)
-            }
-        }
     }
 }

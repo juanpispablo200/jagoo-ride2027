@@ -20,9 +20,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.TwoWheeler
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,18 +36,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.rideapp.core.ui.theme.BackgroundLight
-import com.rideapp.core.ui.theme.BorderSubtle
-import com.rideapp.core.ui.theme.MotoBlue
-import com.rideapp.core.ui.theme.MotoBlueSoft
-import com.rideapp.core.ui.theme.OnBackgroundLight
-import com.rideapp.core.ui.theme.Primary
-import com.rideapp.core.ui.theme.PrimaryContainer
-import com.rideapp.core.ui.theme.TaxiAmberDark
-import com.rideapp.core.ui.theme.TaxiAmberSoft
-import com.rideapp.core.ui.theme.TextSecondary
 import com.rideapp.passenger.ui.PassengerTab
 import com.rideapp.passenger.ui.RideAppBottomBar
+
+private val DarkBg = Color(0xFF111111)
+private val DarkCard = Color(0xFF1E1E1E)
+private val DarkBorder = Color(0xFF2D2D2D)
+private val DarkMuted = Color(0xFFA0A0A0)
 
 @Composable
 fun ServicesScreen(
@@ -57,7 +53,7 @@ fun ServicesScreen(
     onSelectTab: (PassengerTab) -> Unit,
 ) {
     Scaffold(
-        containerColor = BackgroundLight,
+        containerColor = DarkBg,
         bottomBar = {
             RideAppBottomBar(
                 selectedTab = PassengerTab.OPTIONS,
@@ -68,7 +64,7 @@ fun ServicesScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(DarkBg)
                 .padding(padding)
                 .padding(horizontal = 20.dp)
                 .verticalScroll(rememberScrollState()),
@@ -77,87 +73,86 @@ fun ServicesScreen(
 
             Text(
                 text = "Opciones",
-                style = MaterialTheme.typography.headlineLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 32.sp,
-                ),
-                color = OnBackgroundLight,
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
             )
 
             Spacer(Modifier.height(20.dp))
 
             Text(
                 text = "Viaja a cualquier lugar",
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = OnBackgroundLight,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = "Elige Taxi o Moto en Loja con tarifa estimada al instante.",
-                style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
             )
 
             Spacer(Modifier.height(14.dp))
 
-            // Tarjetas principales: Taxi y Moto (estilo captura Opciones)
+            // Fila principal: Viaje (Taxi) y Moto
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                ServiceTileCard(
-                    title = "Taxi",
-                    subtitle = "Cómodo y seguro",
+                LargeDarkServiceCard(
+                    title = "Viaje (Taxi)",
+                    subtitle = "Desde \$3.00",
                     icon = Icons.Default.DirectionsCar,
-                    iconTint = TaxiAmberDark,
-                    iconBg = TaxiAmberSoft,
                     onClick = onRequestTaxi,
                     modifier = Modifier.weight(1f),
                 )
-                ServiceTileCard(
+                LargeDarkServiceCard(
                     title = "Moto",
-                    subtitle = "Rápido y económico",
+                    subtitle = "Desde \$2.00",
                     icon = Icons.Default.TwoWheeler,
-                    iconTint = MotoBlue,
-                    iconBg = MotoBlueSoft,
                     onClick = onRequestMoto,
                     modifier = Modifier.weight(1f),
                 )
             }
 
-            Spacer(Modifier.height(28.dp))
-
-            Text(
-                text = "Accesos de tu cuenta",
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = OnBackgroundLight,
-            )
-
             Spacer(Modifier.height(12.dp))
 
+            // Fila secundaria de 3 tarjetas compactas
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                ServiceTileCard(
+                SmallDarkServiceCard(
+                    title = "Reserva",
+                    icon = Icons.Default.Schedule,
+                    onClick = onRequestTaxi,
+                    modifier = Modifier.weight(1f),
+                )
+                SmallDarkServiceCard(
                     title = "Billetera",
-                    subtitle = "Saldo y recargas",
                     icon = Icons.Default.AccountBalanceWallet,
-                    iconTint = Primary,
-                    iconBg = PrimaryContainer,
                     onClick = onNavigateToWallet,
                     modifier = Modifier.weight(1f),
                 )
-                ServiceTileCard(
-                    title = "Actividad",
-                    subtitle = "Tus viajes pasados",
+                SmallDarkServiceCard(
+                    title = "Historial",
                     icon = Icons.Default.History,
-                    iconTint = Primary,
-                    iconBg = PrimaryContainer,
                     onClick = onNavigateToHistory,
                     modifier = Modifier.weight(1f),
                 )
             }
+
+            Spacer(Modifier.height(24.dp))
+            HorizontalDivider(color = DarkBorder)
+            Spacer(Modifier.height(20.dp))
+
+            Text(
+                text = "Servicio disponible en Loja",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = "Conductores verificados con seguimiento GPS en tiempo real y botón SOS.",
+                fontSize = 13.sp,
+                color = DarkMuted,
+            )
 
             Spacer(Modifier.height(24.dp))
         }
@@ -165,24 +160,21 @@ fun ServicesScreen(
 }
 
 @Composable
-private fun ServiceTileCard(
+private fun LargeDarkServiceCard(
     title: String,
     subtitle: String,
     icon: ImageVector,
-    iconTint: Color,
-    iconBg: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
         modifier = modifier
-            .height(136.dp)
+            .height(124.dp)
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
-        color = Color.White,
-        border = BorderStroke(1.dp, BorderSubtle),
-        shadowElevation = 1.dp,
+        color = DarkCard,
+        border = BorderStroke(1.dp, DarkBorder),
     ) {
         Column(
             modifier = Modifier
@@ -190,37 +182,43 @@ private fun ServiceTileCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.TopEnd,
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = iconBg,
-                    modifier = Modifier.size(52.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = title,
-                            tint = iconTint,
-                            modifier = Modifier.size(28.dp),
-                        )
-                    }
-                }
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopEnd) {
+                Icon(icon, contentDescription = title, tint = Color.White, modifier = Modifier.size(34.dp))
             }
             Column {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = OnBackgroundLight,
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary,
-                )
+                Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(subtitle, fontSize = 12.sp, color = DarkMuted)
             }
+        }
+    }
+}
+
+@Composable
+private fun SmallDarkServiceCard(
+    title: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier
+            .height(98.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        color = DarkCard,
+        border = BorderStroke(1.dp, DarkBorder),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Icon(icon, contentDescription = title, tint = Color.White, modifier = Modifier.size(26.dp))
+            Spacer(Modifier.height(8.dp))
+            Text(title, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = Color.White)
         }
     }
 }

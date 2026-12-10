@@ -32,7 +32,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,7 +42,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -55,13 +53,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.rideapp.core.ui.theme.BackgroundLight
-import com.rideapp.core.ui.theme.BorderSubtle
-import com.rideapp.core.ui.theme.ErrorColor
-import com.rideapp.core.ui.theme.OnBackgroundLight
-import com.rideapp.core.ui.theme.Primary
-import com.rideapp.core.ui.theme.PrimaryContainer
-import com.rideapp.core.ui.theme.TextSecondary
+
+private val DarkBg = Color(0xFF111111)
+private val DarkCard = Color(0xFF1E1E1E)
+private val DarkBorder = Color(0xFF2E2E2E)
+private val DarkMuted = Color(0xFFA0A0A0)
+
+private val LOJA_SUGGESTED = listOf(
+    Triple("Parque Lineal La Tebaida", "Gardenias, Loja", Pair(-4.0176, -79.2059)),
+    Triple("Universidad Internacional (UIDE)", "C. Agustín Carrión Palacios, Loja", Pair(-4.0063, -79.2116)),
+    Triple("Supermaxi La Pradera", "18 de Noviembre, Loja", Pair(-4.0088, -79.2032)),
+)
 
 @Composable
 fun SearchDestinationScreen(
@@ -87,16 +89,13 @@ fun SearchDestinationScreen(
         }
     }
 
-    Scaffold(
-        containerColor = Color.White,
-    ) { innerPadding ->
+    Scaffold(containerColor = DarkBg) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.White)
+                .background(DarkBg)
                 .padding(innerPadding)
         ) {
-            // ── Cabecera: Flecha + "Planifica tu viaje" ───────────────────────
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -106,67 +105,55 @@ fun SearchDestinationScreen(
                     onClick = onNavigateBack,
                     modifier = Modifier.align(Alignment.CenterStart),
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Volver",
-                        tint = OnBackgroundLight,
-                    )
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = Color.White)
                 }
                 Text(
                     text = "Planifica tu viaje",
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = OnBackgroundLight,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
                     modifier = Modifier.align(Alignment.Center),
                 )
             }
 
-            // ── Chips: Iniciar viaje · Para mí ────────────────────────────────
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = BackgroundLight,
-                    border = BorderStroke(1.dp, BorderSubtle),
-                ) {
+                Surface(shape = RoundedCornerShape(20.dp), color = DarkCard, border = BorderStroke(1.dp, DarkBorder)) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Icon(Icons.Default.Schedule, contentDescription = null, tint = Primary, modifier = Modifier.size(16.dp))
-                        Text("Iniciar viaje", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = OnBackgroundLight)
+                        Icon(Icons.Default.Schedule, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Text("Iniciar viaje", fontSize = 13.sp, color = Color.White)
                     }
                 }
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = BackgroundLight,
-                    border = BorderStroke(1.dp, BorderSubtle),
-                ) {
+                Surface(shape = RoundedCornerShape(20.dp), color = DarkCard, border = BorderStroke(1.dp, DarkBorder)) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Icon(Icons.Default.Person, contentDescription = null, tint = Primary, modifier = Modifier.size(16.dp))
-                        Text("Para mí", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = OnBackgroundLight)
+                        Icon(Icons.Default.Person, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Text("Para mí", fontSize = 13.sp, color = Color.White)
                     }
                 }
             }
 
             Spacer(Modifier.height(14.dp))
 
-            // ── Caja combinada Origen + Destino con conector vertical ─────────
+            // Caja blanca delineada Origen + Destino
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp),
                 shape = RoundedCornerShape(16.dp),
-                color = Color.White,
-                border = BorderStroke(1.5.dp, Primary),
+                color = DarkCard,
+                border = BorderStroke(1.5.dp, Color.White),
             ) {
                 Row(
                     modifier = Modifier
@@ -174,60 +161,27 @@ fun SearchDestinationScreen(
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // Conector visual ● — | — ▪
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.width(20.dp),
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = Primary,
-                            modifier = Modifier.size(10.dp),
-                        ) {}
-                        Box(
-                            modifier = Modifier
-                                .width(2.dp)
-                                .height(26.dp)
-                                .background(BorderSubtle)
-                        )
-                        Surface(
-                            shape = RoundedCornerShape(2.dp),
-                            color = OnBackgroundLight,
-                            modifier = Modifier.size(9.dp),
-                        ) {}
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(20.dp)) {
+                        Surface(shape = CircleShape, color = Color.White, modifier = Modifier.size(10.dp)) {}
+                        Box(modifier = Modifier.width(2.dp).height(26.dp).background(DarkMuted))
+                        Surface(shape = RoundedCornerShape(2.dp), color = Color.White, modifier = Modifier.size(9.dp)) {}
                     }
 
                     Spacer(Modifier.width(12.dp))
 
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Tu ubicación actual",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary,
-                            modifier = Modifier.padding(vertical = 4.dp),
-                        )
-                        HorizontalDivider(
-                            color = BorderSubtle,
-                            modifier = Modifier.padding(vertical = 6.dp),
-                        )
+                        Text("Tu ubicación actual", fontSize = 15.sp, color = Color.White, modifier = Modifier.padding(vertical = 4.dp))
+                        HorizontalDivider(color = DarkBorder, modifier = Modifier.padding(vertical = 6.dp))
                         Box(modifier = Modifier.fillMaxWidth()) {
                             if (uiState.query.isEmpty()) {
-                                Text(
-                                    text = "¿A dónde vas?",
-                                    color = TextSecondary,
-                                    fontSize = 16.sp,
-                                )
+                                Text("¿A dónde vas?", color = DarkMuted, fontSize = 16.sp)
                             }
                             BasicTextField(
                                 value = uiState.query,
                                 onValueChange = { viewModel.onQueryChange(it) },
                                 singleLine = true,
-                                textStyle = TextStyle(
-                                    color = OnBackgroundLight,
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Medium,
-                                ),
-                                cursorBrush = SolidColor(Primary),
+                                textStyle = TextStyle(color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium),
+                                cursorBrush = SolidColor(Color.White),
                                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -240,86 +194,70 @@ fun SearchDestinationScreen(
 
             Spacer(Modifier.height(10.dp))
 
-            // ── Lista de recientes / sugerencias ──────────────────────────────
             Box(modifier = Modifier.weight(1f)) {
                 if (uiState.isLoading) {
-                    CircularProgressIndicator(
-                        color = Primary,
-                        modifier = Modifier.align(Alignment.Center),
-                    )
+                    CircularProgressIndicator(color = Color.White, modifier = Modifier.align(Alignment.Center))
                 }
 
                 uiState.error?.let { errorMsg ->
                     Text(
                         text = errorMsg,
-                        color = ErrorColor,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .padding(16.dp),
+                        color = Color(0xFFFCA5A5),
+                        fontSize = 13.sp,
+                        modifier = Modifier.align(Alignment.TopCenter).padding(16.dp),
                     )
                 }
 
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     if (uiState.query.isEmpty()) {
-                        items(uiState.recentDestinations) { dest ->
-                            DestinationRow(
-                                title = dest.name,
-                                subtitle = dest.address.ifBlank { "Loja" },
-                                isRecent = true,
-                                onClick = { viewModel.onRecentDestinationSelected(dest) },
-                            )
-                            HorizontalDivider(
-                                color = BorderSubtle,
-                                modifier = Modifier.padding(horizontal = 20.dp),
-                            )
+                        if (uiState.recentDestinations.isNotEmpty()) {
+                            items(uiState.recentDestinations) { dest ->
+                                DarkDestinationRow(
+                                    title = dest.name,
+                                    subtitle = dest.address.ifBlank { "Loja" },
+                                    isRecent = true,
+                                    onClick = { viewModel.onRecentDestinationSelected(dest) },
+                                )
+                                HorizontalDivider(color = DarkBorder, modifier = Modifier.padding(horizontal = 20.dp))
+                            }
+                        } else {
+                            items(LOJA_SUGGESTED) { (name, addr, coords) ->
+                                DarkDestinationRow(
+                                    title = name,
+                                    subtitle = addr,
+                                    isRecent = true,
+                                    onClick = { onDestinationSelected(name, coords.first, coords.second) },
+                                )
+                                HorizontalDivider(color = DarkBorder, modifier = Modifier.padding(horizontal = 20.dp))
+                            }
                         }
                     } else {
                         items(uiState.suggestions) { prediction ->
-                            DestinationRow(
+                            DarkDestinationRow(
                                 title = prediction.getPrimaryText(null).toString(),
                                 subtitle = prediction.getSecondaryText(null).toString(),
                                 isRecent = false,
                                 onClick = { viewModel.onDestinationSelected(prediction) },
                             )
-                            HorizontalDivider(
-                                color = BorderSubtle,
-                                modifier = Modifier.padding(horizontal = 20.dp),
-                            )
+                            HorizontalDivider(color = DarkBorder, modifier = Modifier.padding(horizontal = 20.dp))
                         }
                     }
 
-                    // Acción inferior: Establece la ubicación en el mapa
                     item {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
-                                    onDestinationSelected("Punto en el mapa, Loja", -3.9985, -79.2047)
-                                }
+                                .clickable { onDestinationSelected("Punto en el mapa, Loja", -3.9985, -79.2047) }
                                 .padding(horizontal = 20.dp, vertical = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
-                            Surface(
-                                shape = CircleShape,
-                                color = PrimaryContainer,
-                                modifier = Modifier.size(38.dp),
-                            ) {
+                            Surface(shape = CircleShape, color = DarkCard, modifier = Modifier.size(38.dp)) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Default.MyLocation,
-                                        contentDescription = null,
-                                        tint = Primary,
-                                        modifier = Modifier.size(20.dp),
-                                    )
+                                    Icon(Icons.Default.MyLocation, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
                                 }
                             }
-                            Text(
-                                text = "Establece la ubicación en el mapa",
-                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                                color = OnBackgroundLight,
-                            )
+                            Text("Establece la ubicación en el mapa", fontSize = 15.sp, fontWeight = FontWeight.Medium, color = Color.White)
                         }
                     }
                 }
@@ -329,7 +267,7 @@ fun SearchDestinationScreen(
 }
 
 @Composable
-private fun DestinationRow(
+private fun DarkDestinationRow(
     title: String,
     subtitle: String,
     isRecent: Boolean,
@@ -343,41 +281,20 @@ private fun DestinationRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Surface(
-            shape = CircleShape,
-            color = BackgroundLight,
-            modifier = Modifier.size(38.dp),
-        ) {
+        Surface(shape = CircleShape, color = DarkCard, modifier = Modifier.size(38.dp)) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = if (isRecent) Icons.Default.AccessTime else Icons.Default.LocationOn,
                     contentDescription = null,
-                    tint = if (isRecent) OnBackgroundLight else Primary,
+                    tint = Color.White,
                     modifier = Modifier.size(20.dp),
                 )
             }
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                color = OnBackgroundLight,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, fontSize = 12.sp, color = DarkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Icon(
-            imageVector = Icons.Default.StarBorder,
-            contentDescription = null,
-            tint = TextSecondary,
-            modifier = Modifier.size(20.dp),
-        )
+        Icon(Icons.Default.StarBorder, contentDescription = null, tint = DarkMuted, modifier = Modifier.size(20.dp))
     }
 }

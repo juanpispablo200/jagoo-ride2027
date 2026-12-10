@@ -28,10 +28,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.rideapp.core.ui.theme.BorderSubtle
-import com.rideapp.core.ui.theme.Primary
-import com.rideapp.core.ui.theme.PrimaryContainer
-import com.rideapp.core.ui.theme.TextSecondary
 
 enum class PassengerTab(val label: String, val icon: ImageVector) {
     HOME("Inicio", Icons.Default.Home),
@@ -52,9 +48,9 @@ fun RideAppBottomBar(
             .navigationBarsPadding()
             .padding(horizontal = 20.dp, vertical = 12.dp),
         shape = RoundedCornerShape(32.dp),
-        color = Color.White,
-        border = BorderStroke(1.dp, BorderSubtle),
-        shadowElevation = 8.dp,
+        color = Color(0xFF1A1A1A),
+        border = BorderStroke(1.dp, Color(0xFF2E2E2E)),
+        shadowElevation = 10.dp,
     ) {
         Row(
             modifier = Modifier
@@ -67,7 +63,7 @@ fun RideAppBottomBar(
                 val selected = tab == selectedTab
                 Surface(
                     shape = RoundedCornerShape(24.dp),
-                    color = if (selected) PrimaryContainer else Color.Transparent,
+                    color = if (selected) Color(0xFF2C2C2C) else Color.Transparent,
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(24.dp))
@@ -81,14 +77,14 @@ fun RideAppBottomBar(
                         Icon(
                             imageVector = tab.icon,
                             contentDescription = tab.label,
-                            tint = if (selected) Primary else TextSecondary,
+                            tint = if (selected) Color.White else Color(0xFF8E8E8E),
                             modifier = Modifier.size(22.dp),
                         )
                         Text(
                             text = tab.label,
                             fontSize = 11.sp,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (selected) Primary else TextSecondary,
+                            color = if (selected) Color.White else Color(0xFF8E8E8E),
                             style = MaterialTheme.typography.labelSmall,
                         )
                     }

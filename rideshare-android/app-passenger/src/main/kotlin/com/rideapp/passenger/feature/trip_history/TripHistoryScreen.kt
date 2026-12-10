@@ -22,7 +22,7 @@ import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.TwoWheeler
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -45,21 +45,16 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.rideapp.core.domain.model.Trip
 import com.rideapp.core.domain.model.TripStatus
 import com.rideapp.core.domain.model.VehicleType
-import com.rideapp.core.ui.theme.BackgroundLight
-import com.rideapp.core.ui.theme.BorderSubtle
-import com.rideapp.core.ui.theme.ErrorColor
-import com.rideapp.core.ui.theme.MotoBlue
-import com.rideapp.core.ui.theme.MotoBlueSoft
-import com.rideapp.core.ui.theme.OnBackgroundLight
-import com.rideapp.core.ui.theme.Primary
-import com.rideapp.core.ui.theme.PrimaryContainer
-import com.rideapp.core.ui.theme.TaxiAmberDark
-import com.rideapp.core.ui.theme.TaxiAmberSoft
-import com.rideapp.core.ui.theme.TextSecondary
 import com.rideapp.passenger.ui.PassengerTab
 import com.rideapp.passenger.ui.RideAppBottomBar
 import java.text.SimpleDateFormat
 import java.util.Locale
+
+private val DarkBg = Color(0xFF111111)
+private val DarkCard = Color(0xFF1A1A1A)
+private val DarkCardAlt = Color(0xFF262626)
+private val DarkBorder = Color(0xFF2E2E2E)
+private val DarkMuted = Color(0xFFA0A0A0)
 
 @Composable
 fun TripHistoryScreen(
@@ -78,7 +73,7 @@ fun TripHistoryScreen(
     }
 
     Scaffold(
-        containerColor = BackgroundLight,
+        containerColor = DarkBg,
         bottomBar = {
             RideAppBottomBar(
                 selectedTab = PassengerTab.ACTIVITY,
@@ -89,7 +84,7 @@ fun TripHistoryScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BackgroundLight)
+                .background(DarkBg)
                 .padding(padding)
                 .padding(horizontal = 20.dp),
         ) {
@@ -97,27 +92,24 @@ fun TripHistoryScreen(
 
             Text(
                 text = "Actividad",
-                style = MaterialTheme.typography.headlineLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 32.sp,
-                ),
-                color = OnBackgroundLight,
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
             )
 
             Spacer(Modifier.height(12.dp))
 
-            // Filtros tipo pill (como Categoría / Opciones en la captura)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterPill("Todos", filterVehicle == "all") { filterVehicle = "all" }
-                FilterPill("Taxi", filterVehicle == "taxi") { filterVehicle = "taxi" }
-                FilterPill("Moto", filterVehicle == "moto") { filterVehicle = "moto" }
+                DarkFilterPill("Todos", filterVehicle == "all") { filterVehicle = "all" }
+                DarkFilterPill("Taxi", filterVehicle == "taxi") { filterVehicle = "taxi" }
+                DarkFilterPill("Moto", filterVehicle == "moto") { filterVehicle = "moto" }
             }
 
             Spacer(Modifier.height(16.dp))
 
             if (uiState.isLoading) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = Primary)
+                    CircularProgressIndicator(color = Color.White)
                 }
                 return@Scaffold
             }
@@ -127,14 +119,15 @@ fun TripHistoryScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                             text = "Aún no tienes viajes aquí",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = OnBackgroundLight,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
                             text = "Cuando pidas un Taxi o una Moto aparecerá tu historial con opción de reagendar.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary,
+                            fontSize = 13.sp,
+                            color = DarkMuted,
                         )
                     }
                 }
@@ -146,7 +139,7 @@ fun TripHistoryScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(filteredTrips) { trip ->
-                    ActivityTimelineItem(
+                    DarkActivityItem(
                         trip = trip,
                         onRepeatTrip = { onRepeatTrip(trip.destinationAddress) },
                     )
@@ -156,7 +149,7 @@ fun TripHistoryScreen(
                     item {
                         if (uiState.isLoadingMore) {
                             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                CircularProgressIndicator(color = Primary, modifier = Modifier.size(24.dp))
+                                CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
                             }
                         } else {
                             OutlinedButton(
@@ -165,7 +158,8 @@ fun TripHistoryScreen(
                                     .fillMaxWidth()
                                     .height(48.dp),
                                 shape = RoundedCornerShape(12.dp),
-                            ) { Text("Ver más viajes") }
+                                border = BorderStroke(1.dp, DarkBorder),
+                            ) { Text("Ver más viajes", color = Color.White) }
                         }
                     }
                 }
@@ -177,15 +171,11 @@ fun TripHistoryScreen(
 }
 
 @Composable
-private fun FilterPill(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
+private fun DarkFilterPill(label: String, selected: Boolean, onClick: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = if (selected) Primary else Color.White,
-        border = BorderStroke(1.dp, if (selected) Primary else BorderSubtle),
+        color = if (selected) Color.White else DarkCard,
+        border = BorderStroke(1.dp, if (selected) Color.White else DarkBorder),
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
             .clickable(onClick = onClick),
@@ -194,22 +184,19 @@ private fun FilterPill(
             text = label,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
-            color = if (selected) Color.White else OnBackgroundLight,
+            color = if (selected) Color(0xFF111111) else Color.White,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
     }
 }
 
 @Composable
-private fun ActivityTimelineItem(
-    trip: Trip,
-    onRepeatTrip: () -> Unit,
-) {
+private fun DarkActivityItem(trip: Trip, onRepeatTrip: () -> Unit) {
     val isTaxi = trip.vehicleType == VehicleType.TAXI
-    val vehicleLabel = if (isTaxi) "RideApp Taxi" else "RideApp Moto"
+    val vehicleLabel = if (isTaxi) "Taxi" else "Moto"
     val fareText = trip.calculatedFare?.let { "\$%.2f".format(it) } ?: "—"
 
-    val parsedDate = rememberParsedDate(trip.requestedAt)
+    val parsedDate = parseDate(trip.requestedAt)
     val monthText = parsedDate.first
     val dayText = parsedDate.second
     val timeText = parsedDate.third
@@ -227,28 +214,26 @@ private fun ActivityTimelineItem(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        // Columna de fecha izquierda (estilo captura Actividad: dic / 5)
         Surface(
             shape = RoundedCornerShape(12.dp),
-            color = Color.White,
-            border = BorderStroke(1.dp, BorderSubtle),
+            color = DarkCard,
+            border = BorderStroke(1.dp, DarkBorder),
             modifier = Modifier.width(50.dp),
         ) {
             Column(
                 modifier = Modifier.padding(vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(monthText, fontSize = 11.sp, color = TextSecondary)
-                Text(dayText, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = OnBackgroundLight)
+                Text(monthText, fontSize = 11.sp, color = DarkMuted)
+                Text(dayText, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
             }
         }
 
-        // Tarjeta del viaje
         Surface(
             modifier = Modifier.weight(1f),
             shape = RoundedCornerShape(16.dp),
-            color = Color.White,
-            border = BorderStroke(1.dp, BorderSubtle),
+            color = DarkCard,
+            border = BorderStroke(1.dp, DarkBorder),
         ) {
             Column(
                 modifier = Modifier.padding(14.dp),
@@ -260,14 +245,14 @@ private fun ActivityTimelineItem(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = if (isTaxi) TaxiAmberSoft else MotoBlueSoft,
+                        color = DarkCardAlt,
                         modifier = Modifier.size(52.dp),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = if (isTaxi) Icons.Default.DirectionsCar else Icons.Default.TwoWheeler,
                                 contentDescription = vehicleLabel,
-                                tint = if (isTaxi) TaxiAmberDark else MotoBlue,
+                                tint = Color.White,
                                 modifier = Modifier.size(28.dp),
                             )
                         }
@@ -276,30 +261,24 @@ private fun ActivityTimelineItem(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = if (timeText.isNotBlank()) "$vehicleLabel · $timeText" else vehicleLabel,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary,
+                            fontSize = 12.sp,
+                            color = DarkMuted,
                         )
                         Text(
                             text = trip.destinationAddress.ifBlank { trip.originAddress.ifBlank { "Viaje en Loja" } },
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                            color = OnBackgroundLight,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = fareText,
-                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = OnBackgroundLight,
-                            )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(text = fareText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = DarkMuted)
                             if (statusText != null) {
                                 Text(
                                     text = "· $statusText",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (trip.status == TripStatus.CANCELLED) ErrorColor else Primary,
+                                    fontSize = 12.sp,
+                                    color = if (trip.status == TripStatus.CANCELLED) Color(0xFFEF4444) else Color(0xFF22C55E),
                                     fontWeight = FontWeight.SemiBold,
                                 )
                             }
@@ -307,11 +286,11 @@ private fun ActivityTimelineItem(
                     }
                 }
 
-                // Botón pill "↻ Reagendar" (como en la captura)
                 if (trip.destinationAddress.isNotBlank()) {
                     Surface(
                         shape = RoundedCornerShape(24.dp),
-                        color = PrimaryContainer,
+                        color = DarkCardAlt,
+                        border = BorderStroke(1.dp, DarkBorder),
                         modifier = Modifier
                             .clip(RoundedCornerShape(24.dp))
                             .clickable(onClick = onRepeatTrip),
@@ -321,18 +300,8 @@ private fun ActivityTimelineItem(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Refresh,
-                                contentDescription = "Reagendar",
-                                tint = Primary,
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Text(
-                                text = "Reagendar",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Primary,
-                            )
+                            Icon(Icons.Default.Refresh, contentDescription = "Reagendar", tint = Color.White, modifier = Modifier.size(16.dp))
+                            Text("Reagendar", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                         }
                     }
                 }
@@ -341,7 +310,7 @@ private fun ActivityTimelineItem(
     }
 }
 
-private fun rememberParsedDate(iso: String?): Triple<String, String, String> {
+private fun parseDate(iso: String?): Triple<String, String, String> {
     if (iso.isNullOrBlank()) return Triple("hoy", "—", "")
     return try {
         val parsed = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).parse(iso.take(19))
