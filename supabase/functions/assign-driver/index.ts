@@ -3,7 +3,6 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-const FIREBASE_SERVICE_ACCOUNT_JSON = Deno.env.get('FIREBASE_SERVICE_ACCOUNT_JSON')!
 
 // Obtener un access token de FCM usando Firebase Admin (Deno-compatible)
 async function getFcmAccessToken(serviceAccount: Record<string, string>): Promise<string> {
@@ -113,7 +112,14 @@ async function findAndAssignDriver(supabase: ReturnType<typeof createClient>, tr
   })
   if (driversError || !drivers || drivers.length === 0) return false
 
-  const serviceAccount = JSON.parse(FIREBASE_SERVICE_ACCOUNT_JSON)
+  // Sin la variable de entorno no se pueden enviar notificaciones FCM:
+  // se degrada a "sin notificación" (la asignación continúa sin FCM)
+  // en vez de fallar con 500.
+  const serviceAccountJson = Deno.env.get('FIREBASE_SERVICE_ACCOUNT_JSON')
+  if (!serviceAccountJson) {
+    console.warn('FIREBASE_SERVICE_ACCOUNT_JSON no está configurada; no se envían notificaciones FCM')
+  }
+  const serviceAccount = serviceAccountJson ? JSON.parse(serviceAccountJson) : null
 
   for (const driver of drivers) {
     // Verificar que el viaje no haya sido aceptado ya
@@ -133,16 +139,18 @@ async function findAndAssignDriver(supabase: ReturnType<typeof createClient>, tr
       notified_at: new Date().toISOString(),
     })
 
-    // Enviar FCM
-    await sendFcmNotification(
-      driver.fcm_token,
-      tripId,
-      trip.origin_address ?? '',
-      trip.destination_address ?? '',
-      trip.calculated_fare ?? 0,
-      trip.vehicle_type,
-      serviceAccount
-    )
+    // Enviar FCM (solo si hay service account configurada)
+    if (serviceAccount) {
+      await sendFcmNotification(
+        driver.fcm_token,
+        tripId,
+        trip.origin_address ?? '',
+        trip.destination_address ?? '',
+        trip.calculated_fare ?? 0,
+        trip.vehicle_type,
+        serviceAccount
+      )
+    }
 
     // Esperar 15 segundos
     await new Promise(resolve => setTimeout(resolve, 15000))
@@ -162,7 +170,7 @@ async function findAndAssignDriver(supabase: ReturnType<typeof createClient>, tr
           .eq('id', updatedTrip.passenger_id)
           .single()
 
-        if (passengerProfile?.fcm_token) {
+        if (passengerProfile?.fcm_token && serviceAccount) {
           try {
             const accessToken = await getFcmAccessToken(serviceAccount)
             const projectId = serviceAccount.project_id

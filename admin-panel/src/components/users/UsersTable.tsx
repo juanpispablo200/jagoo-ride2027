@@ -31,16 +31,25 @@ const ROLE_COLOR: Record<string, string> = {
 
 export default function UsersTable({ users, onRefresh }: UsersTableProps) {
   const [loadingId, setLoadingId] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   const handleToggleActive = async (user: Profile) => {
     setLoadingId(user.id)
+    setActionError(null)
     try {
+      let result: { success: boolean; error?: string }
       if (user.is_active) {
-        await deactivateUser(user.id)
+        result = await deactivateUser(user.id)
       } else {
-        await activateUser(user.id)
+        result = await activateUser(user.id)
       }
-      onRefresh()
+      if (result.success) {
+        onRefresh()
+      } else {
+        setActionError(result.error ?? 'Error al actualizar el usuario')
+      }
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Error al actualizar el usuario')
     } finally {
       setLoadingId(null)
     }
@@ -56,6 +65,9 @@ export default function UsersTable({ users, onRefresh }: UsersTableProps) {
 
   return (
     <div className="rounded-md border bg-white">
+      {actionError && (
+        <p className="px-4 py-2 text-sm text-red-600">{actionError}</p>
+      )}
       <Table>
         <TableHeader>
           <TableRow>

@@ -3,7 +3,6 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-const FIREBASE_SERVICE_ACCOUNT_JSON = Deno.env.get('FIREBASE_SERVICE_ACCOUNT_JSON')!
 
 // Obtener un access token de FCM usando Firebase Admin (Deno-compatible)
 async function getFcmAccessToken(serviceAccount: Record<string, string>): Promise<string> {
@@ -141,7 +140,14 @@ serve(async (req) => {
   }
 
   // 4. Enviar notificación FCM
-  const serviceAccount = JSON.parse(FIREBASE_SERVICE_ACCOUNT_JSON)
+  // Sin la variable de entorno configurada, degradamos a "sin notificación"
+  // en lugar de fallar con 500 (el resto del flujo no debe romperse).
+  const serviceAccountJson = Deno.env.get('FIREBASE_SERVICE_ACCOUNT_JSON')
+  if (!serviceAccountJson) {
+    console.warn('FIREBASE_SERVICE_ACCOUNT_JSON no está configurada; no se envía notificación')
+    return new Response(JSON.stringify({ success: true, reason: 'Sin configuración FCM' }), { status: 200 })
+  }
+  const serviceAccount = JSON.parse(serviceAccountJson)
   await sendFcmNotification(profile.fcm_token, title, body, trip_id, event_type, serviceAccount)
 
   return new Response(JSON.stringify({ success: true }), { status: 200 })

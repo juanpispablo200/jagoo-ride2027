@@ -39,12 +39,17 @@ function RejectModal({ request, onClose, onRejected }: RejectModalProps) {
   const handleReject = async () => {
     setIsLoading(true)
     setError(null)
-    const result = await rejectTopUp(request.id, notes)
-    setIsLoading(false)
-    if (result.success) {
-      onRejected()
-    } else {
-      setError(result.error ?? 'Error al rechazar')
+    try {
+      const result = await rejectTopUp(request.id, notes)
+      if (result.success) {
+        onRejected()
+      } else {
+        setError(result.error ?? 'Error al rechazar')
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error al rechazar')
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -86,14 +91,20 @@ function RejectModal({ request, onClose, onRejected }: RejectModalProps) {
 export default function TopUpsTable({ topUps, onRefresh }: TopUpsTableProps) {
   const [approvingId, setApprovingId] = useState<string | null>(null)
   const [rejectingRequest, setRejectingRequest] = useState<TopUpRequest | null>(null)
+  const [approveError, setApproveError] = useState<string | null>(null)
 
   const handleApprove = async (request: TopUpRequest) => {
-    const user = (request as unknown as { profiles?: { id: string } }).profiles
-    if (!user?.id) return
     setApprovingId(request.id)
+    setApproveError(null)
     try {
-      await approveTopUp(request.id, user.id, request.amount)
-      onRefresh()
+      const result = await approveTopUp(request.id)
+      if (result.success) {
+        onRefresh()
+      } else {
+        setApproveError(result.error ?? 'Error al aprobar la recarga')
+      }
+    } catch (err) {
+      setApproveError(err instanceof Error ? err.message : 'Error al aprobar la recarga')
     } finally {
       setApprovingId(null)
     }
@@ -118,6 +129,9 @@ export default function TopUpsTable({ topUps, onRefresh }: TopUpsTableProps) {
       )}
 
       <div className="rounded-md border bg-white">
+        {approveError && (
+          <p className="px-4 py-2 text-sm text-red-600">{approveError}</p>
+        )}
         <Table>
           <TableHeader>
             <TableRow>

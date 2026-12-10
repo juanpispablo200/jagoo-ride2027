@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -30,6 +31,9 @@ import javax.inject.Inject
  * Chat en memoria sobre Supabase Realtime Broadcast.
  * NO persiste mensajes en la base de datos.
  * Resuelve el usuario actual desde Supabase Auth.
+ * Antes de suscribirse al canal verifica (vía RLS de `trips`) que el usuario
+ * sea parte del viaje, para que un tercero no pueda leer ni escribir en un
+ * chat ajeno aunque conozca el tripId.
  */
 @HiltViewModel
 class ChatViewModel @Inject constructor(
@@ -45,6 +49,9 @@ class ChatViewModel @Inject constructor(
     private val _currentUserName = MutableStateFlow("Usuario")
     val currentUserName: StateFlow<String> = _currentUserName
 
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error
+
     private var channel: RealtimeChannel? = null
     private var activeTripId: String? = null
     // Scope de limpieza: sobrevive a la cancelación de viewModelScope en onCleared
@@ -59,18 +66,50 @@ class ChatViewModel @Inject constructor(
 
             // Resolver usuario actual desde la sesión de Supabase
             val user = client.auth.currentUserOrNull()
-            if (user != null) {
-                _currentUserId.value = user.id
-                // Cargar el nombre del perfil
-                runCatching {
-                    val profile = client.postgrest
-                        .from("profiles")
-                        .select { filter { eq("id", user.id) } }
-                        .decodeSingle<JsonObject>()
-                    profile["full_name"]?.jsonPrimitive?.contentOrNull
-                }.getOrNull()?.let { name ->
-                    _currentUserName.value = name
-                }
+            if (user == null) {
+                _error.value = "Debes iniciar sesión para usar el chat."
+                return@launch
+            }
+            _currentUserId.value = user.id
+
+            // ── Verificación de pertenencia al viaje ─────────────────────────
+            // RLS de `trips` solo devuelve la fila al pasajero o al conductor
+            // asignado; cualquier otro usuario recibe null y el chat no se abre.
+            val membership = runCatching {
+                client.postgrest
+                    .from("trips")
+                    .select(columns = "passenger_id, drivers(profile_id)") {
+                        filter { eq("id", tripId) }
+                    }
+                    .decodeSingle<JsonObject>()
+            }.getOrNull()
+
+            val isPassenger = membership
+                ?.get("passenger_id")?.jsonPrimitive?.contentOrNull == user.id
+
+            val driverNode = membership?.get("drivers")
+            val driverProfileId = when (driverNode) {
+                is JsonObject -> driverNode["profile_id"]?.jsonPrimitive?.contentOrNull
+                is JsonArray -> (driverNode.firstOrNull() as? JsonObject)
+                    ?.get("profile_id")?.jsonPrimitive?.contentOrNull
+                else -> null
+            }
+
+            if (!isPassenger && driverProfileId != user.id) {
+                _error.value = "No tienes acceso al chat de este viaje."
+                return@launch
+            }
+            // ──────────────────────────────────────────────────────────────────
+
+            // Cargar el nombre del perfil
+            runCatching {
+                val profile = client.postgrest
+                    .from("profiles")
+                    .select { filter { eq("id", user.id) } }
+                    .decodeSingle<JsonObject>()
+                profile["full_name"]?.jsonPrimitive?.contentOrNull
+            }.getOrNull()?.let { name ->
+                _currentUserName.value = name
             }
 
             runCatching {

@@ -42,4 +42,31 @@ class WalletRepositoryImpl @Inject constructor(
                 .decodeList<WalletTransactionDto>()
                 .map { it.toWalletTransaction() }
         }
+
+    /**
+     * Suma server-side (filtrada por rango y tipo) de las ganancias del conductor.
+     * Trae TODAS las transacciones trip_earning del rango, sin límite de página,
+     * para no subestimar los totales de día/semana/mes.
+     */
+    override suspend fun getEarningsBetween(from: String, to: String): Result<Double> =
+        runCatching {
+            val wallet = supabase.postgrest
+                .from("wallets")
+                .select()
+                .decodeSingle<WalletDto>()
+
+            supabase.postgrest
+                .from("wallet_transactions")
+                .select {
+                    filter {
+                        eq("wallet_id", wallet.id)
+                        eq("type", "trip_earning")
+                        // from inclusive, to exclusive
+                        gte("created_at", from)
+                        lt("created_at", to)
+                    }
+                }
+                .decodeList<WalletTransactionDto>()
+                .sumOf { it.amount }
+        }
 }

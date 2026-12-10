@@ -43,12 +43,17 @@ function EditModal({ report, onClose, onSaved }: EditModalProps) {
   const handleSave = async () => {
     setIsSaving(true)
     setError(null)
-    const result = await updateReportStatus(report.id, status, notes)
-    setIsSaving(false)
-    if (result.success) {
-      onSaved()
-    } else {
-      setError(result.error ?? 'Error al guardar')
+    try {
+      const result = await updateReportStatus(report.id, status, notes)
+      if (result.success) {
+        onSaved()
+      } else {
+        setError(result.error ?? 'Error al guardar')
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error al guardar')
+    } finally {
+      setIsSaving(false)
     }
   }
 

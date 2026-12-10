@@ -14,6 +14,9 @@ import io.github.jan.supabase.realtime.channel
 import io.github.jan.supabase.realtime.postgresChangeFlow
 import io.github.jan.supabase.realtime.realtime
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.mapNotNull
@@ -25,6 +28,9 @@ import javax.inject.Inject
 class TripRepositoryImpl @Inject constructor(
     private val supabase: SupabaseClient
 ) : TripRepository {
+
+    // Scope externo para limpieza de canales Realtime (ver RatingRepositoryImpl)
+    private val cleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override suspend fun createTrip(data: TripCreationData): Result<Trip> =
         runCatching {
@@ -101,8 +107,9 @@ class TripRepositoryImpl @Inject constructor(
 
         awaitClose {
             collectionJob.cancel()
-            launch {
-                supabase.realtime.removeChannel(channel)
+            // Scope externo: el scope del callbackFlow ya está cancelado aquí
+            cleanupScope.launch {
+                runCatching { supabase.realtime.removeChannel(channel) }
             }
         }
     }
@@ -122,90 +129,4 @@ class TripRepositoryImpl @Inject constructor(
                 .decodeList<TripDto>()
                 .map { it.toTrip() }
         }
-}
-
-class TripRepositoryImpl @Inject constructor(
-    private val supabase: SupabaseClient
-) : TripRepository {
-
-    override suspend fun createTrip(data: TripCreationData): Result<Trip> =
-        runCatching {
-            val passengerId = supabase.auth.currentUserOrNull()?.id
-                ?: error("Usuario no autenticado")
-
-            val tripDto = supabase.postgrest
-                .from("trips")
-                .insert(
-                    buildJsonObject {
-                        put("passenger_id", passengerId)
-                        put("vehicle_type", data.vehicleType.name.lowercase())
-                        put("status", "requested")
-                        put("origin_lat", data.originLat)
-                        put("origin_lng", data.originLng)
-                        put("origin_address", data.originAddress)
-                        put("destination_lat", data.destinationLat)
-                        put("destination_lng", data.destinationLng)
-                        put("destination_address", data.destinationAddress)
-                        put("estimated_distance_km", data.estimatedDistanceKm)
-                        put("estimated_duration_min", data.estimatedDurationMin)
-                        put("calculated_fare", data.calculatedFare)
-                        put("payment_method", data.paymentMethod.name.lowercase())
-                    }
-                ) {
-                    select()
-                }
-                .decodeSingle<TripDto>()
-
-            tripDto.toTrip()
-        }
-
-    override suspend fun cancelTrip(tripId: String): Result<Unit> =
-        runCatching {
-            supabase.postgrest
-                .from("trips")
-                .update(
-                    buildJsonObject {
-                        put("status", "cancelled")
-                    }
-                ) {
-                    filter { eq("id", tripId) }
-                }
-            Unit
-        }
-
-    override fun observeTripStatus(tripId: String): Flow<TripStatus> = callbackFlow {
-        // Create a dedicated channel for this trip's status updates
-        val channel = supabase.realtime.channel("trip_status_$tripId")
-
-        // Register the Postgres CDC listener before subscribing
-        val changeFlow = channel
-            .postgresChangeFlow<PostgresAction.Update>(schema = "public") {
-                table = "trips"
-                filter = "id=eq.$tripId"
-            }
-            .mapNotNull { update ->
-                val statusValue = update.record["status"]
-                    ?.toString()
-                    ?.trim('"')
-                    ?: return@mapNotNull null
-                TripStatus.fromString(statusValue)
-            }
-
-        // Forward emissions from the change flow to the callbackFlow channel
-        val collectionJob = launch {
-            changeFlow.collect { status ->
-                trySend(status)
-            }
-        }
-
-        // subscribe() opens the WebSocket connection; without this the flow never emits
-        channel.subscribe()
-
-        awaitClose {
-            collectionJob.cancel()
-            launch {
-                supabase.realtime.removeChannel(channel)
-            }
-        }
-    }
 }

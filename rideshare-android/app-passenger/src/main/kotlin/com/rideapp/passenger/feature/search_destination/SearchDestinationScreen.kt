@@ -1,4 +1,4 @@
-package com.rideapp.passenger.feature.search_destination
+﻿package com.rideapp.passenger.feature.search_destination
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -48,6 +48,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 fun SearchDestinationScreen(
     onNavigateBack: () -> Unit,
     onDestinationSelected: (name: String, lat: Double, lng: Double) -> Unit,
+    presetQuery: String? = null,
     viewModel: SearchDestinationViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -56,8 +57,14 @@ fun SearchDestinationScreen(
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
     }
+    // Pre-llenar el destino cuando se llega desde Repetir viaje
+    LaunchedEffect(presetQuery) {
+        if (!presetQuery.isNullOrBlank() && uiState.query.isBlank()) {
+            viewModel.onQueryChange(presetQuery)
+        }
+    }
 
-    // Escuchar eventos de navegación
+    // Escuchar eventos de navegaciÃ³n
     LaunchedEffect(viewModel) {
         viewModel.navigationEvent.collect { dest ->
             onDestinationSelected(dest.name, dest.lat, dest.lng)
@@ -73,7 +80,7 @@ fun SearchDestinationScreen(
                         onValueChange = { viewModel.onQueryChange(it) },
                         placeholder = {
                             Text(
-                                "¿A dónde vas?",
+                                "Â¿A dÃ³nde vas?",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         },

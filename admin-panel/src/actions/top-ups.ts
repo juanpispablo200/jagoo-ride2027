@@ -1,20 +1,31 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/admin'
+import { createClient as createAdminClient } from '@/lib/supabase/admin'
+import { createClient as createServerClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 
+async function requireAdmin(): Promise<string> {
+  const supabase = await createServerClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('No autenticado')
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .single()
+  if (profile?.role !== 'admin') throw new Error('Sin permisos de administrador')
+  return user.id
+}
+
 export async function approveTopUp(
-  requestId: string,
-  userId: string,
-  amount: number
+  requestId: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const supabase = createClient()
-    // Call the atomic RPC function that updates wallet + creates transaction + marks approved
+    await requireAdmin()
+    const supabase = createAdminClient()
+    // RPC atómico: valida rol, estado pending, y deriva usuario/monto de la fila
     const { error } = await supabase.rpc('approve_top_up_request', {
       p_request_id: requestId,
-      p_user_id: userId,
-      p_amount: amount,
     })
 
     if (error) throw error
@@ -30,7 +41,8 @@ export async function rejectTopUp(
   adminNotes: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const supabase = createClient()
+    await requireAdmin()
+    const supabase = createAdminClient()
     const { error } = await supabase
       .from('top_up_requests')
       .update({ status: 'rejected', admin_notes: adminNotes, updated_at: new Date().toISOString() })

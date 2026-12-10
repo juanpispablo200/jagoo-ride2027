@@ -1,11 +1,26 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/admin'
+import { createClient as createAdminClient } from '@/lib/supabase/admin'
+import { createClient as createServerClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+
+async function requireAdmin(): Promise<string> {
+  const supabase = await createServerClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('No autenticado')
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .single()
+  if (profile?.role !== 'admin') throw new Error('Sin permisos de administrador')
+  return user.id
+}
 
 export async function deactivateUser(userId: string): Promise<{ success: boolean; error?: string }> {
   try {
-    const supabase = createClient()
+    await requireAdmin()
+    const supabase = createAdminClient()
     const { error } = await supabase
       .from('profiles')
       .update({ is_active: false })
@@ -21,7 +36,8 @@ export async function deactivateUser(userId: string): Promise<{ success: boolean
 
 export async function activateUser(userId: string): Promise<{ success: boolean; error?: string }> {
   try {
-    const supabase = createClient()
+    await requireAdmin()
+    const supabase = createAdminClient()
     const { error } = await supabase
       .from('profiles')
       .update({ is_active: true })

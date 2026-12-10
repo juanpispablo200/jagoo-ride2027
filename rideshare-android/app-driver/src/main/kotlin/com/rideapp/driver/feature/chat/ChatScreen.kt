@@ -62,6 +62,7 @@ fun ChatScreen(
 
     val messages by viewModel.messages.collectAsState()
     val currentUserId by viewModel.currentUserId.collectAsState()
+    val chatError by viewModel.error.collectAsState()
     val listState = rememberLazyListState()
     var inputText by remember { mutableStateOf("") }
 
@@ -90,6 +91,17 @@ fun ChatScreen(
                 .padding(padding)
                 .imePadding(),
         ) {
+            if (chatError != null) {
+                Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = chatError ?: "",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                return@Column
+            }
+
             // Message list
             LazyColumn(
                 modifier = Modifier

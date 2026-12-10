@@ -11,6 +11,9 @@ import io.github.jan.supabase.realtime.channel
 import io.github.jan.supabase.realtime.postgresChangeFlow
 import io.github.jan.supabase.realtime.realtime
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
@@ -21,6 +24,11 @@ import javax.inject.Inject
 class RatingRepositoryImpl @Inject constructor(
     private val supabase: SupabaseClient,
 ) : RatingRepository {
+
+    // Scope externo para la limpieza: el bloque awaitClose corre después de que
+    // el scope del callbackFlow ya fue cancelado, así que removeChannel debe
+    // lanzarse en un scope que sobreviva a esa cancelación.
+    private val cleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override suspend fun submitRating(
         tripId: String,
@@ -82,7 +90,11 @@ class RatingRepositoryImpl @Inject constructor(
 
         awaitClose {
             job.cancel()
-            launch { supabase.realtime.removeChannel(channel) }
+            // Lanzado en un scope externo: el scope del callbackFlow ya está
+            // cancelado en este punto y un launch ahí nunca ejecutaría.
+            cleanupScope.launch {
+                runCatching { supabase.realtime.removeChannel(channel) }
+            }
         }
     }
 }

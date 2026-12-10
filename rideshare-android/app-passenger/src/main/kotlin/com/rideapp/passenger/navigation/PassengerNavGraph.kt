@@ -29,6 +29,7 @@ private object Routes {
     const val FORGOT_PASSWORD = "forgot_password"
     const val HOME = "home"
     const val SEARCH_DESTINATION = "search_destination"
+    const val SEARCH_DESTINATION_WITH_PRESET = "search_destination/{presetDestination}"
     const val CONFIRM_PICKUP = "confirm_pickup/{destinationLat}/{destinationLng}/{destinationName}"
     const val SELECT_SERVICE = "select_service/{pickupLat}/{pickupLng}/{pickupAddress}/{destinationLat}/{destinationLng}/{destinationName}"
     const val SEARCHING_DRIVER = "searching_driver/{tripId}"
@@ -60,6 +61,8 @@ fun ratingRoute(
 ): String = "rating_placeholder/$tripId/$driverProfileId/${Uri.encode(driverName)}/${Uri.encode(driverAvatarUrl ?: "no_avatar")}"
 
 fun chatRoute(tripId: String): String = "chat/$tripId"
+fun searchDestinationWithPresetRoute(presetDestination: String): String =
+    "search_destination/${Uri.encode(presetDestination)}"
 
 @Composable
 fun PassengerNavGraph(
@@ -126,6 +129,23 @@ fun PassengerNavGraph(
                 onDestinationSelected = { name, lat, lng ->
                     navController.navigate(confirmPickupRoute(lat, lng, name))
                 }
+            )
+        }
+
+        // Con destino pre-llenado (desde "Repetir viaje")
+        composable(
+            route = Routes.SEARCH_DESTINATION_WITH_PRESET,
+            arguments = listOf(
+                navArgument("presetDestination") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val preset = Uri.decode(backStackEntry.arguments?.getString("presetDestination") ?: "")
+            SearchDestinationScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onDestinationSelected = { name, lat, lng ->
+                    navController.navigate(confirmPickupRoute(lat, lng, name))
+                },
+                presetQuery = preset,
             )
         }
 
@@ -272,9 +292,12 @@ fun PassengerNavGraph(
         composable(Routes.TRIP_HISTORY) {
             TripHistoryScreen(
                 onNavigateBack = { navController.popBackStack() },
-                onRepeatTrip = { _ ->
-                    // Navigate to search_destination; the user can re-enter the destination
-                    navController.navigate(Routes.SEARCH_DESTINATION)
+                onRepeatTrip = { destinationAddress ->
+                    if (destinationAddress.isNotBlank()) {
+                        navController.navigate(searchDestinationWithPresetRoute(destinationAddress))
+                    } else {
+                        navController.navigate(Routes.SEARCH_DESTINATION)
+                    }
                 },
             )
         }

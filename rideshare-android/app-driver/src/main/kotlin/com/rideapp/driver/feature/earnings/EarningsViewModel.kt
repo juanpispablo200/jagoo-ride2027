@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rideapp.core.domain.repository.WalletRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -11,6 +12,7 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
 import javax.inject.Inject
 
 private const val PAGE_SIZE = 20
@@ -30,51 +32,45 @@ class EarningsViewModel @Inject constructor(
     fun load() {
         _uiState.update { it.copy(isLoading = true, error = null, currentOffset = 0, transactions = emptyList()) }
         viewModelScope.launch {
-            val balanceResult = walletRepository.getWalletBalance()
-            val txResult = walletRepository.getTransactions(limit = PAGE_SIZE, offset = 0)
+            // Los totales de día/semana/mes se agregan server-side por rango de fechas
+            // (trae todas las transacciones trip_earning del rango, no solo una página).
+            val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
+                timeZone = TimeZone.getTimeZone("UTC")
+            }
 
-            val balance = balanceResult.getOrDefault(0.0)
-            val allTx = txResult.getOrDefault(emptyList())
-
-            // Filter trip_earning transactions and compute period sums
-            val earningTx = allTx.filter { it.type == "trip_earning" }
-
+            val startOfDay = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+            }
             val now = Calendar.getInstance()
-            val sdfDate = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-            val todayStr = sdfDate.format(now.time)
+            val weekAgo = (now.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -7) }
+            val monthAgo = (now.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -30) }
 
-            val weekAgo = Calendar.getInstance().also { it.add(Calendar.DAY_OF_YEAR, -7) }
-            val monthAgo = Calendar.getInstance().also { it.add(Calendar.DAY_OF_YEAR, -30) }
+            val todayFrom = sdf.format(startOfDay.time)
+            val nowStr = sdf.format(now.time)
+            val weekFrom = sdf.format(weekAgo.time)
+            val monthFrom = sdf.format(monthAgo.time)
 
-            val earningsToday = earningTx.filter {
-                it.createdAt.startsWith(todayStr)
-            }.sumOf { it.amount }
+            val todayDeferred = async { walletRepository.getEarningsBetween(todayFrom, nowStr) }
+            val weekDeferred = async { walletRepository.getEarningsBetween(weekFrom, nowStr) }
+            val monthDeferred = async { walletRepository.getEarningsBetween(monthFrom, nowStr) }
+            val balanceDeferred = async { walletRepository.getWalletBalance() }
+            val txDeferred = async { walletRepository.getTransactions(limit = PAGE_SIZE, offset = 0) }
 
-            val earningsWeek = earningTx.filter {
-                runCatching {
-                    val d = sdfDate.parse(it.createdAt.take(10))
-                    d != null && !d.before(weekAgo.time)
-                }.getOrDefault(false)
-            }.sumOf { it.amount }
-
-            val earningsMonth = earningTx.filter {
-                runCatching {
-                    val d = sdfDate.parse(it.createdAt.take(10))
-                    d != null && !d.before(monthAgo.time)
-                }.getOrDefault(false)
-            }.sumOf { it.amount }
+            val balance = balanceDeferred.await().getOrDefault(0.0)
+            val allTx = txDeferred.await().getOrDefault(emptyList())
+            val earningTx = allTx.filter { it.type == "trip_earning" }
 
             _uiState.update {
                 it.copy(
                     isLoading = false,
                     balance = balance,
-                    earningsToday = earningsToday,
-                    earningsWeek = earningsWeek,
-                    earningsMonth = earningsMonth,
+                    earningsToday = todayDeferred.await().getOrDefault(0.0),
+                    earningsWeek = weekDeferred.await().getOrDefault(0.0),
+                    earningsMonth = monthDeferred.await().getOrDefault(0.0),
                     transactions = earningTx,
                     currentOffset = allTx.size,
                     hasMore = allTx.size == PAGE_SIZE,
-                    error = txResult.exceptionOrNull()?.message,
                 )
             }
         }
