@@ -1,9 +1,24 @@
 import type { Metadata } from 'next'
+import { Sora, DM_Sans } from 'next/font/google'
 import './globals.css'
+
+const sora = Sora({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-sora',
+  display: 'swap',
+})
+
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-dm-sans',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: 'RideApp Admin',
-  description: 'Panel de administración de RideApp',
+  description: 'Panel de administración de RideApp — Loja, Ecuador',
 }
 
 export default function RootLayout({
@@ -12,8 +27,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="es">
-      <body>{children}</body>
+    <html lang="es" className={`${sora.variable} ${dmSans.variable}`}>
+      <body className="font-sans antialiased">{children}</body>
     </html>
   )
 }

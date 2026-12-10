@@ -80,7 +80,7 @@ fun EarningsScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1A56DB)),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF0D6E4F)),
                     shape = RoundedCornerShape(16.dp),
                 ) {
                     Column(
@@ -172,7 +172,7 @@ private fun EarningsCard(label: String, amount: Double, modifier: Modifier = Mod
                 text = "\$%.2f".format(amount),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF16A34A),
+                color = Color(0xFF0D6E4F),
             )
         }
     }
@@ -198,7 +198,7 @@ private fun EarningTransactionItem(tx: WalletTransaction) {
             Icon(
                 imageVector = Icons.Default.ArrowDownward,
                 contentDescription = null,
-                tint = Color(0xFF16A34A),
+                tint = Color(0xFF0D6E4F),
                 modifier = Modifier.size(20.dp),
             )
             Spacer(modifier = Modifier.width(12.dp))

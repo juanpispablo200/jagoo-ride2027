@@ -72,5 +72,9 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-sora), system-ui, -apple-system, sans-serif;
   }
 }

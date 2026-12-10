@@ -49,6 +49,7 @@ fun RideAppTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = AppTypography,
+        shapes = RideAppShapes,
         content = content
     )
 }
