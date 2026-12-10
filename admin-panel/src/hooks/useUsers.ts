@@ -1,16 +1,20 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { Profile } from '@/types/database.types'
+import { listAdminUsers, type AdminUserRow } from '@/actions/users'
 
 interface UseUsersFilters {
   role?: string
   isActive?: string
+  page?: number
+  sortBy?: 'created_at' | 'full_name'
+  sortDir?: 'asc' | 'desc'
 }
 
 export function useUsers(filters: UseUsersFilters = {}) {
-  const [users, setUsers] = useState<Profile[]>([])
+  const [users, setUsers] = useState<AdminUserRow[]>([])
+  const [totalCount, setTotalCount] = useState(0)
+  const [totalPages, setTotalPages] = useState(1)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -18,35 +22,31 @@ export function useUsers(filters: UseUsersFilters = {}) {
     setIsLoading(true)
     setError(null)
     try {
-      const supabase = createClient()
-      let query = supabase
-        .from('profiles')
-        .select('*')
-        .order('created_at', { ascending: false })
-
-      if (filters.role && filters.role !== 'todos') {
-        query = query.eq('role', filters.role)
+      const result = await listAdminUsers({
+        role: filters.role,
+        isActive: filters.isActive,
+        page: filters.page ?? 1,
+        sortBy: filters.sortBy ?? 'created_at',
+        sortDir: filters.sortDir ?? 'desc',
+      })
+      if (!result.success) {
+        setError(result.error ?? 'Error al cargar usuarios')
+        setUsers([])
+      } else {
+        setUsers(result.users)
+        setTotalCount(result.totalCount)
+        setTotalPages(result.totalPages)
       }
-
-      if (filters.isActive === 'activo') {
-        query = query.eq('is_active', true)
-      } else if (filters.isActive === 'inactivo') {
-        query = query.eq('is_active', false)
-      }
-
-      const { data, error: err } = await query
-      if (err) throw err
-      setUsers((data as Profile[]) ?? [])
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Error al cargar usuarios')
     } finally {
       setIsLoading(false)
     }
-  }, [filters.role, filters.isActive])
+  }, [filters.role, filters.isActive, filters.page, filters.sortBy, filters.sortDir])
 
   useEffect(() => {
     fetchUsers()
   }, [fetchUsers])
 
-  return { users, isLoading, error, refetch: fetchUsers }
+  return { users, totalCount, totalPages, isLoading, error, refetch: fetchUsers }
 }

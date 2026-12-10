@@ -1,12 +1,12 @@
 package com.rideapp.core.ui
 
-import android.util.Patterns
-
 /** Returns null if valid, or a Spanish error message if invalid. */
+
+private val EMAIL_REGEX = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
 
 fun validateEmail(email: String): String? {
     if (email.isBlank()) return "El email es requerido"
-    if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) return "Email inválido"
+    if (!EMAIL_REGEX.matches(email.trim())) return "Email inválido"
     return null
 }
 

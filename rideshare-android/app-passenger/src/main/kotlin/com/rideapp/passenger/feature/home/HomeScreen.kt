@@ -1,9 +1,15 @@
 package com.rideapp.passenger.feature.home
 
 import android.Manifest
+import android.app.Activity
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.ActivityCompat
+import com.rideapp.core.ui.components.LocationBannerState
+import com.rideapp.core.ui.components.LocationStateBanner
+import com.rideapp.core.ui.components.isGpsEnabled
+import com.rideapp.core.ui.components.isNetworkAvailable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,19 +67,45 @@ fun HomeScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+    val bannerState = androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(LocationBannerState.OK)
+    }
+
+    fun refreshBannerState(permissionGranted: Boolean, wasRequested: Boolean) {
+        bannerState.value = when {
+            !isNetworkAvailable(context) -> LocationBannerState.OFFLINE
+            !permissionGranted -> {
+                val activity = context as? Activity
+                val showRationale = activity != null &&
+                    ActivityCompat.shouldShowRequestPermissionRationale(
+                        activity,
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                    )
+                if (wasRequested && !showRationale) {
+                    LocationBannerState.PERMISSION_PERMANENTLY_DENIED
+                } else {
+                    LocationBannerState.PERMISSION_DENIED
+                }
+            }
+            !isGpsEnabled(context) -> LocationBannerState.GPS_DISABLED
+            else -> LocationBannerState.OK
+        }
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) viewModel.fetchCurrentLocation()
+        refreshBannerState(permissionGranted = granted, wasRequested = true)
+        if (granted && isGpsEnabled(context)) viewModel.fetchCurrentLocation()
     }
 
     LaunchedEffect(Unit) {
         val alreadyGranted = ContextCompat.checkSelfPermission(
             context, Manifest.permission.ACCESS_FINE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED
+        refreshBannerState(permissionGranted = alreadyGranted, wasRequested = false)
         if (alreadyGranted) {
-            viewModel.fetchCurrentLocation()
+            if (isGpsEnabled(context)) viewModel.fetchCurrentLocation()
         } else {
             permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
         }
@@ -106,6 +138,17 @@ fun HomeScreen(
                 )
             }
         }
+
+        // Banner de permisos / GPS / sin internet
+        LocationStateBanner(
+            state = bannerState.value,
+            onRequestPermission = {
+                permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+            },
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 116.dp, start = 16.dp, end = 16.dp),
+        )
 
         // Barra de búsqueda en la parte superior
         Surface(
