@@ -4,52 +4,110 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
+function jsonResponse(body: Record<string, unknown>, status: number) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  })
+}
+
 serve(async (req) => {
-  if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ success: false, error: 'Método no permitido' }), { status: 405 })
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders })
   }
 
-  const { trip_id } = await req.json()
-  if (!trip_id) {
-    return new Response(JSON.stringify({ success: false, error: 'trip_id requerido' }), { status: 400 })
+  if (req.method !== 'POST') {
+    return jsonResponse({ success: false, code: 'METHOD_NOT_ALLOWED', error: 'Método no permitido' }, 405)
+  }
+
+  let trip_id: string | undefined
+  try {
+    const payload = await req.json()
+    trip_id = payload?.trip_id
+  } catch {
+    return jsonResponse({ success: false, code: 'INVALID_JSON', error: 'Body JSON inválido' }, 400)
+  }
+
+  if (!trip_id || !UUID_REGEX.test(trip_id)) {
+    return jsonResponse({ success: false, code: 'INVALID_TRIP_ID', error: 'trip_id UUID válido requerido' }, 400)
   }
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
 
-  // Obtener datos del viaje
   const { data: trip, error: tripError } = await supabase
     .from('trips')
-    .select('payment_method, final_fare, calculated_fare, passenger_id, driver_id')
+    .select('status, payment_method, final_fare, calculated_fare, passenger_id, driver_id')
     .eq('id', trip_id)
     .single()
 
   if (tripError || !trip) {
-    return new Response(JSON.stringify({ success: false, error: 'Viaje no encontrado' }), { status: 404 })
+    return jsonResponse({ success: false, code: 'TRIP_NOT_FOUND', error: 'Viaje no encontrado' }, 404)
   }
 
-  const fare = trip.final_fare ?? trip.calculated_fare ?? 0
+  if (!trip.driver_id) {
+    return jsonResponse({ success: false, code: 'NO_DRIVER', error: 'El viaje no tiene conductor asignado' }, 409)
+  }
 
-  // Llamar a la función SQL de pago
-  const { error: paymentError } = await supabase.rpc('process_trip_payment', {
+  // Idempotencia: si ya está completado o ya existe transacción de ganancia para este viaje, no cobrar dos veces
+  const { data: existingTx } = await supabase
+    .from('wallet_transactions')
+    .select('id')
+    .eq('trip_id', trip_id)
+    .eq('type', 'trip_earning')
+    .limit(1)
+
+  if (trip.status === 'completed' || (existingTx && existingTx.length > 0)) {
+    console.log(`[process-payment] trip=${trip_id} ya procesado (idempotente)`)
+    return jsonResponse({ success: true, already_processed: true }, 200)
+  }
+
+  const fare = Number(trip.final_fare ?? trip.calculated_fare ?? 0)
+  if (!Number.isFinite(fare) || fare < 0) {
+    return jsonResponse({ success: false, code: 'INVALID_FARE', error: 'Tarifa inválida' }, 400)
+  }
+
+  // Llamar a la función SQL process_trip_payment (firma: p_trip_id, p_method, p_amount)
+  const { data: paymentResult, error: paymentError } = await supabase.rpc('process_trip_payment', {
     p_trip_id: trip_id,
-    p_payment_method: trip.payment_method,
+    p_method: trip.payment_method,
     p_amount: fare,
   })
 
   if (paymentError) {
-    console.error('Error procesando pago:', paymentError)
-    return new Response(JSON.stringify({ success: false, error: paymentError.message }), { status: 500 })
+    console.error(`[process-payment] RPC error trip=${trip_id}:`, paymentError)
+    return jsonResponse({ success: false, code: 'PAYMENT_RPC_ERROR', error: paymentError.message }, 500)
   }
 
-  // Actualizar estado y timestamp del viaje
+  if (paymentResult && paymentResult.success === false) {
+    console.warn(`[process-payment] Pago rechazado trip=${trip_id}:`, paymentResult)
+    return jsonResponse(
+      { success: false, code: paymentResult.error ?? 'PAYMENT_REJECTED', error: 'No se pudo procesar el pago' },
+      409
+    )
+  }
+
+  // Actualizar estado, tarifa final y timestamp del viaje
   const { error: updateError } = await supabase
     .from('trips')
-    .update({ status: 'completed', completed_at: new Date().toISOString() })
+    .update({
+      status: 'completed',
+      final_fare: fare,
+      completed_at: new Date().toISOString(),
+    })
     .eq('id', trip_id)
 
   if (updateError) {
-    return new Response(JSON.stringify({ success: false, error: updateError.message }), { status: 500 })
+    console.error(`[process-payment] Error actualizando viaje trip=${trip_id}:`, updateError)
+    return jsonResponse({ success: false, code: 'TRIP_UPDATE_ERROR', error: updateError.message }, 500)
   }
 
-  return new Response(JSON.stringify({ success: true }), { status: 200 })
+  console.log(`[process-payment] OK trip=${trip_id} method=${trip.payment_method} fare=${fare}`)
+  return jsonResponse({ success: true, trip_id, fare, payment_method: trip.payment_method }, 200)
 })
