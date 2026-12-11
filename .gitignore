@@ -1,21 +1,29 @@
-.env
-.env.*
-!.env.example
-**/.env
-**/.env.*
-!**/.env.example
-
+# Secrets & local environment files (NEVER commit)
 local.properties
-**/local.properties
+.env
+.env.local
+.env.*.local
 
+# Node / Next.js
 node_modules/
 .next/
 out/
-coverage/
 *.tsbuildinfo
 
+# Android / Gradle build outputs & caches
 .gradle/
-**/.gradle/
+.kotlin/
+build/
 **/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
 
-.idea/deviceManager.xml
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
