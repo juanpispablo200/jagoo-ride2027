@@ -58,9 +58,9 @@ fun RideAppBottomBar(
                 .fillMaxWidth()
                 .widthIn(max = 480.dp),
             shape = RoundedCornerShape(32.dp),
-            color = Color(0xF50A2416),
+            color = Color(0xFAFFFFFF),
             border = BorderStroke(1.dp, PassengerDarkColors.Border),
-            shadowElevation = 12.dp,
+            shadowElevation = 10.dp,
         ) {
             Row(
                 modifier = Modifier
@@ -91,7 +91,7 @@ fun RideAppBottomBar(
                             Icon(
                                 imageVector = tab.icon,
                                 contentDescription = tab.label,
-                                tint = if (selected) PassengerDarkColors.BrandYellow else PassengerDarkColors.TextMuted,
+                                tint = if (selected) PassengerDarkColors.BrandGreen else PassengerDarkColors.TextMuted,
                                 modifier = Modifier.size(22.dp),
                             )
                             Text(
@@ -99,7 +99,7 @@ fun RideAppBottomBar(
                                 fontSize = 11.sp,
                                 lineHeight = 13.sp,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (selected) PassengerDarkColors.BrandYellow else PassengerDarkColors.TextMuted,
+                                color = if (selected) PassengerDarkColors.BrandGreen else PassengerDarkColors.TextMuted,
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis,

@@ -149,7 +149,7 @@ fun TripHistoryScreen(
                         text = "Actividad",
                         fontSize = 30.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = PassengerDarkColors.TextPrimary,
                     )
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -182,7 +182,7 @@ fun TripHistoryScreen(
                             .padding(vertical = 64.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        CircularProgressIndicator(color = Color.White)
+                        CircularProgressIndicator(color = PassengerDarkColors.TextPrimary)
                     }
                 }
             } else if (filteredTrips.isEmpty()) {
@@ -199,7 +199,7 @@ fun TripHistoryScreen(
                             text = if (hasActiveFilters) "Sin viajes con estos filtros" else "Aún no tienes viajes aquí",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            color = PassengerDarkColors.TextPrimary,
                             textAlign = TextAlign.Center,
                         )
                         Text(
@@ -224,8 +224,8 @@ fun TripHistoryScreen(
                             },
                             shape = RoundedCornerShape(24.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.White,
-                                contentColor = PassengerDarkColors.Background,
+                                containerColor = PassengerDarkColors.BrandYellow,
+                                contentColor = PassengerDarkColors.OnBrandYellow,
                             ),
                             modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                         ) {
@@ -242,7 +242,7 @@ fun TripHistoryScreen(
                         text = "Anteriores",
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = PassengerDarkColors.TextPrimary,
                         modifier = Modifier.responsiveMaxWidth(),
                     )
                 }
@@ -264,7 +264,7 @@ fun TripHistoryScreen(
                         Box(modifier = Modifier.responsiveMaxWidth()) {
                             if (uiState.isLoadingMore) {
                                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                    CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
+                                    CircularProgressIndicator(color = PassengerDarkColors.TextPrimary, modifier = Modifier.size(24.dp))
                                 }
                             } else {
                                 OutlinedButton(
@@ -275,7 +275,7 @@ fun TripHistoryScreen(
                                     shape = RoundedCornerShape(12.dp),
                                     border = BorderStroke(1.dp, PassengerDarkColors.Border),
                                 ) {
-                                    Text("Ver más viajes", color = Color.White)
+                                    Text("Ver más viajes", color = PassengerDarkColors.TextPrimary)
                                 }
                             }
                         }
@@ -336,7 +336,7 @@ private fun FilterModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = PassengerDarkColors.Sheet,
-        contentColor = Color.White,
+        contentColor = PassengerDarkColors.TextPrimary,
     ) {
         Column(
             modifier = Modifier
@@ -350,9 +350,9 @@ private fun FilterModalBottomSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PassengerDarkColors.TextPrimary)
                 IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Close, contentDescription = "Cerrar", tint = Color.White)
+                    Icon(Icons.Default.Close, contentDescription = "Cerrar", tint = PassengerDarkColors.TextPrimary)
                 }
             }
 
@@ -390,8 +390,8 @@ private fun FilterModalBottomSheet(
                 onClick = onSave,
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,
-                    contentColor = PassengerDarkColors.Background,
+                    containerColor = PassengerDarkColors.BrandYellow,
+                    contentColor = PassengerDarkColors.OnBrandYellow,
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -472,7 +472,7 @@ private fun DarkActivityItem(trip: Trip, onRepeatTrip: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(monthText, fontSize = 11.sp, color = PassengerDarkColors.TextMuted)
-                Text(dayText, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(dayText, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PassengerDarkColors.TextPrimary)
             }
         }
 
@@ -499,7 +499,7 @@ private fun DarkActivityItem(trip: Trip, onRepeatTrip: () -> Unit) {
                             Icon(
                                 imageVector = if (isTaxi) Icons.Default.DirectionsCar else Icons.Default.TwoWheeler,
                                 contentDescription = vehicleLabel,
-                                tint = Color.White,
+                                tint = PassengerDarkColors.TextPrimary,
                                 modifier = Modifier.size(26.dp),
                             )
                         }
@@ -515,7 +515,7 @@ private fun DarkActivityItem(trip: Trip, onRepeatTrip: () -> Unit) {
                             text = trip.destinationAddress.ifBlank { trip.originAddress.ifBlank { "Viaje en Loja" } },
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            color = PassengerDarkColors.TextPrimary,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -553,8 +553,8 @@ private fun DarkActivityItem(trip: Trip, onRepeatTrip: () -> Unit) {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Icon(Icons.Default.Refresh, contentDescription = "Reagendar", tint = Color.White, modifier = Modifier.size(16.dp))
-                            Text("Reagendar", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                            Icon(Icons.Default.Refresh, contentDescription = "Reagendar", tint = PassengerDarkColors.TextPrimary, modifier = Modifier.size(16.dp))
+                            Text("Reagendar", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = PassengerDarkColors.TextPrimary)
                         }
                     }
                 }

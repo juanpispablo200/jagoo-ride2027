@@ -146,14 +146,14 @@ fun HelpCenterScreen(
                         onClick = onNavigateBack,
                         modifier = Modifier.size(48.dp),
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = "Cerrar", tint = Color.White)
+                        Icon(Icons.Default.Close, contentDescription = "Cerrar", tint = PassengerDarkColors.TextPrimary)
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = "Ayuda",
                         fontSize = 30.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = PassengerDarkColors.TextPrimary,
                     )
                 }
             }
@@ -168,7 +168,7 @@ fun HelpCenterScreen(
                         ) {
                             Text(msg, color = PassengerDarkColors.EmeraldBright, fontSize = 13.sp, modifier = Modifier.weight(1f))
                             TextButton(onClick = { viewModel.clearFeedback() }) {
-                                Text("OK", color = Color.White, fontSize = 12.sp)
+                                Text("OK", color = PassengerDarkColors.TextPrimary, fontSize = 12.sp)
                             }
                         }
                     }
@@ -194,13 +194,13 @@ fun HelpCenterScreen(
                         text = "Selecciona un viaje",
                         fontSize = 19.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = PassengerDarkColors.TextPrimary,
                     )
                     TextButton(
                         onClick = onViewAllTrips,
                         modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                     ) {
-                        Text("Ver todos", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Ver todos", color = PassengerDarkColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -208,7 +208,7 @@ fun HelpCenterScreen(
             if (uiState.isLoadingTrips) {
                 item(key = "help_trips_loading") {
                     Box(modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = Color.White, modifier = Modifier.size(26.dp))
+                        CircularProgressIndicator(color = PassengerDarkColors.TextPrimary, modifier = Modifier.size(26.dp))
                     }
                 }
             } else if (uiState.recentTrips.isEmpty()) {
@@ -220,7 +220,7 @@ fun HelpCenterScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("Todavía no tienes viajes registrados", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                            Text("Todavía no tienes viajes registrados", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = PassengerDarkColors.TextPrimary)
                             Text(
                                 "Cuando completes tu primer viaje en Taxi o Moto aparecerá aquí para reportar cualquier inconveniente.",
                                 fontSize = 13.sp,
@@ -252,7 +252,7 @@ fun HelpCenterScreen(
                     text = "Explora todos los temas",
                     fontSize = 19.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = PassengerDarkColors.TextPrimary,
                 )
             }
 
@@ -309,7 +309,7 @@ fun HelpCenterScreen(
             onDismissRequest = { selectedTrip = null },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = PassengerDarkColors.Sheet,
-            contentColor = Color.White,
+            contentColor = PassengerDarkColors.TextPrimary,
         ) {
             Column(
                 modifier = Modifier
@@ -319,7 +319,7 @@ fun HelpCenterScreen(
                     .padding(horizontal = 20.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("Ayuda con este viaje", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text("Ayuda con este viaje", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = PassengerDarkColors.TextPrimary)
                 Text(
                     text = trip.destinationAddress.ifBlank { "Viaje en Loja" },
                     fontSize = 14.sp,
@@ -361,11 +361,11 @@ fun HelpCenterScreen(
                     label = { Text("Cuéntanos qué pasó (mín. 10 caracteres)") },
                     minLines = 3,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color.White,
+                        focusedTextColor = PassengerDarkColors.TextPrimary,
+                        unfocusedTextColor = PassengerDarkColors.TextPrimary,
+                        focusedBorderColor = PassengerDarkColors.BrandGreen,
                         unfocusedBorderColor = PassengerDarkColors.Border,
-                        focusedLabelColor = Color.White,
+                        focusedLabelColor = PassengerDarkColors.TextPrimary,
                         unfocusedLabelColor = PassengerDarkColors.TextMuted,
                     ),
                     modifier = Modifier.fillMaxWidth(),
@@ -379,8 +379,8 @@ fun HelpCenterScreen(
                     enabled = !uiState.isSubmitting && description.trim().length >= 10,
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.White,
-                        contentColor = PassengerDarkColors.Background,
+                        containerColor = PassengerDarkColors.BrandYellow,
+                        contentColor = PassengerDarkColors.OnBrandYellow,
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -400,7 +400,7 @@ fun HelpCenterScreen(
             onDismissRequest = { selectedTopic = null },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = PassengerDarkColors.Sheet,
-            contentColor = Color.White,
+            contentColor = PassengerDarkColors.TextPrimary,
         ) {
             Column(
                 modifier = Modifier
@@ -410,7 +410,7 @@ fun HelpCenterScreen(
                     .padding(horizontal = 20.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(topic.title, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(topic.title, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = PassengerDarkColors.TextPrimary)
                 Text(topic.guidance, fontSize = 14.sp, color = PassengerDarkColors.TextMuted)
 
                 OutlinedTextField(
@@ -419,11 +419,11 @@ fun HelpCenterScreen(
                     label = { Text("¿Necesitas ayuda adicional? Escríbenos") },
                     minLines = 3,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color.White,
+                        focusedTextColor = PassengerDarkColors.TextPrimary,
+                        unfocusedTextColor = PassengerDarkColors.TextPrimary,
+                        focusedBorderColor = PassengerDarkColors.BrandGreen,
                         unfocusedBorderColor = PassengerDarkColors.Border,
-                        focusedLabelColor = Color.White,
+                        focusedLabelColor = PassengerDarkColors.TextPrimary,
                         unfocusedLabelColor = PassengerDarkColors.TextMuted,
                     ),
                     modifier = Modifier.fillMaxWidth(),
@@ -437,8 +437,8 @@ fun HelpCenterScreen(
                     enabled = !uiState.isSubmitting && description.trim().length >= 10,
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.White,
-                        contentColor = PassengerDarkColors.Background,
+                        containerColor = PassengerDarkColors.BrandYellow,
+                        contentColor = PassengerDarkColors.OnBrandYellow,
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -487,7 +487,7 @@ private fun HelpTripCard(
                     Icon(
                         imageVector = if (isTaxi) Icons.Default.DirectionsCar else Icons.Default.TwoWheeler,
                         contentDescription = if (isTaxi) "Taxi" else "Moto",
-                        tint = Color.White,
+                        tint = PassengerDarkColors.TextPrimary,
                         modifier = Modifier.size(26.dp),
                     )
                 }
@@ -497,14 +497,14 @@ private fun HelpTripCard(
                     text = trip.destinationAddress.ifBlank { trip.originAddress.ifBlank { "Viaje en Loja" } },
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = PassengerDarkColors.TextPrimary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (dateLabel.isNotBlank()) {
                     Text(dateLabel, fontSize = 12.sp, color = PassengerDarkColors.TextMuted)
                 }
-                Text(fareText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                Text(fareText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = PassengerDarkColors.TextPrimary)
             }
             Icon(Icons.Default.ChevronRight, contentDescription = null, tint = PassengerDarkColors.TextMuted)
         }
@@ -537,7 +537,7 @@ private fun HelpTopicCard(
                 text = topic.title,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White,
+                color = PassengerDarkColors.TextPrimary,
                 modifier = Modifier.weight(1f),
             )
             Icon(Icons.Default.ChevronRight, contentDescription = null, tint = PassengerDarkColors.TextMuted, modifier = Modifier.size(18.dp))

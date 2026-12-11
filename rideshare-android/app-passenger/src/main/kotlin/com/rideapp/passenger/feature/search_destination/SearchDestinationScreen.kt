@@ -203,14 +203,14 @@ fun SearchDestinationScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Volver",
-                        tint = Color.White,
+                        tint = PassengerDarkColors.TextPrimary,
                     )
                 }
                 Text(
                     text = "Planifica tu viaje",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = PassengerDarkColors.TextPrimary,
                     modifier = Modifier.align(Alignment.Center),
                 )
             }
@@ -237,8 +237,8 @@ fun SearchDestinationScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Icon(Icons.Default.Schedule, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
-                        Text(scheduleLabel, fontSize = 13.sp, color = Color.White, fontWeight = FontWeight.Medium)
+                        Icon(Icons.Default.Schedule, contentDescription = null, tint = PassengerDarkColors.TextPrimary, modifier = Modifier.size(16.dp))
+                        Text(scheduleLabel, fontSize = 13.sp, color = PassengerDarkColors.TextPrimary, fontWeight = FontWeight.Medium)
                     }
                 }
                 Surface(
@@ -257,8 +257,8 @@ fun SearchDestinationScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Icon(Icons.Default.Person, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
-                        Text(riderLabel, fontSize = 13.sp, color = Color.White, fontWeight = FontWeight.Medium)
+                        Icon(Icons.Default.Person, contentDescription = null, tint = PassengerDarkColors.TextPrimary, modifier = Modifier.size(16.dp))
+                        Text(riderLabel, fontSize = 13.sp, color = PassengerDarkColors.TextPrimary, fontWeight = FontWeight.Medium)
                     }
                 }
             }
@@ -280,14 +280,14 @@ fun SearchDestinationScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(20.dp)) {
-                        Surface(shape = CircleShape, color = Color.White, modifier = Modifier.size(10.dp)) {}
+                        Surface(shape = CircleShape, color = PassengerDarkColors.TextPrimary, modifier = Modifier.size(10.dp)) {}
                         Box(
                             modifier = Modifier
                                 .width(2.dp)
                                 .height(26.dp)
                                 .background(PassengerDarkColors.TextMuted),
                         )
-                        Surface(shape = RoundedCornerShape(2.dp), color = Color.White, modifier = Modifier.size(9.dp)) {}
+                        Surface(shape = RoundedCornerShape(2.dp), color = PassengerDarkColors.TextPrimary, modifier = Modifier.size(9.dp)) {}
                     }
 
                     Spacer(Modifier.width(12.dp))
@@ -317,7 +317,7 @@ fun SearchDestinationScreen(
                                     onValueChange = { viewModel.onQueryChange(it) },
                                     singleLine = true,
                                     textStyle = TextStyle(
-                                        color = Color.White,
+                                        color = PassengerDarkColors.TextPrimary,
                                         fontSize = 16.sp,
                                         fontWeight = FontWeight.Medium,
                                     ),
@@ -363,7 +363,7 @@ fun SearchDestinationScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 CircularProgressIndicator(
-                                    color = Color.White,
+                                    color = PassengerDarkColors.TextPrimary,
                                     strokeWidth = 2.dp,
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -520,7 +520,7 @@ fun SearchDestinationScreen(
                                     text = "Establecer la ubicación en el mapa",
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = Color.White,
+                                    color = PassengerDarkColors.TextPrimary,
                                 )
                                 Text(
                                     text = "Mueve el pin para elegir el punto exacto",
@@ -570,7 +570,7 @@ private fun DarkDestinationRow(
                     Icon(
                         imageVector = if (isRecent) Icons.Default.AccessTime else Icons.Default.LocationOn,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = PassengerDarkColors.TextPrimary,
                         modifier = Modifier.size(19.dp),
                     )
                 }
@@ -589,7 +589,7 @@ private fun DarkDestinationRow(
                 text = title,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White,
+                color = PassengerDarkColors.TextPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

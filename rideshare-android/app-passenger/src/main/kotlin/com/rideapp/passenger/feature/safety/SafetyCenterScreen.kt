@@ -97,7 +97,7 @@ fun SafetyCenterScreen(
             type = "text/plain"
             putExtra(
                 Intent.EXTRA_TEXT,
-                "Estoy viajando con RideApp en Loja. Si necesitas verificar mi ruta puedes escribirme o llamarme. PIN de seguridad activo: ${if (uiState.pinEnabled) uiState.pinCode else "No activo"}.",
+                "Estoy viajando con Jagoo Ride en Loja. Si necesitas verificar mi ruta puedes escribirme o llamarme. PIN de seguridad activo: ${if (uiState.pinEnabled) uiState.pinCode else "No activo"}.",
             )
         }
         context.startActivity(Intent.createChooser(shareIntent, "Compartir ubicación del viaje"))
@@ -128,21 +128,21 @@ fun SafetyCenterScreen(
                         onClick = onNavigateBack,
                         modifier = Modifier.size(48.dp),
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = "Cerrar", tint = Color.White)
+                        Icon(Icons.Default.Close, contentDescription = "Cerrar", tint = PassengerDarkColors.TextPrimary)
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = "Centro de seguridad",
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = PassengerDarkColors.TextPrimary,
                     )
                     Spacer(Modifier.height(14.dp))
                     Text(
                         text = "Preferencias de seguridad",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = PassengerDarkColors.TextPrimary,
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
@@ -169,7 +169,7 @@ fun SafetyCenterScreen(
                         ) {
                             Text(msg, color = PassengerDarkColors.EmeraldBright, fontSize = 13.sp, modifier = Modifier.weight(1f))
                             TextButton(onClick = { viewModel.clearFeedback() }) {
-                                Text("OK", color = Color.White, fontSize = 12.sp)
+                                Text("OK", color = PassengerDarkColors.TextPrimary, fontSize = 12.sp)
                             }
                         }
                     }
@@ -206,7 +206,7 @@ fun SafetyCenterScreen(
                     Icon(
                         imageVector = Icons.Default.ShareLocation,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = PassengerDarkColors.TextPrimary,
                         modifier = Modifier.size(24.dp),
                     )
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -214,7 +214,7 @@ fun SafetyCenterScreen(
                             text = "Compartir la ubicación del viaje",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color.White,
+                            color = PassengerDarkColors.TextPrimary,
                         )
                         Text(
                             text = "Toca para enviar tu estado por WhatsApp o activa el recordatorio en cada viaje.",
@@ -253,7 +253,7 @@ fun SafetyCenterScreen(
                         Icon(
                             imageVector = Icons.Default.PersonAddAlt1,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = PassengerDarkColors.TextPrimary,
                             modifier = Modifier.size(24.dp),
                         )
                         Column {
@@ -261,7 +261,7 @@ fun SafetyCenterScreen(
                                 text = "Contactos de emergencia",
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color.White,
+                                color = PassengerDarkColors.TextPrimary,
                             )
                             Text(
                                 text = if (uiState.contacts.isEmpty()) "Agrega hasta 3 personas de confianza"
@@ -284,8 +284,8 @@ fun SafetyCenterScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
-                                Icon(Icons.Default.Add, contentDescription = "Agregar contacto", tint = Color.White, modifier = Modifier.size(16.dp))
-                                Text("Agregar", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                                Icon(Icons.Default.Add, contentDescription = "Agregar contacto", tint = PassengerDarkColors.TextPrimary, modifier = Modifier.size(16.dp))
+                                Text("Agregar", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = PassengerDarkColors.TextPrimary)
                             }
                         }
                     }
@@ -313,7 +313,7 @@ fun SafetyCenterScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(contact.name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                                Text(contact.name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = PassengerDarkColors.TextPrimary)
                                 Text(contact.phone, fontSize = 13.sp, color = PassengerDarkColors.TextMuted)
                             }
                             IconButton(
@@ -348,7 +348,7 @@ fun SafetyCenterScreen(
                         text = "Emergencias y soporte",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = PassengerDarkColors.TextPrimary,
                     )
 
                     Button(
@@ -390,7 +390,7 @@ fun SafetyCenterScreen(
             onDismissRequest = { showPinSheet = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = PassengerDarkColors.Sheet,
-            contentColor = Color.White,
+            contentColor = PassengerDarkColors.TextPrimary,
         ) {
             Column(
                 modifier = Modifier
@@ -404,7 +404,7 @@ fun SafetyCenterScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Verificación con código PIN", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text("Verificación con código PIN", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = PassengerDarkColors.TextPrimary)
                     Switch(
                         checked = uiState.pinEnabled,
                         onCheckedChange = { viewModel.togglePin(it) },
@@ -428,11 +428,11 @@ fun SafetyCenterScreen(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color.White,
+                        focusedTextColor = PassengerDarkColors.TextPrimary,
+                        unfocusedTextColor = PassengerDarkColors.TextPrimary,
+                        focusedBorderColor = PassengerDarkColors.BrandGreen,
                         unfocusedBorderColor = PassengerDarkColors.Border,
-                        focusedLabelColor = Color.White,
+                        focusedLabelColor = PassengerDarkColors.TextPrimary,
                         unfocusedLabelColor = PassengerDarkColors.TextMuted,
                     ),
                     modifier = Modifier.fillMaxWidth(),
@@ -450,9 +450,9 @@ fun SafetyCenterScreen(
                             .weight(1f)
                             .defaultMinSize(minHeight = 50.dp),
                     ) {
-                        Icon(Icons.Default.Refresh, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Refresh, contentDescription = null, tint = PassengerDarkColors.TextPrimary, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Generar", color = Color.White)
+                        Text("Generar", color = PassengerDarkColors.TextPrimary)
                     }
 
                     Button(
@@ -463,8 +463,8 @@ fun SafetyCenterScreen(
                         enabled = pinInput.length == 4,
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.White,
-                            contentColor = PassengerDarkColors.Background,
+                            containerColor = PassengerDarkColors.BrandYellow,
+                            contentColor = PassengerDarkColors.OnBrandYellow,
                         ),
                         modifier = Modifier
                             .weight(1f)
@@ -482,18 +482,18 @@ fun SafetyCenterScreen(
     // Diálogo para agregar contacto de emergencia real
     if (showAddContactDialog) {
         val fieldColors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = Color.White,
-            unfocusedTextColor = Color.White,
-            focusedBorderColor = Color.White,
+            focusedTextColor = PassengerDarkColors.TextPrimary,
+            unfocusedTextColor = PassengerDarkColors.TextPrimary,
+            focusedBorderColor = PassengerDarkColors.BrandGreen,
             unfocusedBorderColor = PassengerDarkColors.Border,
-            focusedLabelColor = Color.White,
+            focusedLabelColor = PassengerDarkColors.TextPrimary,
             unfocusedLabelColor = PassengerDarkColors.TextMuted,
         )
         AlertDialog(
             onDismissRequest = { showAddContactDialog = false },
             containerColor = PassengerDarkColors.Card,
-            titleContentColor = Color.White,
-            textContentColor = Color.White,
+            titleContentColor = PassengerDarkColors.TextPrimary,
+            textContentColor = PassengerDarkColors.TextPrimary,
             title = { Text("Nuevo contacto de emergencia", fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -519,7 +519,7 @@ fun SafetyCenterScreen(
             confirmButton = {
                 Button(
                     enabled = contactName.trim().length >= 2 && contactPhone.trim().length >= 7,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = PassengerDarkColors.Background),
+                    colors = ButtonDefaults.buttonColors(containerColor = PassengerDarkColors.BrandYellow, contentColor = PassengerDarkColors.Background),
                     onClick = {
                         viewModel.addContact(contactName, contactPhone)
                         contactName = ""
@@ -540,7 +540,7 @@ fun SafetyCenterScreen(
         AlertDialog(
             onDismissRequest = { showTipsDialog = false },
             containerColor = PassengerDarkColors.Card,
-            titleContentColor = Color.White,
+            titleContentColor = PassengerDarkColors.TextPrimary,
             textContentColor = PassengerDarkColors.TextMuted,
             title = { Text("Consejos de seguridad", fontWeight = FontWeight.Bold) },
             text = {
@@ -554,7 +554,7 @@ fun SafetyCenterScreen(
             confirmButton = {
                 Button(
                     onClick = { showTipsDialog = false },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = PassengerDarkColors.Background),
+                    colors = ButtonDefaults.buttonColors(containerColor = PassengerDarkColors.BrandYellow, contentColor = PassengerDarkColors.Background),
                 ) { Text("Entendido", fontWeight = FontWeight.Bold) }
             },
         )
@@ -579,20 +579,20 @@ private fun SafetyPreferenceRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Icon(imageVector = icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+        Icon(imageVector = icon, contentDescription = null, tint = PassengerDarkColors.TextPrimary, modifier = Modifier.size(24.dp))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(text = title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+            Text(text = title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = PassengerDarkColors.TextPrimary)
             Text(text = subtitle, fontSize = 13.sp, color = PassengerDarkColors.TextMuted)
             if (badgeText != null) {
                 Surface(
                     shape = RoundedCornerShape(6.dp),
-                    color = Color(0xFF1E3A5F),
+                    color = PassengerDarkColors.BrandYellow,
                 ) {
                     Text(
                         text = badgeText,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF93C5FD),
+                        color = PassengerDarkColors.OnBrandYellow,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                     )
                 }

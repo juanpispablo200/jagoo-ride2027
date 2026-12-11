@@ -17,8 +17,8 @@ const dmSans = DM_Sans({
 })
 
 export const metadata: Metadata = {
-  title: 'RideApp Admin',
-  description: 'Panel de administración de RideApp — Loja, Ecuador',
+  title: 'Jagoo Ride · Consola Admin',
+  description: 'Panel de operaciones de Jagoo Ride — Loja, Ecuador',
 }
 
 export default function RootLayout({

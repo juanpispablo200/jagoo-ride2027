@@ -7,16 +7,16 @@ const config: Config = {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#1A56DB',
+          DEFAULT: '#0B5D2E',
           foreground: '#FFFFFF',
         },
         accent: {
-          DEFAULT: '#F97316',
-          foreground: '#FFFFFF',
+          DEFAULT: '#FFD600',
+          foreground: '#1C211E',
         },
-        background: '#F9FAFB',
-        'sidebar-bg': '#1F2937',
-        'sidebar-text': '#F9FAFB',
+        background: '#F7FAF8',
+        'sidebar-bg': '#06180E',
+        'sidebar-text': '#F2FBF5',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',

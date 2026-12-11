@@ -26,9 +26,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import javax.inject.Inject
@@ -39,6 +41,7 @@ data class DriverActiveTripUiState(
     val passengerName: String = "",
     val passengerPhone: String = "",
     val passengerProfileId: String = "",
+    val passengerRating: Double = 10.0,
     val originAddress: String = "",
     val destinationAddress: String = "",
     val originLat: Double? = null,
@@ -46,6 +49,13 @@ data class DriverActiveTripUiState(
     val destinationLat: Double? = null,
     val destinationLng: Double? = null,
     val finalFare: Double = 0.0,
+    val distanceKm: Double? = null,
+    val durationMin: Int? = null,
+    val paymentMethod: String = "efectivo",
+    val expectedPin: String? = null,
+    val enteredPin: String = "",
+    val pinVerified: Boolean = false,
+    val pinError: String? = null,
     val isLoading: Boolean = false,
     val error: String? = null,
 )
@@ -87,6 +97,13 @@ class DriverActiveTripViewModel @Inject constructor(
                     }.getOrNull()
                 } else null
 
+                val paymentRaw = trip["payment_method"]?.jsonPrimitive?.contentOrNull ?: "cash"
+                val paymentLabel = when (paymentRaw.lowercase()) {
+                    "wallet" -> "billetera"
+                    "card" -> "tarjeta"
+                    else -> "efectivo"
+                }
+
                 _uiState.update {
                     it.copy(
                         isLoading = false,
@@ -94,6 +111,7 @@ class DriverActiveTripViewModel @Inject constructor(
                         passengerName = profile?.get("full_name")?.jsonPrimitive?.contentOrNull ?: "Pasajero",
                         passengerPhone = profile?.get("phone")?.jsonPrimitive?.contentOrNull ?: "",
                         passengerProfileId = passengerId,
+                        passengerRating = profile?.get("avg_rating")?.jsonPrimitive?.doubleOrNull ?: 10.0,
                         originAddress = trip["origin_address"]?.jsonPrimitive?.contentOrNull ?: "",
                         destinationAddress = trip["destination_address"]?.jsonPrimitive?.contentOrNull ?: "",
                         originLat = trip["origin_lat"]?.jsonPrimitive?.doubleOrNull,
@@ -101,6 +119,11 @@ class DriverActiveTripViewModel @Inject constructor(
                         destinationLat = trip["destination_lat"]?.jsonPrimitive?.doubleOrNull,
                         destinationLng = trip["destination_lng"]?.jsonPrimitive?.doubleOrNull,
                         finalFare = trip["calculated_fare"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
+                        distanceKm = trip["distance_km"]?.jsonPrimitive?.doubleOrNull,
+                        durationMin = trip["duration_minutes"]?.jsonPrimitive?.intOrNull,
+                        paymentMethod = paymentLabel,
+                        expectedPin = trip["pin_code"]?.jsonPrimitive?.contentOrNull,
+                        pinVerified = trip["pin_verified"]?.jsonPrimitive?.booleanOrNull ?: false,
                     )
                 }
 
@@ -130,13 +153,46 @@ class DriverActiveTripViewModel @Inject constructor(
         }
     }
 
+    fun onPinDigit(digit: String) {
+        _uiState.update { state ->
+            if (state.enteredPin.length >= 4) state
+            else state.copy(enteredPin = state.enteredPin + digit, pinError = null)
+        }
+    }
+
+    fun onPinBackspace() {
+        _uiState.update { state ->
+            if (state.enteredPin.isEmpty()) state
+            else state.copy(enteredPin = state.enteredPin.dropLast(1), pinError = null)
+        }
+    }
+
     fun markArrived(tripId: String) {
         updateTripStatus(tripId, "driver_arrived")
         notifyTripStatus(tripId, "driver_arrived")
     }
 
-    fun startTrip(tripId: String) {
-        updateTripStatus(tripId, "in_progress")
+    fun verifyPinAndStartTrip(tripId: String) {
+        val state = _uiState.value
+        if (state.enteredPin.length < 4) {
+            _uiState.update { it.copy(pinError = "Ingresa los 4 dígitos del PIN") }
+            return
+        }
+        val expected = state.expectedPin?.trim()
+        if (!expected.isNullOrEmpty() && state.enteredPin != expected) {
+            _uiState.update {
+                it.copy(
+                    pinError = "PIN incorrecto. Pídele nuevamente su código al pasajero.",
+                    enteredPin = "",
+                )
+            }
+            return
+        }
+        startTrip(tripId, pinVerified = true)
+    }
+
+    fun startTrip(tripId: String, pinVerified: Boolean = true) {
+        updateTripStatus(tripId, "in_progress", pinVerified = pinVerified)
         val intent = Intent(context, LocationBroadcastService::class.java).apply {
             action = LocationBroadcastService.ACTION_UPDATE_TRIP
             putExtra(LocationBroadcastService.EXTRA_TRIP_ID, tripId)
@@ -189,7 +245,7 @@ class DriverActiveTripViewModel @Inject constructor(
         }
     }
 
-    private fun updateTripStatus(tripId: String, status: String) {
+    private fun updateTripStatus(tripId: String, status: String, pinVerified: Boolean = false) {
         viewModelScope.launch {
             runCatching {
                 val client = supabaseClientProvider.client
@@ -198,13 +254,22 @@ class DriverActiveTripViewModel @Inject constructor(
                     put("status", status)
                     when (status) {
                         "driver_arrived" -> put("driver_arrived_at", now)
-                        "in_progress" -> put("started_at", now)
+                        "in_progress" -> {
+                            put("started_at", now)
+                            if (pinVerified) put("pin_verified", true)
+                        }
                     }
                 }
                 client.postgrest["trips"].update(updates) {
                     filter { eq("id", tripId) }
                 }
-                _uiState.update { it.copy(tripStatus = status) }
+                _uiState.update {
+                    it.copy(
+                        tripStatus = status,
+                        pinVerified = it.pinVerified || pinVerified,
+                        pinError = null,
+                    )
+                }
             }.onFailure { e ->
                 _uiState.update { it.copy(error = e.message) }
             }

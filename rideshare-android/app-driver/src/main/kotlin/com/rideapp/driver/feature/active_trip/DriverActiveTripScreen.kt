@@ -3,30 +3,36 @@ package com.rideapp.driver.feature.active_trip
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Chat
-import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Navigation
-import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -36,23 +42,33 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.MapUiSettings
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.rideapp.core.ui.theme.BorderSubtle
 import com.rideapp.core.ui.theme.ErrorColor
-import com.rideapp.core.ui.theme.MotoBlue
 import com.rideapp.core.ui.theme.OnBackgroundLight
 import com.rideapp.core.ui.theme.Primary
 import com.rideapp.core.ui.theme.PrimaryContainer
-import com.rideapp.core.ui.theme.TaxiAmberDark
 import com.rideapp.core.ui.theme.TextSecondary
+import java.util.Locale
+
+private val SoftBg = Color(0xFFF3F5F4)
+private val KeypadBg = Color(0xFFF1F3F2)
+private val DisabledBtnBg = Color(0xFFE3E7E5)
+private val DisabledBtnText = Color(0xFF7B8782)
 
 @Composable
 fun DriverActiveTripScreen(
@@ -76,193 +92,466 @@ fun DriverActiveTripScreen(
 
     val targetLat = if (uiState.tripStatus == "in_progress") uiState.destinationLat else uiState.originLat
     val targetLng = if (uiState.tripStatus == "in_progress") uiState.destinationLng else uiState.originLng
-    val loja = LatLng(targetLat ?: -3.9931, targetLng ?: -79.2042)
+    val targetLatLng = LatLng(targetLat ?: -3.9931, targetLng ?: -79.2042)
     val cameraState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(loja, 15f)
+        position = CameraPosition.fromLatLngZoom(targetLatLng, 15f)
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    LaunchedEffect(targetLat, targetLng) {
+        cameraState.position = CameraPosition.fromLatLngZoom(targetLatLng, 15f)
+    }
+
+    fun openExternalNavigation() {
+        val navUri = if (targetLat != null && targetLng != null) {
+            Uri.parse("google.navigation:q=$targetLat,$targetLng")
+        } else {
+            val addr = if (uiState.tripStatus == "in_progress") uiState.destinationAddress else uiState.originAddress
+            Uri.parse("geo:-3.9931,-79.2042?q=${Uri.encode(addr)}")
+        }
+        runCatching {
+            context.startActivity(Intent(Intent.ACTION_VIEW, navUri))
+        }
+    }
+
+    val initials = uiState.passengerName
+        .split(" ")
+        .filter { it.isNotBlank() }
+        .take(2)
+        .joinToString("") { it.first().uppercaseChar().toString() }
+        .ifBlank { "PS" }
+
+    Box(modifier = Modifier.fillMaxSize().background(Color.White)) {
+        // ── Mapa en vivo ─────────────────────────────────────────────────────
         GoogleMap(
             modifier = Modifier.fillMaxSize(),
             cameraPositionState = cameraState,
-        )
+            uiSettings = MapUiSettings(
+                zoomControlsEnabled = false,
+                myLocationButtonEnabled = false,
+                mapToolbarEnabled = false,
+            ),
+        ) {
+            Marker(
+                state = MarkerState(position = targetLatLng),
+                title = if (uiState.tripStatus == "in_progress") uiState.destinationAddress else uiState.originAddress,
+            )
+        }
 
+        // ── Píldora superior según etapa ─────────────────────────────────────
+        when (uiState.tripStatus) {
+            "accepted" -> {
+                Surface(
+                    onClick = { openExternalNavigation() },
+                    shape = RoundedCornerShape(16.dp),
+                    color = Primary,
+                    shadowElevation = 6.dp,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .statusBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Navigation,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text(
+                            text = "Navegar hacia el pasajero",
+                            color = Color.White,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+            }
+            "in_progress" -> {
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = Color.White,
+                    shadowElevation = 6.dp,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .statusBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                ) {
+                    Text(
+                        text = if (uiState.pinVerified) "PIN verificado" else "Viaje en curso",
+                        color = Primary,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                    )
+                }
+            }
+        }
+
+        // ── Hoja inferior adaptada a cada etapa (Pasos 2, 3 y 4) ─────────────
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-                .padding(16.dp),
-            shape = RoundedCornerShape(16.dp),
+                .align(Alignment.BottomCenter),
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
             color = Color.White,
-            border = BorderStroke(1.dp, BorderSubtle),
-            shadowElevation = 6.dp,
+            shadowElevation = 14.dp,
         ) {
             Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column {
-                        Text(
-                            text = uiState.passengerName.ifBlank { "Pasajero" },
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = OnBackgroundLight,
-                        )
-                        Text(
-                            text = when (uiState.tripStatus) {
-                                "accepted" -> "En camino a recoger"
-                                "driver_arrived" -> "Esperando al pasajero"
-                                "in_progress" -> "Viaje en curso"
-                                else -> "Procesando..."
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Primary,
-                            fontWeight = FontWeight.Medium,
-                        )
-                    }
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = PrimaryContainer,
-                    ) {
-                        Text(
-                            text = "\$%.2f".format(uiState.finalFare),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = Primary,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        )
-                    }
-                }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.LocationOn, contentDescription = "Origen", tint = Primary, modifier = Modifier.size(18.dp))
-                    Text(uiState.originAddress, style = MaterialTheme.typography.bodySmall, color = OnBackgroundLight)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Place, contentDescription = "Destino", tint = ErrorColor, modifier = Modifier.size(18.dp))
-                    Text(uiState.destinationAddress, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                }
-
-                // Acciones rápidas: Navegar, Llamar, Chat
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    OutlinedButton(
-                        onClick = {
-                            val navUri = if (targetLat != null && targetLng != null) {
-                                Uri.parse("google.navigation:q=$targetLat,$targetLng")
-                            } else {
-                                Uri.parse("geo:-3.9931,-79.2042?q=${Uri.encode(uiState.destinationAddress)}")
-                            }
-                            runCatching {
-                                context.startActivity(Intent(Intent.ACTION_VIEW, navUri))
-                            }
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, BorderSubtle),
-                    ) {
-                        Icon(Icons.Default.Navigation, contentDescription = "Navegar", modifier = Modifier.size(16.dp), tint = Primary)
-                        Spacer(Modifier.width(4.dp))
-                        Text("Navegar", color = OnBackgroundLight)
-                    }
-
-                    if (uiState.passengerPhone.isNotBlank()) {
-                        OutlinedButton(
-                            onClick = {
-                                context.startActivity(
-                                    Intent(Intent.ACTION_DIAL, Uri.parse("tel:${uiState.passengerPhone}"))
-                                )
-                            },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, BorderSubtle),
-                        ) {
-                            Icon(Icons.Default.Call, contentDescription = "Llamar", modifier = Modifier.size(16.dp), tint = Primary)
-                            Spacer(Modifier.width(4.dp))
-                            Text("Llamar", color = OnBackgroundLight)
-                        }
-                    }
-
-                    OutlinedButton(
-                        onClick = { onNavigateToChat(tripId) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, BorderSubtle),
-                    ) {
-                        Icon(Icons.Default.Chat, contentDescription = "Chat", modifier = Modifier.size(16.dp), tint = Primary)
-                        Spacer(Modifier.width(4.dp))
-                        Text("Chat", color = OnBackgroundLight)
-                    }
-                }
-
-                HorizontalDivider(color = BorderSubtle)
-
                 uiState.error?.let { err ->
-                    Text(text = err, color = ErrorColor, style = MaterialTheme.typography.bodySmall)
+                    Text(text = err, color = ErrorColor, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                 }
 
-                // Botón principal por etapa (min 52dp)
                 when (uiState.tripStatus) {
+                    // ── Paso 2: Vas por el pasajero ──────────────────────────
                     "accepted" -> {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = PrimaryContainer,
+                                modifier = Modifier.size(48.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = initials,
+                                        color = Primary,
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                }
+                            }
+
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = uiState.passengerName.ifBlank { "Pasajero" },
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = OnBackgroundLight,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Star,
+                                        contentDescription = null,
+                                        tint = Primary,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                    Text(
+                                        text = "${String.format(Locale.US, "%.1f", uiState.passengerRating)} · En camino",
+                                        fontSize = 13.sp,
+                                        color = TextSecondary,
+                                    )
+                                }
+                            }
+
+                            if (uiState.passengerPhone.isNotBlank()) {
+                                IconButton(
+                                    onClick = {
+                                        context.startActivity(
+                                            Intent(Intent.ACTION_DIAL, Uri.parse("tel:${uiState.passengerPhone}"))
+                                        )
+                                    },
+                                    modifier = Modifier.size(44.dp),
+                                ) {
+                                    Icon(Icons.Default.Call, contentDescription = "Llamar", tint = Primary)
+                                }
+                            }
+
+                            IconButton(
+                                onClick = { onNavigateToChat(tripId) },
+                                modifier = Modifier.size(44.dp),
+                            ) {
+                                Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = "Chat", tint = Primary)
+                            }
+                        }
+
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = SoftBg,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                text = "Recogida: ${uiState.originAddress.ifBlank { "Ubicación del pasajero" }}",
+                                fontSize = 14.sp,
+                                color = OnBackgroundLight,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            )
+                        }
+
                         Button(
                             onClick = { viewModel.markArrived(tripId) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp),
-                            shape = RoundedCornerShape(12.dp),
+                            enabled = !uiState.isLoading,
+                            shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = Primary),
-                            enabled = !uiState.isLoading,
-                        ) { Text("Llegué al pasajero", fontWeight = FontWeight.SemiBold) }
-                    }
-                    "driver_arrived" -> {
-                        Button(
-                            onClick = { viewModel.startTrip(tripId) },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(52.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            enabled = !uiState.isLoading,
-                            colors = ButtonDefaults.buttonColors(containerColor = TaxiAmberDark),
-                        ) { Text("Iniciar viaje", fontWeight = FontWeight.SemiBold) }
-                    }
-                    "in_progress" -> {
-                        Button(
-                            onClick = { viewModel.finishTrip(tripId) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            enabled = !uiState.isLoading,
-                            colors = ButtonDefaults.buttonColors(containerColor = MotoBlue),
+                                .defaultMinSize(minHeight = 52.dp),
                         ) {
-                            if (uiState.isLoading) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp),
-                                    color = Color.White,
-                                    strokeWidth = 2.dp,
+                            Text("Ya llegué", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        }
+                    }
+
+                    // ── Paso 3: Pide el PIN y desbloquea ─────────────────────
+                    "driver_arrived" -> {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Lock,
+                                    contentDescription = null,
+                                    tint = OnBackgroundLight,
+                                    modifier = Modifier.size(18.dp),
                                 )
-                            } else {
-                                Text("Finalizar viaje", fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    text = "Verifica al pasajero",
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = OnBackgroundLight,
+                                )
+                            }
+                            Text(
+                                text = "Pídele su PIN de 4 dígitos",
+                                fontSize = 13.sp,
+                                color = TextSecondary,
+                            )
+                        }
+
+                        // 4 casillas del PIN
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                        ) {
+                            for (index in 0 until 4) {
+                                val digit = uiState.enteredPin.getOrNull(index)?.toString() ?: ""
+                                val isCurrent = index == uiState.enteredPin.length
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = Color.White,
+                                    border = BorderStroke(
+                                        width = if (isCurrent) 2.dp else 1.dp,
+                                        color = if (isCurrent) Primary else BorderSubtle,
+                                    ),
+                                    modifier = Modifier.size(width = 56.dp, height = 62.dp),
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = digit,
+                                            fontSize = 24.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = OnBackgroundLight,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        uiState.pinError?.let { pinErr ->
+                            Text(
+                                text = pinErr,
+                                color = ErrorColor,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.align(Alignment.CenterHorizontally),
+                            )
+                        }
+
+                        // Teclado numérico integrado (1-9, 0, borrar)
+                        val rows = listOf(
+                            listOf("1", "2", "3"),
+                            listOf("4", "5", "6"),
+                            listOf("7", "8", "9"),
+                            listOf("", "0", "DEL"),
+                        )
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            rows.forEach { rowKeys ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    rowKeys.forEach { key ->
+                                        Surface(
+                                            shape = RoundedCornerShape(10.dp),
+                                            color = KeypadBg,
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(48.dp)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .clickable(enabled = key.isNotEmpty()) {
+                                                    if (key == "DEL") viewModel.onPinBackspace()
+                                                    else viewModel.onPinDigit(key)
+                                                },
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                when (key) {
+                                                    "DEL" -> Icon(
+                                                        imageVector = Icons.AutoMirrored.Filled.Backspace,
+                                                        contentDescription = "Borrar",
+                                                        tint = OnBackgroundLight,
+                                                        modifier = Modifier.size(20.dp),
+                                                    )
+                                                    else -> Text(
+                                                        text = key,
+                                                        fontSize = 18.sp,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        color = OnBackgroundLight,
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        val canStart = uiState.enteredPin.length == 4 && !uiState.isLoading
+                        Button(
+                            onClick = { viewModel.verifyPinAndStartTrip(tripId) },
+                            enabled = canStart,
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Primary,
+                                contentColor = Color.White,
+                                disabledContainerColor = DisabledBtnBg,
+                                disabledContentColor = DisabledBtnText,
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 52.dp),
+                        ) {
+                            Text("Iniciar viaje", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+
+                    // ── Paso 4: Viaje en curso ───────────────────────────────
+                    "in_progress" -> {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Destino",
+                                    fontSize = 13.sp,
+                                    color = TextSecondary,
+                                )
+                                Text(
+                                    text = uiState.destinationAddress.ifBlank { "Destino del pasajero" },
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = OnBackgroundLight,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+
+                            Spacer(Modifier.width(12.dp))
+
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    text = uiState.durationMin?.let { "$it min" } ?: "En curso",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = OnBackgroundLight,
+                                )
+                                uiState.distanceKm?.let { km ->
+                                    Text(
+                                        text = String.format(Locale.US, "%.1f km", km),
+                                        fontSize = 13.sp,
+                                        color = TextSecondary,
+                                    )
+                                }
+                            }
+                        }
+
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = PrimaryContainer,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                text = "Tarifa del viaje \$%.2f · ${uiState.paymentMethod}".format(uiState.finalFare),
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Primary,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            OutlinedButton(
+                                onClick = { openExternalNavigation() },
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.dp, BorderSubtle),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = 52.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Navigation,
+                                    contentDescription = "Navegar",
+                                    tint = OnBackgroundLight,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text("Navegar", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = OnBackgroundLight)
+                            }
+
+                            Button(
+                                onClick = { viewModel.finishTrip(tripId) },
+                                enabled = !uiState.isLoading,
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Primary),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = 52.dp),
+                            ) {
+                                if (uiState.isLoading) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(20.dp),
+                                        color = Color.White,
+                                        strokeWidth = 2.dp,
+                                    )
+                                } else {
+                                    Text("Finalizar", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                }
                             }
                         }
                     }
+
                     else -> {
                         Text(
                             text = "Procesando...",
-                            style = MaterialTheme.typography.bodyMedium,
+                            fontSize = 15.sp,
                             color = TextSecondary,
                         )
                     }

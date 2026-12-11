@@ -144,7 +144,7 @@ fun PickLocationOnMapScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Volver",
-                        tint = Color.White,
+                        tint = PassengerDarkColors.TextPrimary,
                     )
                 }
             }
@@ -160,7 +160,7 @@ fun PickLocationOnMapScreen(
                     text = "Mueve el mapa para fijar el destino",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.White,
+                    color = PassengerDarkColors.TextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -185,7 +185,7 @@ fun PickLocationOnMapScreen(
                 Icon(
                     imageVector = Icons.Default.MyLocation,
                     contentDescription = "Ir a mi ubicación",
-                    tint = Color.White,
+                    tint = PassengerDarkColors.TextPrimary,
                 )
             }
         }
@@ -231,7 +231,7 @@ fun PickLocationOnMapScreen(
                     ) {
                         if (uiState.isLoadingAddress) {
                             CircularProgressIndicator(
-                                color = Color.White,
+                                color = PassengerDarkColors.TextPrimary,
                                 strokeWidth = 2.dp,
                                 modifier = Modifier.size(18.dp),
                             )
@@ -240,7 +240,7 @@ fun PickLocationOnMapScreen(
                             text = uiState.address,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            color = PassengerDarkColors.TextPrimary,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),

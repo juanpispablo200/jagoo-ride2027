@@ -22,8 +22,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AltRoute
+import androidx.compose.material.icons.filled.CarRepair
+import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.MoodBad
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -42,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -52,8 +60,26 @@ import com.rideapp.passenger.ui.PassengerDarkColors
 import com.rideapp.passenger.ui.rememberHorizontalMargin
 import com.rideapp.passenger.ui.responsiveMaxWidth
 
-private val QUICK_PRAISE = listOf("Muy amable", "Buen manejo", "Vehículo limpio")
-private val QUICK_IMPROVEMENTS = listOf("Mejorar limpieza", "Mejorar asientos", "Mejorar conducción")
+private data class QuickFeedbackCard(
+    val label: String,
+    val icon: ImageVector,
+)
+
+private val QUICK_PRAISE = listOf(
+    QuickFeedbackCard("Muy amable", Icons.Default.ThumbUp),
+    QuickFeedbackCard("Buen manejo", Icons.Default.ThumbUp),
+    QuickFeedbackCard("Vehículo limpio", Icons.Default.CleaningServices),
+    QuickFeedbackCard("Puntual y seguro", Icons.Default.ThumbUp),
+)
+
+private val QUICK_IMPROVEMENTS = listOf(
+    QuickFeedbackCard("Usó el teléfono al manejar", Icons.Default.PhoneAndroid),
+    QuickFeedbackCard("Condujo muy rápido", Icons.Default.Speed),
+    QuickFeedbackCard("Vehículo sucio", Icons.Default.CleaningServices),
+    QuickFeedbackCard("Vehículo en mal estado", Icons.Default.CarRepair),
+    QuickFeedbackCard("Mal trato / grosero", Icons.Default.MoodBad),
+    QuickFeedbackCard("Ruta incorrecta", Icons.Default.AltRoute),
+)
 
 @Composable
 fun RatingScreen(
@@ -72,6 +98,8 @@ fun RatingScreen(
             onNavigateToHome()
         }
     }
+
+    val isLowRating = uiState.stars in 1..7
 
     Box(
         modifier = Modifier
@@ -105,19 +133,19 @@ fun RatingScreen(
                             text = "Omitir",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color.White,
+                            color = PassengerDarkColors.TextPrimary,
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Surface(
                 shape = CircleShape,
                 color = PassengerDarkColors.CardAlt,
-                border = BorderStroke(2.dp, PassengerDarkColors.Border),
-                modifier = Modifier.size(84.dp),
+                border = BorderStroke(2.dp, PassengerDarkColors.BrandYellow.copy(alpha = 0.55f)),
+                modifier = Modifier.size(80.dp),
             ) {
                 if (!driverAvatarUrl.isNullOrBlank()) {
                     AsyncImage(
@@ -130,20 +158,20 @@ fun RatingScreen(
                         Icon(
                             imageVector = Icons.Default.Person,
                             contentDescription = "Conductor",
-                            tint = Color.White,
-                            modifier = Modifier.size(40.dp),
+                            tint = PassengerDarkColors.TextPrimary,
+                            modifier = Modifier.size(38.dp),
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Text(
                 text = "Califica tu viaje",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = PassengerDarkColors.TextPrimary,
                 textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(4.dp))
@@ -169,72 +197,136 @@ fun RatingScreen(
                 ) {
                     Icon(Icons.Default.Lock, contentDescription = null, tint = PassengerDarkColors.EmeraldBright, modifier = Modifier.size(15.dp))
                     Text(
-                        text = "Tu calificación es anónima. Solo suma al promedio.",
+                        text = "Calificación anónima sobre 10 estrellas.",
                         fontSize = 12.sp,
                         color = PassengerDarkColors.TextMuted,
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            // Selector de 1 a 10 estrellas (2 filas de 5 para toque cómodo)
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                for (star in 1..5) {
+                listOf(1..5, 6..10).forEach { range ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        for (star in range) {
+                            val active = star <= uiState.stars
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .clip(CircleShape)
+                                    .clickable { viewModel.setStars(star) },
+                            ) {
+                                Text(
+                                    text = if (active) "★" else "☆",
+                                    fontSize = 36.sp,
+                                    color = if (active) PassengerDarkColors.BrandYellow else PassengerDarkColors.Border,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (uiState.stars > 0) {
+                Spacer(modifier = Modifier.height(8.dp))
+                val ratingLabel = when (uiState.stars) {
+                    in 9..10 -> "${uiState.stars} / 10 ★ · Excelente viaje"
+                    8 -> "8 / 10 ★ · Buen viaje"
+                    in 5..7 -> "${uiState.stars} / 10 ★ · Puede mejorar"
+                    else -> "${uiState.stars} / 10 ★ · Mala experiencia"
+                }
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (isLowRating) PassengerDarkColors.ErrorBg else PassengerDarkColors.EmeraldTint,
+                ) {
                     Text(
-                        text = if (star <= uiState.stars) "★" else "☆",
-                        fontSize = 46.sp,
-                        color = if (star <= uiState.stars) Color(0xFFFACC15) else PassengerDarkColors.Border,
-                        modifier = Modifier
-                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                            .clickable { viewModel.setStars(star) },
+                        text = ratingLabel,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isLowRating) PassengerDarkColors.ErrorText else PassengerDarkColors.BrandGreen,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            val tagsToShow = if (uiState.stars in 1..4) QUICK_IMPROVEMENTS else QUICK_PRAISE
-            val tagHeading = if (uiState.stars in 1..4) "¿Qué debería mejorar?" else "¿Qué te gustó del viaje?"
+            val cardsToShow = if (isLowRating) QUICK_IMPROVEMENTS else QUICK_PRAISE
+            val tagHeading = if (isLowRating) "¿Qué problema hubo en el viaje?" else "¿Qué te gustó del viaje?"
 
             Text(
                 text = tagHeading,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color.White,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                color = PassengerDarkColors.TextPrimary,
+                modifier = Modifier.fillMaxWidth(),
             )
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            // Tarjetitas rápidas seleccionables (2 columnas)
+            Column(
                 modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                tagsToShow.forEach { tag ->
-                    val selected = uiState.comment.contains(tag, ignoreCase = true)
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = if (selected) Color.White else PassengerDarkColors.Card,
-                        border = BorderStroke(1.dp, if (selected) Color.White else PassengerDarkColors.Border),
-                        modifier = Modifier
-                            .weight(1f)
-                            .defaultMinSize(minHeight = 48.dp)
-                            .clip(RoundedCornerShape(20.dp))
-                            .clickable {
-                                val next = if (uiState.comment.isBlank()) tag else "${uiState.comment}, $tag"
-                                viewModel.setComment(next)
-                            },
+                cardsToShow.chunked(2).forEach { rowCards ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp)) {
-                            Text(
-                                text = tag,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (selected) PassengerDarkColors.Background else Color.White,
-                                textAlign = TextAlign.Center,
-                            )
+                        rowCards.forEach { card ->
+                            val selected = uiState.comment.contains(card.label, ignoreCase = true)
+                            val activeBg = if (isLowRating) PassengerDarkColors.BrandYellow else PassengerDarkColors.BrandGreen
+                            val activeContent = if (isLowRating) PassengerDarkColors.OnBrandYellow else PassengerDarkColors.TextPrimary
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = if (selected) activeBg else PassengerDarkColors.Card,
+                                border = BorderStroke(
+                                    width = if (selected) 1.5.dp else 1.dp,
+                                    color = if (selected) PassengerDarkColors.BrandYellow else PassengerDarkColors.Border,
+                                ),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = 64.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .clickable {
+                                        viewModel.setComment(toggleFeedbackTag(uiState.comment, card.label))
+                                    },
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 10.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = card.icon,
+                                        contentDescription = null,
+                                        tint = if (selected) activeContent else PassengerDarkColors.BrandYellow,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                    Text(
+                                        text = card.label,
+                                        fontSize = 12.sp,
+                                        lineHeight = 15.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = if (selected) activeContent else PassengerDarkColors.TextPrimary,
+                                    )
+                                }
+                            }
+                        }
+                        if (rowCards.size == 1) {
+                            Spacer(modifier = Modifier.weight(1f))
                         }
                     }
                 }
@@ -251,13 +343,13 @@ fun RatingScreen(
                 maxLines = 4,
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = Color.White,
-                    unfocusedTextColor = Color.White,
-                    focusedBorderColor = Color.White,
+                    focusedTextColor = PassengerDarkColors.TextPrimary,
+                    unfocusedTextColor = PassengerDarkColors.TextPrimary,
+                    focusedBorderColor = PassengerDarkColors.BrandYellow,
                     unfocusedBorderColor = PassengerDarkColors.Border,
-                    focusedLabelColor = Color.White,
+                    focusedLabelColor = PassengerDarkColors.BrandYellow,
                     unfocusedLabelColor = PassengerDarkColors.TextMuted,
-                    cursorColor = Color.White,
+                    cursorColor = PassengerDarkColors.BrandYellow,
                 ),
             )
 
@@ -280,7 +372,7 @@ fun RatingScreen(
                 if (uiState.isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(20.dp),
-                        color = PassengerDarkColors.Background,
+                        color = PassengerDarkColors.OnBrandYellow,
                         strokeWidth = 2.dp,
                     )
                 } else {
@@ -300,4 +392,18 @@ fun RatingScreen(
             }
         }
     }
+}
+
+private fun toggleFeedbackTag(current: String, tag: String): String {
+    val parts = current.split(",")
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .toMutableList()
+    val existingIndex = parts.indexOfFirst { it.equals(tag, ignoreCase = true) }
+    if (existingIndex >= 0) {
+        parts.removeAt(existingIndex)
+    } else {
+        parts.add(tag)
+    }
+    return parts.joinToString(", ")
 }

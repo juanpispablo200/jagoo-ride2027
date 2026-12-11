@@ -24,20 +24,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PersonAddAlt1
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -56,6 +54,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -86,6 +85,8 @@ fun ProfileScreen(
         if (uiState.signedOut) onSignedOut()
     }
 
+    val isVerified = uiState.phone.trim().length >= 7
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -97,180 +98,189 @@ fun ProfileScreen(
                 .statusBarsPadding(),
             horizontalAlignment = Alignment.CenterHorizontally,
             contentPadding = PaddingValues(
-                start = horizontalMargin,
-                end = horizontalMargin,
-                top = 18.dp,
-                bottom = FloatingBottomBarClearance + 24.dp,
+                top = 22.dp,
+                bottom = FloatingBottomBarClearance + 28.dp,
             ),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // Cabecera nombre grande + avatar circular
+            // Cabecera estilo Uber con paleta Jagoo (Verde, Amarillo y Blanco)
             item(key = "profile_header") {
                 Row(
-                    modifier = Modifier.responsiveMaxWidth(),
+                    modifier = Modifier
+                        .responsiveMaxWidth()
+                        .padding(horizontal = horizontalMargin),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.Top,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = uiState.fullName.ifBlank { "Mi cuenta" },
-                            fontSize = 26.sp,
-                            lineHeight = 32.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            fontSize = 32.sp,
+                            lineHeight = 36.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = PassengerDarkColors.TextPrimary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                         )
-                        Spacer(Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Spacer(Modifier.height(10.dp))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            // Chip de calificación
                             Surface(
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(8.dp),
                                 color = PassengerDarkColors.Card,
-                                border = BorderStroke(1.dp, PassengerDarkColors.Border),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Star,
+                                        contentDescription = null,
+                                        tint = PassengerDarkColors.BrandYellow,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                    Text(
+                                        text = "%.1f".format(uiState.avgRating).replace('.', ','),
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = PassengerDarkColors.TextPrimary,
+                                    )
+                                }
+                            }
+
+                            // Chip de estado de verificación
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (isVerified) PassengerDarkColors.EmeraldTint else PassengerDarkColors.Card,
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
-                                    Icon(Icons.Default.Star, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
-                                    Text("5,0", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                    if (isVerified) {
+                                        Icon(
+                                            imageVector = Icons.Default.VerifiedUser,
+                                            contentDescription = null,
+                                            tint = PassengerDarkColors.EmeraldBright,
+                                            modifier = Modifier.size(13.dp),
+                                        )
+                                    }
+                                    Text(
+                                        text = if (isVerified) "Verificado" else "No verificado",
+                                        fontSize = 13.sp,
+                                        fontWeight = if (isVerified) FontWeight.SemiBold else FontWeight.Medium,
+                                        color = if (isVerified) PassengerDarkColors.EmeraldBright else PassengerDarkColors.TextMuted,
+                                    )
                                 }
-                            }
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = PassengerDarkColors.Card,
-                                border = BorderStroke(1.dp, PassengerDarkColors.Border),
-                            ) {
-                                Text(
-                                    text = "Pasajero",
-                                    fontSize = 12.sp,
-                                    color = PassengerDarkColors.TextMuted,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                )
                             }
                         }
                     }
 
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(16.dp))
 
                     Surface(
                         shape = CircleShape,
-                        color = Color(0xFF4B4B4B),
-                        modifier = Modifier.size(64.dp),
+                        color = PassengerDarkColors.CardAlt,
+                        border = BorderStroke(1.5.dp, PassengerDarkColors.BrandYellow.copy(alpha = 0.45f)),
+                        modifier = Modifier
+                            .size(66.dp)
+                            .clip(CircleShape)
+                            .clickable { showEditDialog = true },
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.Person, contentDescription = "Perfil", tint = Color.White, modifier = Modifier.size(32.dp))
+                            Icon(
+                                imageVector = Icons.Default.Person,
+                                contentDescription = "Editar perfil",
+                                tint = PassengerDarkColors.TextPrimary,
+                                modifier = Modifier.size(32.dp),
+                            )
                         }
                     }
                 }
             }
 
-            // Grilla 2x2 de accesos reales
-            item(key = "profile_grid") {
-                Column(
-                    modifier = Modifier.responsiveMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        DarkAccountTile("Ayuda", Icons.AutoMirrored.Filled.HelpOutline, onNavigateToHelp, Modifier.weight(1f))
-                        DarkAccountTile("Billetera", Icons.Default.AccountBalanceWallet, onNavigateToWallet, Modifier.weight(1f))
-                    }
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        DarkAccountTile("Seguridad", Icons.Default.Security, onNavigateToSafety, Modifier.weight(1f))
-                        DarkAccountTile("Editar datos", Icons.Default.Edit, { showEditDialog = true }, Modifier.weight(1f))
-                    }
-                }
-            }
-
-            // Tarjeta Saldo RideApp
-            item(key = "profile_balance") {
+            // Franja limpia de saldo Jagoo Ride
+            item(key = "profile_balance_strip") {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(14.dp),
                     color = PassengerDarkColors.Card,
-                    border = BorderStroke(1.dp, PassengerDarkColors.Border),
                     modifier = Modifier
                         .responsiveMaxWidth()
-                        .defaultMinSize(minHeight = 64.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .padding(horizontal = horizontalMargin)
+                        .padding(top = 18.dp, bottom = 10.dp)
+                        .clip(RoundedCornerShape(14.dp))
                         .clickable(onClick = onNavigateToWallet),
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 18.dp, vertical = 16.dp),
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Saldo Jagoo Ride",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color.White,
-                            )
-                            Text(
-                                text = "Toca para ver movimientos o recargar",
-                                fontSize = 12.sp,
-                                color = PassengerDarkColors.TextMuted,
-                            )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = PassengerDarkColors.BrandGreen,
+                                modifier = Modifier.size(36.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Default.AccountBalanceWallet,
+                                        contentDescription = null,
+                                        tint = PassengerDarkColors.BrandYellow,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
+                            Column {
+                                Text(
+                                    text = "Saldo Jagoo Ride",
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = PassengerDarkColors.TextPrimary,
+                                )
+                                Text(
+                                    text = "Ver movimientos o recargar",
+                                    fontSize = 12.sp,
+                                    color = PassengerDarkColors.TextMuted,
+                                )
+                            }
                         }
                         Text(
                             text = "\$%.2f".format(uiState.walletBalance),
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = PassengerDarkColors.BrandGreen,
                         )
                     }
                 }
             }
 
-            // Lista limpia de configuración real (sin opciones falsas)
-            item(key = "profile_menu_list") {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = PassengerDarkColors.Card,
-                    border = BorderStroke(1.dp, PassengerDarkColors.Border),
-                    modifier = Modifier.responsiveMaxWidth(),
-                ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        AccountMenuRow(
-                            icon = Icons.Default.Settings,
-                            title = "Configuración",
-                            subtitle = "Actualiza tu nombre y teléfono",
-                            onClick = { showEditDialog = true },
-                        )
-                        HorizontalDivider(color = PassengerDarkColors.Border, modifier = Modifier.padding(horizontal = 16.dp))
-                        AccountMenuRow(
-                            icon = Icons.Default.PersonAddAlt1,
-                            title = "Contactos de emergencia y PIN",
-                            subtitle = "Gestiona tu seguridad en cada viaje",
-                            onClick = onNavigateToSafety,
-                        )
-                        HorizontalDivider(color = PassengerDarkColors.Border, modifier = Modifier.padding(horizontal = 16.dp))
-                        AccountMenuRow(
-                            icon = Icons.AutoMirrored.Filled.HelpOutline,
-                            title = "Centro de ayuda",
-                            subtitle = "Reporta un problema con un viaje o tu cuenta",
-                            onClick = onNavigateToHelp,
-                        )
-                        HorizontalDivider(color = PassengerDarkColors.Border, modifier = Modifier.padding(horizontal = 16.dp))
-                        AccountMenuRow(
-                            icon = Icons.Default.History,
-                            title = "Historial de viajes",
-                            subtitle = "Consulta tus recorridos anteriores",
-                            onClick = onNavigateToHistory,
-                        )
-                    }
-                }
-            }
-
+            // Feedback inline si existe
             uiState.message?.let { msg ->
                 item(key = "profile_message") {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = PassengerDarkColors.EmeraldTint,
-                        modifier = Modifier.responsiveMaxWidth(),
+                        modifier = Modifier
+                            .responsiveMaxWidth()
+                            .padding(horizontal = horizontalMargin, vertical = 6.dp),
                     ) {
-                        Text(msg, color = PassengerDarkColors.EmeraldBright, fontSize = 13.sp, modifier = Modifier.padding(12.dp))
+                        Text(
+                            text = msg,
+                            color = PassengerDarkColors.EmeraldBright,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.padding(12.dp),
+                        )
                     }
                 }
             }
@@ -280,28 +290,114 @@ fun ProfileScreen(
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = PassengerDarkColors.ErrorBg,
-                        modifier = Modifier.responsiveMaxWidth(),
+                        modifier = Modifier
+                            .responsiveMaxWidth()
+                            .padding(horizontal = horizontalMargin, vertical = 6.dp),
                     ) {
-                        Text(err, color = PassengerDarkColors.ErrorText, fontSize = 13.sp, modifier = Modifier.padding(12.dp))
+                        Text(
+                            text = err,
+                            color = PassengerDarkColors.ErrorText,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.padding(12.dp),
+                        )
                     }
                 }
             }
 
-            item(key = "profile_signout") {
-                OutlinedButton(
-                    onClick = { viewModel.signOut() },
-                    enabled = !uiState.isLoading,
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, PassengerDarkColors.Danger.copy(alpha = 0.55f)),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFF87171)),
+            // Lista directa estilo Uber (sin cajas ni bordes alrededor)
+            item(key = "menu_safety") {
+                UberStyleMenuRow(
+                    icon = Icons.Default.Shield,
+                    iconTint = PassengerDarkColors.BrandYellow,
+                    title = "Centro de seguridad",
+                    subtitle = "PIN de viaje, ubicación en vivo y ECU 911",
+                    badgeText = "NUEVO",
+                    horizontalMargin = horizontalMargin,
+                    onClick = onNavigateToSafety,
+                )
+            }
+
+            item(key = "menu_contacts") {
+                UberStyleMenuRow(
+                    icon = Icons.Default.PersonAddAlt1,
+                    title = "Contactos de emergencia",
+                    subtitle = "Administra tus contactos de confianza en Jagoo Ride",
+                    horizontalMargin = horizontalMargin,
+                    onClick = onNavigateToSafety,
+                )
+            }
+
+            item(key = "menu_settings") {
+                UberStyleMenuRow(
+                    icon = Icons.Default.Settings,
+                    title = "Configuración",
+                    subtitle = null,
+                    horizontalMargin = horizontalMargin,
+                    onClick = { showEditDialog = true },
+                )
+            }
+
+            item(key = "menu_wallet") {
+                UberStyleMenuRow(
+                    icon = Icons.Default.AccountBalanceWallet,
+                    title = "Billetera y recargas",
+                    subtitle = "Consulta tu saldo y solicita recargas",
+                    horizontalMargin = horizontalMargin,
+                    onClick = onNavigateToWallet,
+                )
+            }
+
+            item(key = "menu_history") {
+                UberStyleMenuRow(
+                    icon = Icons.Default.History,
+                    title = "Historial de viajes",
+                    subtitle = "Revisa tus recorridos en Taxi, Taxi Plus y Moto",
+                    horizontalMargin = horizontalMargin,
+                    onClick = onNavigateToHistory,
+                )
+            }
+
+            item(key = "menu_help") {
+                UberStyleMenuRow(
+                    icon = Icons.AutoMirrored.Filled.HelpOutline,
+                    title = "Centro de ayuda",
+                    subtitle = "Reporta un problema con un viaje o tu cuenta",
+                    horizontalMargin = horizontalMargin,
+                    onClick = onNavigateToHelp,
+                )
+            }
+
+            item(key = "menu_manage_account") {
+                UberStyleMenuRow(
+                    icon = Icons.Default.Person,
+                    title = "Administra la cuenta Jagoo Ride",
+                    subtitle = uiState.email.ifBlank { "Edita tu nombre y teléfono" },
+                    horizontalMargin = horizontalMargin,
+                    onClick = { showEditDialog = true },
+                )
+            }
+
+            item(key = "menu_divider") {
+                HorizontalDivider(
+                    color = PassengerDarkColors.Border.copy(alpha = 0.55f),
                     modifier = Modifier
                         .responsiveMaxWidth()
-                        .defaultMinSize(minHeight = 52.dp),
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("Cerrar sesión", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                }
+                        .padding(horizontal = horizontalMargin, vertical = 10.dp),
+                )
+            }
+
+            item(key = "profile_signout") {
+                UberStyleMenuRow(
+                    icon = Icons.AutoMirrored.Filled.Logout,
+                    iconTint = Color(0xFFF87171),
+                    title = "Cerrar sesión",
+                    titleColor = Color(0xFFF87171),
+                    subtitle = null,
+                    horizontalMargin = horizontalMargin,
+                    enabled = !uiState.isLoading,
+                    onClick = { viewModel.signOut() },
+                )
             }
         }
 
@@ -313,24 +409,24 @@ fun ProfileScreen(
     }
 
     val darkFieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = Color.White,
-        unfocusedTextColor = Color.White,
-        focusedBorderColor = Color.White,
+        focusedTextColor = PassengerDarkColors.TextPrimary,
+        unfocusedTextColor = PassengerDarkColors.TextPrimary,
+        focusedBorderColor = PassengerDarkColors.BrandYellow,
         unfocusedBorderColor = PassengerDarkColors.Border,
-        focusedLabelColor = Color.White,
+        focusedLabelColor = PassengerDarkColors.BrandYellow,
         unfocusedLabelColor = PassengerDarkColors.TextMuted,
-        cursorColor = Color.White,
+        cursorColor = PassengerDarkColors.BrandYellow,
     )
 
     if (showEditDialog) {
         AlertDialog(
             onDismissRequest = { showEditDialog = false },
-            containerColor = PassengerDarkColors.Card,
-            titleContentColor = Color.White,
-            textContentColor = Color.White,
+            containerColor = PassengerDarkColors.Sheet,
+            titleContentColor = PassengerDarkColors.TextPrimary,
+            textContentColor = PassengerDarkColors.TextPrimary,
             title = { Text("Editar mis datos", fontWeight = FontWeight.Bold) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(
                         value = uiState.fullName,
                         onValueChange = viewModel::onFullNameChanged,
@@ -352,9 +448,10 @@ fun ProfileScreen(
             confirmButton = {
                 Button(
                     enabled = !uiState.isSaving,
+                    shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.White,
-                        contentColor = PassengerDarkColors.Background,
+                        containerColor = PassengerDarkColors.BrandYellow,
+                        contentColor = PassengerDarkColors.OnBrandYellow,
                     ),
                     onClick = {
                         viewModel.saveProfile()
@@ -372,60 +469,65 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun DarkAccountTile(
-    label: String,
-    icon: ImageVector,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        modifier = modifier
-            .defaultMinSize(minHeight = 60.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
-        color = PassengerDarkColors.Card,
-        border = BorderStroke(1.dp, PassengerDarkColors.Border),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Icon(icon, contentDescription = label, tint = Color.White, modifier = Modifier.size(22.dp))
-            Text(
-                text = label,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color.White,
-            )
-        }
-    }
-}
-
-@Composable
-private fun AccountMenuRow(
+private fun UberStyleMenuRow(
     icon: ImageVector,
     title: String,
-    subtitle: String,
+    subtitle: String? = null,
+    badgeText: String? = null,
+    iconTint: Color = PassengerDarkColors.TextPrimary,
+    titleColor: Color = PassengerDarkColors.TextPrimary,
+    horizontalMargin: androidx.compose.ui.unit.Dp,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     Row(
         modifier = Modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = 64.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .responsiveMaxWidth()
+            .defaultMinSize(minHeight = 62.dp)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = horizontalMargin, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
-            Text(subtitle, fontSize = 12.sp, color = PassengerDarkColors.TextMuted)
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = iconTint,
+            modifier = Modifier.size(24.dp),
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Text(
+                text = title,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = titleColor,
+                lineHeight = 22.sp,
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    text = subtitle,
+                    fontSize = 13.sp,
+                    color = PassengerDarkColors.TextMuted,
+                    lineHeight = 18.sp,
+                )
+            }
         }
-        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = PassengerDarkColors.TextMuted)
+        if (badgeText != null) {
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = PassengerDarkColors.BrandYellow,
+            ) {
+                Text(
+                    text = badgeText,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = PassengerDarkColors.OnBrandYellow,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                )
+            }
+        }
     }
 }

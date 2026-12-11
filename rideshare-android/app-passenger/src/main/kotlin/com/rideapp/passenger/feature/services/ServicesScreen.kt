@@ -82,14 +82,14 @@ fun ServicesScreen(
                         text = "Opciones",
                         fontSize = 30.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = PassengerDarkColors.TextPrimary,
                     )
                     Spacer(Modifier.height(14.dp))
                     Text(
                         text = "Viaja a cualquier lugar",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = PassengerDarkColors.TextPrimary,
                     )
                 }
             }
@@ -151,7 +151,7 @@ fun ServicesScreen(
                         text = "Servicio de Taxi y Moto en Loja",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = PassengerDarkColors.TextPrimary,
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
@@ -205,7 +205,7 @@ private fun LargeDarkServiceCard(
                 )
             }
             Column {
-                Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PassengerDarkColors.TextPrimary)
                 Spacer(Modifier.height(2.dp))
                 Text(subtitle, fontSize = 12.sp, color = PassengerDarkColors.TextMuted)
             }
@@ -236,13 +236,13 @@ private fun SmallDarkServiceCard(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(icon, contentDescription = title, tint = Color.White, modifier = Modifier.size(24.dp))
+            Icon(icon, contentDescription = title, tint = PassengerDarkColors.TextPrimary, modifier = Modifier.size(24.dp))
             Spacer(Modifier.height(8.dp))
             Text(
                 text = title,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color.White,
+                color = PassengerDarkColors.TextPrimary,
                 textAlign = TextAlign.Center,
             )
         }

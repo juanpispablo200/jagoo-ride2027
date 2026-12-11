@@ -1,9 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Bell, Search } from 'lucide-react'
+import { Bell, LogOut, Search } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
 interface HeaderProps {
@@ -11,12 +11,28 @@ interface HeaderProps {
   userEmail?: string
 }
 
-export default function Header({ userName, userEmail = 'admin@rideapp.com' }: HeaderProps) {
+const ROUTE_TITLES: Record<string, string> = {
+  '/dashboard': 'Resumen',
+  '/dashboard/drivers': 'Conductores',
+  '/dashboard/trips': 'Viajes',
+  '/dashboard/users': 'Usuarios',
+  '/dashboard/fare-config': 'Tarifas',
+  '/dashboard/top-ups': 'Recargas',
+  '/dashboard/reports': 'Reportes',
+}
+
+export default function Header({ userName, userEmail = 'admin@jagooride.com' }: HeaderProps) {
   const router = useRouter()
+  const pathname = usePathname()
   const [searchQuery, setSearchQuery] = useState('')
   const [signingOut, setSigningOut] = useState(false)
 
   const initial = (userName || 'A').trim().charAt(0).toUpperCase()
+  const pageTitle =
+    Object.entries(ROUTE_TITLES)
+      .sort((a, b) => b[0].length - a[0].length)
+      .find(([route]) => pathname === route || pathname.startsWith(route + '/'))?.[1] ??
+    'Consola'
 
   async function handleSignOut() {
     setSigningOut(true)
@@ -47,36 +63,43 @@ export default function Header({ userName, userEmail = 'admin@rideapp.com' }: He
   }
 
   return (
-    <header className="flex h-16 flex-shrink-0 items-center justify-between gap-4 border-b border-[#E6EBE8] bg-white px-6 lg:px-8">
-      {/* Search bar */}
-      <form onSubmit={handleSearchSubmit} className="relative w-full max-w-sm">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
-        <input
-          type="search"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Buscar conductor, pasajero o viaje..."
-          className="h-10 w-full rounded-xl border border-[#E6EBE8] bg-[#F5F7F6] pl-10 pr-4 text-sm text-[#111C18] placeholder:text-[#9CA3AF] transition-colors focus:border-[#0D6E4F] focus:bg-white focus:outline-none"
-        />
-      </form>
+    <header className="flex h-16 flex-shrink-0 items-center justify-between gap-4 border-b border-[#E4EAE6] bg-white px-6 lg:px-10">
+      <div className="flex items-center gap-6">
+        <span className="hidden text-sm font-semibold text-[#111C18] md:inline">
+          {pageTitle}
+        </span>
+
+        <form onSubmit={handleSearchSubmit} className="relative w-64 sm:w-80">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#83948B]" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Ir a conductores, viajes, tarifas..."
+            className="h-9 w-full rounded-lg border border-[#E4EAE6] bg-[#F8FAF9] pl-9 pr-3 text-sm text-[#111C18] placeholder:text-[#83948B] transition-colors focus:border-[#0B5D2E] focus:bg-white focus:outline-none"
+          />
+        </form>
+      </div>
 
       {/* Right actions */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         <Link
           href="/dashboard/reports"
           title="Ver reportes y alertas"
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E6EBE8] bg-white text-[#4B5563] transition-colors hover:bg-[#F5F7F6] hover:text-[#0D6E4F]"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E4EAE6] bg-white text-[#4B5A53] transition-colors hover:bg-[#F4F7F5] hover:text-[#0B5D2E]"
         >
-          <Bell className="h-[18px] w-[18px]" />
+          <Bell className="h-4 w-4" />
         </Link>
 
+        <div className="mx-1 hidden h-5 w-px bg-[#E4EAE6] sm:block" />
+
         <div className="hidden items-center gap-2.5 sm:flex">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E6F4EE] text-sm font-semibold text-[#0D6E4F]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B5D2E] text-xs font-bold text-[#FFD600] ring-2 ring-[#FFF8D6]">
             {initial}
           </div>
           <div className="leading-tight">
-            <p className="text-sm font-semibold text-[#111C18]">{userName}</p>
-            <p className="text-xs text-[#6B7280]">{userEmail}</p>
+            <p className="text-xs font-semibold text-[#111C18]">{userName}</p>
+            <p className="text-[11px] text-[#64746C]">{userEmail}</p>
           </div>
         </div>
 
@@ -84,9 +107,11 @@ export default function Header({ userName, userEmail = 'admin@rideapp.com' }: He
           type="button"
           onClick={handleSignOut}
           disabled={signingOut}
-          className="h-10 rounded-xl border border-[#E6EBE8] bg-white px-4 text-sm font-medium text-[#111C18] transition-colors hover:bg-[#F5F7F6] disabled:opacity-50"
+          title="Cerrar sesión"
+          className="flex h-9 items-center gap-1.5 rounded-lg border border-[#E4EAE6] bg-white px-3 text-xs font-semibold text-[#4B5A53] transition-colors hover:border-[#DC2626]/30 hover:bg-[#FEF2F2] hover:text-[#B91C1C] disabled:opacity-50"
         >
-          {signingOut ? 'Saliendo...' : 'Cerrar sesión'}
+          <LogOut className="h-3.5 w-3.5" />
+          <span className="hidden md:inline">{signingOut ? 'Saliendo...' : 'Salir'}</span>
         </button>
       </div>
     </header>

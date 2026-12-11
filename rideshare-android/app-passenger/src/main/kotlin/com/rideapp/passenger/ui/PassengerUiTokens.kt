@@ -10,33 +10,33 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Tokens de Modo Oscuro Jagoo Ride (derivados de JagooGreen #0B5D2E / #063D1E + JagooYellow #FFD600).
+ * Tokens visuales Jagoo Ride — Tema Claro Luminoso (Blanco + Amarillo Jagoo #FFD600 + Verde Jagoo #0B5D2E).
  */
 object PassengerDarkColors {
-    val Background = Color(0xFF06180E)      // Verde noche profundo (en vez de negro puro)
-    val BannerBg = Color(0xFF04120A)        // Base ultra profunda para cabeceras
-    val Sheet = Color(0xFF0A2416)           // Hojas modales y bottom sheets
-    val Card = Color(0xFF0E321F)            // Tarjetas principales
-    val CardAlt = Color(0xFF14422A)         // Contenedores elevados, chips e íconos
-    val Border = Color(0xFF1F5438)          // Bordes sutiles verde institucional
+    val Background = Color(0xFFFFFFFF)      // Blanco puro luminoso y limpio
+    val BannerBg = Color(0xFF0B5D2E)        // Verde Jagoo institucional para cabeceras destacadas
+    val Sheet = Color(0xFFFFFFFF)           // Hojas modales y bottom sheets blancos
+    val Card = Color(0xFFF6F8F7)            // Tarjetas suaves sobre fondo blanco
+    val CardAlt = Color(0xFFFFF8D6)         // Superficie amarilla suave para chips e íconos activos
+    val Border = Color(0xFFE2E8E4)          // Bordes sutiles gris-verde
 
-    val TextPrimary = Color(0xFFF2FBF5)     // Blanco menta ultra legible
-    val TextMuted = Color(0xFF9FC0AD)       // Secundario armónico sobre verde bosque
+    val TextPrimary = Color(0xFF141C18)     // Texto principal oscuro de alto contraste
+    val TextMuted = Color(0xFF5C6E64)       // Texto secundario legible y suave
 
     val BrandYellow = Color(0xFFFFD600)     // JagooYellow — CTA principal y acento de marca
-    val OnBrandYellow = Color(0xFF1C211E)   // JagooTextPrimary sobre amarillo
+    val OnBrandYellow = Color(0xFF141C18)   // Texto oscuro sobre amarillo Jagoo
     val BrandGreen = Color(0xFF0B5D2E)      // JagooGreen institucional
 
     val Emerald = Color(0xFF0B5D2E)         // JagooGreen
-    val EmeraldBright = Color(0xFF00C853)   // JagooOnline
-    val EmeraldTint = Color(0xFF0D3B22)     // Superficie positiva oscura
-    val BlueDot = Color(0xFFFFD600)         // Acento amarillo Jagoo para punto/barra activa
+    val EmeraldBright = Color(0xFF0B5D2E)   // Verde institucional legible sobre blanco
+    val EmeraldTint = Color(0xFFE8F5EE)     // Superficie verde menta suave
+    val BlueDot = Color(0xFFFFD600)         // Acento amarillo Jagoo para indicadores activos
 
-    val ErrorText = Color(0xFFFFB4AB)
-    val ErrorBg = Color(0xFF3E1414)
+    val ErrorText = Color(0xFFB91C1C)       // Rojo oscuro legible sobre fondo claro
+    val ErrorBg = Color(0xFFFEE2E2)         // Superficie suave de error
     val Danger = Color(0xFFD32F2F)          // JagooRed
-    val CashBadgeBg = Color(0xFFFFE082)     // JagooYellowBadge
-    val CashBadgeTint = Color(0xFF063D1E)   // JagooGreenDark
+    val CashBadgeBg = Color(0xFFFFF3B0)     // Amarillo pastel para badges de efectivo
+    val CashBadgeTint = Color(0xFF0B5D2E)   // Verde Jagoo sobre badge
 }
 
 enum class PassengerWidthClass {

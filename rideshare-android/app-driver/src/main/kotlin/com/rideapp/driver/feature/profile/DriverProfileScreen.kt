@@ -1,32 +1,43 @@
 package com.rideapp.driver.feature.profile
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -34,11 +45,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.rideapp.core.ui.theme.BorderSubtle
+import com.rideapp.core.ui.theme.ErrorColor
+import com.rideapp.core.ui.theme.OnBackgroundLight
+import com.rideapp.core.ui.theme.Primary
+import com.rideapp.core.ui.theme.PrimaryContainer
+import com.rideapp.core.ui.theme.TextSecondary
 
-@OptIn(ExperimentalMaterial3Api::class)
+private val SoftSurface = Color(0xFFF6F8F7)
+private val JagooYellow = Color(0xFFFFD600)
+private val JagooYellowSoft = Color(0xFFFFF8D6)
+private val JagooOnYellow = Color(0xFF141C18)
+
 @Composable
 fun DriverProfileScreen(
     onNavigateBack: () -> Unit,
@@ -53,121 +80,312 @@ fun DriverProfileScreen(
         if (uiState.signedOut) onSignedOut()
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Perfil del Conductor") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = OnBackgroundLight,
+        unfocusedTextColor = OnBackgroundLight,
+        focusedBorderColor = Primary,
+        unfocusedBorderColor = BorderSubtle,
+        focusedLabelColor = Primary,
+        unfocusedLabelColor = TextSecondary,
+        cursorColor = Primary,
+        focusedContainerColor = Color.White,
+        unfocusedContainerColor = Color.White,
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.White)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        // Top bar limpia
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Surface(
+                onClick = onNavigateBack,
+                shape = RoundedCornerShape(14.dp),
+                color = SoftSurface,
+                border = BorderStroke(1.dp, BorderSubtle),
+                modifier = Modifier.size(44.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Volver",
+                        tint = OnBackgroundLight,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+            Text(
+                text = "Mi cuenta conductor",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = OnBackgroundLight,
+            )
+        }
+
+        // Cabecera estilo senior: Nombre grande + chips de calificación sobre 10 + Avatar con aro amarillo
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top,
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = uiState.fullName.ifBlank { "Conductor Jagoo" },
+                    fontSize = 28.sp,
+                    lineHeight = 32.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = OnBackgroundLight,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (uiState.email.isNotBlank()) {
+                    Text(
+                        text = uiState.email,
+                        fontSize = 13.sp,
+                        color = TextSecondary,
+                    )
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = JagooYellowSoft,
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Star,
+                                contentDescription = null,
+                                tint = JagooYellow,
+                                modifier = Modifier.size(15.dp),
+                            )
+                            Text(
+                                text = "${"%.1f".format(uiState.avgRating).replace('.', ',')} / 10",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = JagooOnYellow,
+                            )
+                        }
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = PrimaryContainer,
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.VerifiedUser,
+                                contentDescription = null,
+                                tint = Primary,
+                                modifier = Modifier.size(13.dp),
+                            )
+                            Text(
+                                text = "Aprobado",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Primary,
+                            )
+                        }
                     }
                 }
-            )
+            }
+
+            Spacer(Modifier.width(12.dp))
+
+            Surface(
+                shape = CircleShape,
+                color = SoftSurface,
+                border = BorderStroke(2.dp, JagooYellow),
+                modifier = Modifier.size(64.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = null,
+                        tint = Primary,
+                        modifier = Modifier.size(32.dp),
+                    )
+                }
+            }
         }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+
+        // Tarjeta limpia de datos personales
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = SoftSurface,
+            border = BorderStroke(1.dp, BorderSubtle),
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            if (uiState.email.isNotBlank()) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 Text(
-                    text = uiState.email,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = "Datos personales",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = OnBackgroundLight,
+                )
+
+                OutlinedTextField(
+                    value = uiState.fullName,
+                    onValueChange = viewModel::onFullNameChanged,
+                    label = { Text("Nombre completo") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = fieldColors,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                OutlinedTextField(
+                    value = uiState.phone,
+                    onValueChange = viewModel::onPhoneChanged,
+                    label = { Text("Teléfono") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = fieldColors,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                Button(
+                    onClick = { viewModel.saveProfile() },
+                    enabled = !uiState.isSaving,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = JagooYellow,
+                        contentColor = JagooOnYellow,
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = 52.dp),
+                ) {
+                    Text(
+                        text = if (uiState.isSaving) "Guardando..." else "Guardar cambios",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+        }
+
+        uiState.message?.let { msg ->
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = PrimaryContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = msg,
+                    color = Primary,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(12.dp),
                 )
             }
+        }
 
-            OutlinedTextField(
-                value = uiState.fullName,
-                onValueChange = viewModel::onFullNameChanged,
-                label = { Text("Nombre completo") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            OutlinedTextField(
-                value = uiState.phone,
-                onValueChange = viewModel::onPhoneChanged,
-                label = { Text("Teléfono") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Button(
-                onClick = { viewModel.saveProfile() },
-                enabled = !uiState.isSaving,
+        uiState.error?.let { err ->
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = Color(0xFFFEE2E2),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(if (uiState.isSaving) "Guardando..." else "Guardar cambios")
-            }
-
-            uiState.message?.let { msg ->
-                Text(text = msg, color = MaterialTheme.colorScheme.primary)
-            }
-            uiState.error?.let { err ->
-                Text(text = err, color = MaterialTheme.colorScheme.error)
-            }
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-
-            OutlinedButton(
-                onClick = { showReportDialog = true },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(Icons.Default.Flag, contentDescription = null)
-                Spacer(modifier = Modifier.padding(4.dp))
-                Text("Reportar un problema")
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(
-                onClick = { viewModel.signOut() },
-                enabled = !uiState.isLoading,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(Icons.Default.Logout, contentDescription = null)
-                Spacer(modifier = Modifier.padding(4.dp))
-                Text("Cerrar sesión")
+                Text(
+                    text = err,
+                    color = ErrorColor,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(12.dp),
+                )
             }
         }
+
+        HorizontalDivider(color = BorderSubtle)
+
+        // Acciones limpias sin cajas pesadas
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .clickable { showReportDialog = true }
+                .padding(vertical = 14.dp, horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Icon(Icons.Default.Flag, contentDescription = null, tint = Primary, modifier = Modifier.size(22.dp))
+            Column {
+                Text("Reportar un problema", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = OnBackgroundLight)
+                Text("Envía una incidencia al equipo de soporte", fontSize = 12.sp, color = TextSecondary)
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(enabled = !uiState.isLoading) { viewModel.signOut() }
+                .padding(vertical = 14.dp, horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, tint = ErrorColor, modifier = Modifier.size(22.dp))
+            Text("Cerrar sesión", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = ErrorColor)
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
     }
 
     if (showReportDialog) {
         AlertDialog(
             onDismissRequest = { showReportDialog = false },
-            title = { Text("Reportar un problema") },
+            containerColor = Color.White,
+            title = { Text("Reportar un problema", fontWeight = FontWeight.Bold, color = OnBackgroundLight) },
             text = {
                 OutlinedTextField(
                     value = reportDescription,
                     onValueChange = { reportDescription = it },
                     label = { Text("Describe lo sucedido") },
                     minLines = 3,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = fieldColors,
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
             confirmButton = {
-                TextButton(
+                Button(
                     enabled = !uiState.isSubmittingReport && reportDescription.trim().length >= 10,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Primary, contentColor = Color.White),
                     onClick = {
                         viewModel.submitReport(type = "driver", description = reportDescription)
                         reportDescription = ""
                         showReportDialog = false
-                    }
-                ) {
-                    Text("Enviar")
-                }
+                    },
+                ) { Text("Enviar", fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
                 TextButton(onClick = { showReportDialog = false }) {
-                    Text("Cancelar")
+                    Text("Cancelar", color = TextSecondary)
                 }
-            }
+            },
         )
     }
 }

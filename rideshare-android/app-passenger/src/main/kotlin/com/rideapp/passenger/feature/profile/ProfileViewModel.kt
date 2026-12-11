@@ -16,15 +16,23 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import javax.inject.Inject
 
+@Serializable
+private data class ProfileRatingDto(
+    @SerialName("avg_rating") val avgRating: Double = 10.0,
+)
+
 data class ProfileUiState(
     val fullName: String = "",
     val phone: String = "",
     val email: String = "",
+    val avgRating: Double = 10.0,
     val walletBalance: Double = 0.0,
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
@@ -62,6 +70,17 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             getWalletBalanceUseCase().onSuccess { balance ->
                 _uiState.update { it.copy(walletBalance = balance) }
+            }
+        }
+        viewModelScope.launch {
+            runCatching {
+                val uid = supabase.auth.currentUserOrNull()?.id ?: return@runCatching
+                val row = supabase.postgrest["profiles"]
+                    .select { filter { eq("id", uid) } }
+                    .decodeSingleOrNull<ProfileRatingDto>()
+                if (row != null) {
+                    _uiState.update { it.copy(avgRating = row.avgRating) }
+                }
             }
         }
     }

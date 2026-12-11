@@ -165,7 +165,7 @@ fun SearchingDriverScreen(
                         Icon(
                             imageVector = Icons.Default.KeyboardArrowDown,
                             contentDescription = "Ver detalles del viaje",
-                            tint = Color.White,
+                            tint = PassengerDarkColors.TextPrimary,
                         )
                     }
                 }
@@ -193,7 +193,7 @@ fun SearchingDriverScreen(
                             text = "Seguridad",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color.White,
+                            color = PassengerDarkColors.TextPrimary,
                         )
                     }
                 }
@@ -237,7 +237,7 @@ fun SearchingDriverScreen(
                             text = "Sin conductor disponible",
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            color = PassengerDarkColors.TextPrimary,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -253,8 +253,8 @@ fun SearchingDriverScreen(
                             onClick = onNavigateToHome,
                             shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.White,
-                                contentColor = PassengerDarkColors.Background,
+                                containerColor = PassengerDarkColors.BrandYellow,
+                                contentColor = PassengerDarkColors.OnBrandYellow,
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -272,7 +272,7 @@ fun SearchingDriverScreen(
                                 text = "Viaje solicitado",
                                 fontSize = 21.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White,
+                                color = PassengerDarkColors.TextPrimary,
                             )
                             Text(
                                 text = "Buscando conductor de $vehicleLabel cercano...",
@@ -320,7 +320,7 @@ fun SearchingDriverScreen(
                                         else "Espera en tu punto de partida",
                                         fontSize = 17.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color.White,
+                                        color = PassengerDarkColors.TextPrimary,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis,
                                     )
@@ -365,7 +365,7 @@ fun SearchingDriverScreen(
                                         Icon(
                                             imageVector = Icons.Default.MoreHoriz,
                                             contentDescription = "Ver tarifa y opciones",
-                                            tint = Color.White,
+                                            tint = PassengerDarkColors.TextPrimary,
                                         )
                                     }
                                 }
@@ -391,14 +391,14 @@ fun SearchingDriverScreen(
                             ) {
                                 Surface(
                                     shape = CircleShape,
-                                    color = Color(0xFF1E3A5F),
+                                    color = PassengerDarkColors.BrandYellow,
                                     modifier = Modifier.size(44.dp),
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
                                             imageVector = Icons.Default.ShareLocation,
                                             contentDescription = null,
-                                            tint = Color(0xFF93C5FD),
+                                            tint = PassengerDarkColors.OnBrandYellow,
                                             modifier = Modifier.size(22.dp),
                                         )
                                     }
@@ -408,7 +408,7 @@ fun SearchingDriverScreen(
                                         text = "Permite que un contacto siga tu viaje",
                                         fontSize = 15.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color.White,
+                                        color = PassengerDarkColors.TextPrimary,
                                     )
                                     Text(
                                         text = "Comparte tu estado por WhatsApp mientras llega tu conductor.",
@@ -436,7 +436,7 @@ fun SearchingDriverScreen(
             onDismissRequest = { showTripOptionsSheet = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = PassengerDarkColors.Sheet,
-            contentColor = Color.White,
+            contentColor = PassengerDarkColors.TextPrimary,
         ) {
             Column(
                 modifier = Modifier
@@ -450,9 +450,9 @@ fun SearchingDriverScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Detalles del viaje", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text("Detalles del viaje", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PassengerDarkColors.TextPrimary)
                     IconButton(onClick = { showTripOptionsSheet = false }, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Default.Close, contentDescription = "Cerrar", tint = Color.White)
+                        Icon(Icons.Default.Close, contentDescription = "Cerrar", tint = PassengerDarkColors.TextPrimary)
                     }
                 }
 
@@ -472,7 +472,7 @@ fun SearchingDriverScreen(
                     ) {
                         Column {
                             Text("Tarifa a pagar", fontSize = 13.sp, color = PassengerDarkColors.TextMuted)
-                            Text("$vehicleLabel · $paymentLabel", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Color.White)
+                            Text("$vehicleLabel · $paymentLabel", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = PassengerDarkColors.TextPrimary)
                         }
                         Text(
                             text = fareFormatted,
@@ -486,7 +486,7 @@ fun SearchingDriverScreen(
                 if (uiState.destinationAddress.isNotBlank()) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("Destino", fontSize = 12.sp, color = PassengerDarkColors.TextMuted)
-                        Text(uiState.destinationAddress, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                        Text(uiState.destinationAddress, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = PassengerDarkColors.TextPrimary)
                     }
                 }
 
@@ -522,7 +522,7 @@ fun SearchingDriverScreen(
         AlertDialog(
             onDismissRequest = { showConfirmCancelDialog = false },
             containerColor = PassengerDarkColors.Card,
-            titleContentColor = Color.White,
+            titleContentColor = PassengerDarkColors.TextPrimary,
             textContentColor = PassengerDarkColors.TextMuted,
             title = { Text("¿Estás seguro de cancelar?", fontWeight = FontWeight.Bold) },
             text = {
@@ -541,7 +541,7 @@ fun SearchingDriverScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showConfirmCancelDialog = false }) {
-                    Text("Seguir esperando", color = Color.White)
+                    Text("Seguir esperando", color = PassengerDarkColors.TextPrimary)
                 }
             },
         )

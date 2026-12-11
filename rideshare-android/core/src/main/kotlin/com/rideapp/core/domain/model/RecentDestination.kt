@@ -6,5 +6,6 @@ import kotlinx.serialization.Serializable
 data class RecentDestination(
     val name: String,
     val lat: Double,
-    val lng: Double
+    val lng: Double,
+    val address: String = ""
 )

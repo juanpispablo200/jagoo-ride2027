@@ -187,7 +187,7 @@ fun HomeScreen(
                                 text = "Jagoo",
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = Color.White,
+                                color = PassengerDarkColors.TextPrimary,
                             )
                             Text(
                                 text = ".",
@@ -277,7 +277,7 @@ fun HomeScreen(
                             Icon(
                                 imageVector = Icons.Default.Search,
                                 contentDescription = "Buscar destino",
-                                tint = Color.White,
+                                tint = PassengerDarkColors.TextPrimary,
                                 modifier = Modifier.size(22.dp),
                             )
                             Text(
@@ -301,14 +301,14 @@ fun HomeScreen(
                                     Icon(
                                         imageVector = Icons.Default.Schedule,
                                         contentDescription = null,
-                                        tint = Color.White,
+                                        tint = PassengerDarkColors.TextPrimary,
                                         modifier = Modifier.size(15.dp),
                                     )
                                     Text(
                                         text = "Ahora",
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = Color.White,
+                                        color = PassengerDarkColors.TextPrimary,
                                     )
                                 }
                             }
@@ -348,7 +348,7 @@ fun HomeScreen(
                                             Icon(
                                                 imageVector = Icons.Default.AccessTime,
                                                 contentDescription = null,
-                                                tint = Color.White,
+                                                tint = PassengerDarkColors.TextPrimary,
                                                 modifier = Modifier.size(20.dp),
                                             )
                                         }
@@ -359,7 +359,7 @@ fun HomeScreen(
                                             text = dest.name,
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = Color.White,
+                                            color = PassengerDarkColors.TextPrimary,
                                             maxLines = 2,
                                             overflow = TextOverflow.Ellipsis,
                                         )
@@ -410,7 +410,7 @@ fun HomeScreen(
                             text = "Para ti",
                             fontSize = 19.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            color = PassengerDarkColors.TextPrimary,
                         )
                         Surface(
                             shape = CircleShape,
@@ -421,7 +421,7 @@ fun HomeScreen(
                                 Icon(
                                     imageVector = Icons.Default.ChevronRight,
                                     contentDescription = "Ver opciones",
-                                    tint = Color.White,
+                                    tint = PassengerDarkColors.TextPrimary,
                                     modifier = Modifier.size(16.dp),
                                 )
                             }
@@ -504,7 +504,7 @@ private fun ForYouVehicleCircle(
             text = label,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
-            color = Color.White,
+            color = PassengerDarkColors.TextPrimary,
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -537,7 +537,7 @@ private fun ForYouIconCircle(
                 Icon(
                     imageVector = icon,
                     contentDescription = label,
-                    tint = Color.White,
+                    tint = PassengerDarkColors.TextPrimary,
                     modifier = Modifier.size(28.dp),
                 )
             }
@@ -546,7 +546,7 @@ private fun ForYouIconCircle(
             text = label,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
-            color = Color.White,
+            color = PassengerDarkColors.TextPrimary,
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

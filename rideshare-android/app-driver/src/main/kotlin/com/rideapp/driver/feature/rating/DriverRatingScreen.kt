@@ -22,13 +22,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.MoodBad
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.ReportProblem
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -41,20 +47,44 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.rideapp.core.ui.theme.BackgroundLight
-import com.rideapp.core.ui.theme.BorderSubtle
-import com.rideapp.core.ui.theme.OnBackgroundLight
-import com.rideapp.core.ui.theme.Primary
-import com.rideapp.core.ui.theme.PrimaryContainer
-import com.rideapp.core.ui.theme.TaxiAmber
-import com.rideapp.core.ui.theme.TextSecondary
 
-private val PASSENGER_TAGS = listOf("Puntual", "Respetuoso", "Buen trato")
+private data class DriverFeedbackCard(
+    val label: String,
+    val icon: ImageVector,
+)
+
+private val PASSENGER_PRAISE = listOf(
+    DriverFeedbackCard("Puntual", Icons.Default.ThumbUp),
+    DriverFeedbackCard("Respetuoso", Icons.Default.ThumbUp),
+    DriverFeedbackCard("Buen trato", Icons.Default.ThumbUp),
+    DriverFeedbackCard("Excelente pasajero", Icons.Default.ThumbUp),
+)
+
+private val PASSENGER_ISSUES = listOf(
+    DriverFeedbackCard("Malcriado / irrespetuoso", Icons.Default.MoodBad),
+    DriverFeedbackCard("Ensució el vehículo", Icons.Default.CleaningServices),
+    DriverFeedbackCard("Demoró en salir", Icons.Default.Schedule),
+    DriverFeedbackCard("No respetó normas", Icons.Default.ReportProblem),
+)
+
+// Paleta Jagoo Ride Clara (Blanco + Amarillo Jagoo + Verde Jagoo)
+private val JagooBg = Color(0xFFFFFFFF)
+private val JagooCard = Color(0xFFF6F8F7)
+private val JagooCardAlt = Color(0xFFFFF8D6)
+private val JagooBorder = Color(0xFFE2E8E4)
+private val JagooGreen = Color(0xFF0B5D2E)
+private val JagooYellow = Color(0xFFFFD600)
+private val JagooOnYellow = Color(0xFF141C18)
+private val JagooWhite = Color(0xFF141C18)
+private val JagooMuted = Color(0xFF5C6E64)
+private val JagooErrorBg = Color(0xFFFEE2E2)
+private val JagooErrorText = Color(0xFFB91C1C)
 
 @Composable
 fun DriverRatingScreen(
@@ -72,52 +102,62 @@ fun DriverRatingScreen(
         }
     }
 
+    val isLowRating = uiState.stars in 1..7
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundLight)
+            .background(JagooBg)
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding()
-            .padding(horizontal = 24.dp, vertical = 14.dp)
+            .padding(horizontal = 20.dp, vertical = 14.dp)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-            TextButton(
-                onClick = onNavigateToDriverStatus,
-                modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = JagooCard,
+                border = BorderStroke(1.dp, JagooBorder),
+                modifier = Modifier
+                    .defaultMinSize(minHeight = 48.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .clickable(onClick = onNavigateToDriverStatus),
             ) {
-                Text("Omitir", color = TextSecondary, fontWeight = FontWeight.SemiBold)
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
+                    Text("Omitir", color = JagooWhite, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Surface(
+            shape = CircleShape,
+            color = JagooCardAlt,
+            border = BorderStroke(2.dp, JagooYellow.copy(alpha = 0.55f)),
+            modifier = Modifier.size(80.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.Person, contentDescription = null, tint = JagooWhite, modifier = Modifier.size(38.dp))
             }
         }
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        Surface(
-            shape = CircleShape,
-            color = PrimaryContainer,
-            modifier = Modifier.size(80.dp),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.Person, contentDescription = null, tint = Primary, modifier = Modifier.size(38.dp))
-            }
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
         Text(
             text = "Califica al pasajero",
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
-            color = OnBackgroundLight,
+            color = JagooWhite,
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = passengerName.ifBlank { "Pasajero" },
             fontSize = 15.sp,
-            color = TextSecondary,
+            color = JagooMuted,
             textAlign = TextAlign.Center,
         )
 
@@ -125,66 +165,143 @@ fun DriverRatingScreen(
 
         Surface(
             shape = RoundedCornerShape(12.dp),
-            color = PrimaryContainer,
+            color = JagooCard,
+            border = BorderStroke(1.dp, JagooBorder),
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(Icons.Default.Lock, contentDescription = null, tint = Primary, modifier = Modifier.size(15.dp))
+                Icon(Icons.Default.Lock, contentDescription = null, tint = Color(0xFF00C853), modifier = Modifier.size(15.dp))
                 Text(
-                    text = "Calificación anónima. El pasajero no sabrá quién la envió.",
+                    text = "Calificación anónima sobre 10 estrellas.",
                     fontSize = 12.sp,
-                    color = Primary,
+                    color = JagooMuted,
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            for (star in 1..5) {
-                Text(
-                    text = if (star <= uiState.stars) "★" else "☆",
-                    fontSize = 44.sp,
-                    color = if (star <= uiState.stars) TaxiAmber else Color(0xFFCBD2CE),
-                    modifier = Modifier
-                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                        .clickable { viewModel.setStars(star) },
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        // Selector de 1 a 10 estrellas (2 filas de 5)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            PASSENGER_TAGS.forEach { tag ->
-                val selected = uiState.comment.contains(tag, ignoreCase = true)
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = if (selected) PrimaryContainer else Color.White,
-                    border = BorderStroke(1.dp, if (selected) Primary else BorderSubtle),
-                    modifier = Modifier
-                        .weight(1f)
-                        .defaultMinSize(minHeight = 48.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .clickable {
-                            val next = if (uiState.comment.isBlank()) tag else "${uiState.comment}, $tag"
-                            viewModel.setComment(next)
-                        },
+            listOf(1..5, 6..10).forEach { range ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp)) {
-                        Text(
-                            text = tag,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (selected) Primary else OnBackgroundLight,
-                            textAlign = TextAlign.Center,
-                        )
+                    for (star in range) {
+                        val active = star <= uiState.stars
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .clickable { viewModel.setStars(star) },
+                        ) {
+                            Text(
+                                text = if (active) "★" else "☆",
+                                fontSize = 36.sp,
+                                color = if (active) JagooYellow else JagooBorder,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        if (uiState.stars > 0) {
+            Spacer(modifier = Modifier.height(8.dp))
+            val ratingLabel = when (uiState.stars) {
+                in 9..10 -> "${uiState.stars} / 10 ★ · Excelente pasajero"
+                8 -> "8 / 10 ★ · Buen pasajero"
+                in 5..7 -> "${uiState.stars} / 10 ★ · Comportamiento regular"
+                else -> "${uiState.stars} / 10 ★ · Mala conducta"
+            }
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = if (isLowRating) JagooErrorBg else Color(0xFFE8F5EE),
+            ) {
+                Text(
+                    text = ratingLabel,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isLowRating) JagooErrorText else JagooGreen,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        val cardsToShow = if (isLowRating) PASSENGER_ISSUES else PASSENGER_PRAISE
+        Text(
+            text = if (isLowRating) "¿Qué problema hubo con el pasajero?" else "¿Cómo fue el pasajero?",
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            color = JagooWhite,
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            cardsToShow.chunked(2).forEach { rowCards ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    rowCards.forEach { card ->
+                        val selected = uiState.comment.contains(card.label, ignoreCase = true)
+                        val activeBg = if (isLowRating) JagooYellow else JagooGreen
+                        val activeContent = if (isLowRating) JagooOnYellow else Color.White
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (selected) activeBg else JagooCard,
+                            border = BorderStroke(
+                                width = if (selected) 1.5.dp else 1.dp,
+                                color = if (selected) JagooYellow else JagooBorder,
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = 62.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable {
+                                    viewModel.setComment(toggleDriverFeedbackTag(uiState.comment, card.label))
+                                },
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(
+                                    imageVector = card.icon,
+                                    contentDescription = null,
+                                    tint = if (selected) activeContent else JagooYellow,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    text = card.label,
+                                    fontSize = 12.sp,
+                                    lineHeight = 15.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (selected) activeContent else JagooWhite,
+                                )
+                            }
+                        }
+                    }
+                    if (rowCards.size == 1) {
+                        Spacer(modifier = Modifier.weight(1f))
                     }
                 }
             }
@@ -200,6 +317,15 @@ fun DriverRatingScreen(
             minLines = 3,
             maxLines = 4,
             shape = RoundedCornerShape(14.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = JagooWhite,
+                unfocusedTextColor = JagooWhite,
+                focusedBorderColor = JagooYellow,
+                unfocusedBorderColor = JagooBorder,
+                focusedLabelColor = JagooYellow,
+                unfocusedLabelColor = JagooMuted,
+                cursorColor = JagooYellow,
+            ),
         )
 
         Spacer(modifier = Modifier.height(22.dp))
@@ -210,17 +336,22 @@ fun DriverRatingScreen(
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = 52.dp),
             shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Primary),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = JagooYellow,
+                contentColor = JagooOnYellow,
+                disabledContainerColor = JagooCardAlt,
+                disabledContentColor = JagooMuted,
+            ),
             enabled = uiState.stars > 0 && !uiState.isLoading,
         ) {
             if (uiState.isLoading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(20.dp),
-                    color = Color.White,
+                    color = JagooOnYellow,
                     strokeWidth = 2.dp,
                 )
             } else {
-                Text("Enviar calificación", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text("Enviar calificación", fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
         }
 
@@ -235,4 +366,18 @@ fun DriverRatingScreen(
             ) { Text(error) }
         }
     }
+}
+
+private fun toggleDriverFeedbackTag(current: String, tag: String): String {
+    val parts = current.split(",")
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .toMutableList()
+    val existingIndex = parts.indexOfFirst { it.equals(tag, ignoreCase = true) }
+    if (existingIndex >= 0) {
+        parts.removeAt(existingIndex)
+    } else {
+        parts.add(tag)
+    }
+    return parts.joinToString(", ")
 }

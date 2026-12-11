@@ -124,7 +124,7 @@ fun SelectServiceScreen(
                 if (uiState.routePoints.size >= 2) {
                     Polyline(
                         points = uiState.routePoints,
-                        color = Color.White,
+                        color = PassengerDarkColors.TextPrimary,
                         width = 10f,
                     )
                 }
@@ -158,7 +158,7 @@ fun SelectServiceScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Volver",
-                            tint = Color.White,
+                            tint = PassengerDarkColors.TextPrimary,
                         )
                     }
                 }
@@ -185,7 +185,7 @@ fun SelectServiceScreen(
                             text = viewModel.destName.ifBlank { "Destino en Loja" },
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            color = PassengerDarkColors.TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -232,7 +232,7 @@ fun SelectServiceScreen(
                             text = "Elige un viaje",
                             fontSize = 19.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            color = PassengerDarkColors.TextPrimary,
                         )
                     }
 
@@ -245,7 +245,7 @@ fun SelectServiceScreen(
                                 .weight(1f),
                             contentAlignment = Alignment.Center,
                         ) {
-                            CircularProgressIndicator(color = Color.White)
+                            CircularProgressIndicator(color = PassengerDarkColors.TextPrimary)
                         }
                     } else {
                         val tripMinutes = uiState.durationMin.roundToInt().coerceAtLeast(3)
@@ -375,7 +375,7 @@ fun SelectServiceScreen(
                                             text = if (isCash) "Efectivo" else "Saldo Jagoo Ride (\$%.2f)".format(uiState.walletBalance),
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = Color.White,
+                                            color = PassengerDarkColors.TextPrimary,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                         )
@@ -483,7 +483,7 @@ private fun DarkRideOptionRow(
                         text = title,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = PassengerDarkColors.TextPrimary,
                     )
                     Icon(
                         imageVector = Icons.Default.Person,
@@ -509,8 +509,8 @@ private fun DarkRideOptionRow(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(3.dp),
                         ) {
-                            Icon(Icons.Default.Bolt, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
-                            Text(badge, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                            Icon(Icons.Default.Bolt, contentDescription = null, tint = PassengerDarkColors.TextPrimary, modifier = Modifier.size(12.dp))
+                            Text(badge, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = PassengerDarkColors.TextPrimary)
                         }
                     }
                 }
@@ -520,7 +520,7 @@ private fun DarkRideOptionRow(
                 text = "\$%.2f".format(fare),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = PassengerDarkColors.TextPrimary,
             )
         }
     }
