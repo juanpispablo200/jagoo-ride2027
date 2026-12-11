@@ -109,7 +109,7 @@ fun PassengerNavGraph(
 
     NavHost(
         navController = navController,
-        startDestination = Routes.WELCOME,
+        startDestination = Routes.LOGIN,
     ) {
 
         // ── Bienvenida ────────────────────────────────────────────────────────

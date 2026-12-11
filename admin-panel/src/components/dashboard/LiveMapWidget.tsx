@@ -32,8 +32,14 @@ interface LiveDriverPoint {
 }
 
 type VehicleFilter = 'all' | 'taxi' | 'moto'
+type MapStyle = 'roadmap' | 'hybrid'
 
 const LOJA_CENTER: [number, number] = [-3.9931, -79.2042]
+
+const GOOGLE_TILES: Record<MapStyle, string> = {
+  roadmap: 'https://mt{s}.google.com/vt/lyrs=m&hl=es&x={x}&y={y}&z={z}',
+  hybrid: 'https://mt{s}.google.com/vt/lyrs=y&hl=es&x={x}&y={y}&z={z}',
+}
 
 export default function LiveMapWidget({
   initialTaxisOnline,
@@ -44,10 +50,12 @@ export default function LiveMapWidget({
   const [drivers, setDrivers] = useState<LiveDriverPoint[]>([])
   const [activeTrips, setActiveTrips] = useState<ActiveTripSummary[]>([])
   const [filter, setFilter] = useState<VehicleFilter>('all')
+  const [mapStyle, setMapStyle] = useState<MapStyle>('roadmap')
   const [refreshing, setRefreshing] = useState(false)
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<L.Map | null>(null)
+  const tileLayerRef = useRef<L.TileLayer | null>(null)
   const layerGroupRef = useRef<L.LayerGroup | null>(null)
   const leafletRef = useRef<typeof L | null>(null)
 
@@ -98,12 +106,14 @@ export default function LiveMapWidget({
         attributionControl: false,
       })
 
-      leaflet
-        .tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 19,
+      const tileLayer = leaflet
+        .tileLayer(GOOGLE_TILES.roadmap, {
+          maxZoom: 20,
+          subdomains: ['0', '1', '2', '3'],
         })
         .addTo(map)
 
+      tileLayerRef.current = tileLayer
       layerGroupRef.current = leaflet.layerGroup().addTo(map)
       mapRef.current = map
     }
@@ -115,10 +125,18 @@ export default function LiveMapWidget({
       if (mapRef.current) {
         mapRef.current.remove()
         mapRef.current = null
+        tileLayerRef.current = null
         layerGroupRef.current = null
       }
     }
   }, [])
+
+  // Cambiar entre Google Mapa y Google Satélite al instante
+  useEffect(() => {
+    const tileLayer = tileLayerRef.current
+    if (!tileLayer) return
+    tileLayer.setUrl(GOOGLE_TILES[mapStyle])
+  }, [mapStyle])
 
   // Suscripción en tiempo real a Supabase
   useEffect(() => {
@@ -243,6 +261,32 @@ export default function LiveMapWidget({
             >
               <span className="h-2 w-2 rounded-full bg-[#0B5D2E]" />
               Motos ({motosOnline})
+            </button>
+          </div>
+
+          {/* Selector Mapa / Satélite de Google */}
+          <div className="flex rounded-lg border border-[#E4EAE6] bg-[#F8FAF9] p-0.5 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setMapStyle('roadmap')}
+              className={`rounded-md px-2.5 py-1 transition-colors ${
+                mapStyle === 'roadmap'
+                  ? 'bg-white text-[#111C18] shadow-xs'
+                  : 'text-[#64746C] hover:text-[#111C18]'
+              }`}
+            >
+              Google Mapa
+            </button>
+            <button
+              type="button"
+              onClick={() => setMapStyle('hybrid')}
+              className={`rounded-md px-2.5 py-1 transition-colors ${
+                mapStyle === 'hybrid'
+                  ? 'bg-[#0B5D2E] text-white'
+                  : 'text-[#64746C] hover:text-[#111C18]'
+              }`}
+            >
+              Satélite
             </button>
           </div>
 
