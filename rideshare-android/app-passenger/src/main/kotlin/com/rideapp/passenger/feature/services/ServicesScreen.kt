@@ -1,6 +1,8 @@
 package com.rideapp.passenger.feature.services
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,10 +22,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.TwoWheeler
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -34,10 +34,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.rideapp.passenger.R
 import com.rideapp.passenger.ui.FloatingBottomBarClearance
 import com.rideapp.passenger.ui.PassengerDarkColors
 import com.rideapp.passenger.ui.PassengerTab
@@ -99,14 +102,14 @@ fun ServicesScreen(
                     LargeDarkServiceCard(
                         title = "Viaje (Taxi)",
                         subtitle = "Desde \$3.00",
-                        icon = Icons.Default.DirectionsCar,
+                        drawableRes = R.drawable.ic_ride_taxi,
                         onClick = onRequestTaxi,
                         modifier = Modifier.weight(1f),
                     )
                     LargeDarkServiceCard(
                         title = "Moto",
                         subtitle = "Desde \$2.00",
-                        icon = Icons.Default.TwoWheeler,
+                        drawableRes = R.drawable.ic_ride_moto,
                         onClick = onRequestMoto,
                         modifier = Modifier.weight(1f),
                     )
@@ -152,7 +155,7 @@ fun ServicesScreen(
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "Conductores verificados con seguimiento GPS en tiempo real y botón SOS disponible durante cada viaje.",
+                        text = "Conductores verificados con seguimiento GPS en tiempo real y verificación con código PIN.",
                         fontSize = 13.sp,
                         color = PassengerDarkColors.TextMuted,
                     )
@@ -172,13 +175,13 @@ fun ServicesScreen(
 private fun LargeDarkServiceCard(
     title: String,
     subtitle: String,
-    icon: ImageVector,
+    @DrawableRes drawableRes: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
         modifier = modifier
-            .defaultMinSize(minHeight = 116.dp)
+            .defaultMinSize(minHeight = 128.dp)
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
@@ -188,11 +191,18 @@ private fun LargeDarkServiceCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopEnd) {
-                Icon(icon, contentDescription = title, tint = Color.White, modifier = Modifier.size(32.dp))
+                Image(
+                    painter = painterResource(id = drawableRes),
+                    contentDescription = title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(12.dp)),
+                )
             }
             Column {
                 Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)

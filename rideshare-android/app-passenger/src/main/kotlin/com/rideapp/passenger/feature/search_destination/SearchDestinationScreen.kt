@@ -68,6 +68,12 @@ import com.rideapp.passenger.ui.PassengerDarkColors
 import com.rideapp.passenger.ui.rememberHorizontalMargin
 import com.rideapp.passenger.ui.responsiveMaxWidth
 import kotlinx.coroutines.delay
+import java.util.Locale
+import kotlin.math.asin
+import kotlin.math.cos
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 private data class LojaPlace(
     val id: String,
@@ -77,7 +83,8 @@ private data class LojaPlace(
     val lng: Double,
 )
 
-private val LOJA_CATALOG = listOf(
+// Solo se usa al escribir para acelerar búsqueda local en Loja si Places demora
+private val LOJA_SEARCH_FALLBACK = listOf(
     LojaPlace("tebaida", "Parque Lineal La Tebaida", "Gardenias, Loja", -4.0176, -79.2059),
     LojaPlace("uide", "Universidad Internacional del Ecuador (UIDE)", "C. Agustín Carrión Palacios, Loja", -4.0063, -79.2116),
     LojaPlace("supermaxi", "Supermaxi La Pradera", "18 de Noviembre, Loja", -4.0088, -79.2032),
@@ -111,7 +118,6 @@ fun SearchDestinationScreen(
     var scheduleLabel by rememberSaveable { mutableStateOf("Iniciar viaje") }
     var riderLabel by rememberSaveable { mutableStateOf("Para mí") }
 
-    // Abre el teclado automáticamente al entrar a "Planifica tu viaje"
     LaunchedEffect(Unit) {
         delay(120)
         runCatching { focusRequester.requestFocus() }
@@ -140,7 +146,7 @@ fun SearchDestinationScreen(
 
     val trimmedQuery = uiState.query.trim()
 
-    // 1) Recientes y favoritos filtrados primero
+    // Recientes REALES del usuario (nunca inventados)
     val matchingRecents = remember(uiState.recentDestinations, uiState.favoriteNames, trimmedQuery) {
         uiState.recentDestinations
             .filter { dest ->
@@ -151,18 +157,19 @@ fun SearchDestinationScreen(
             .sortedByDescending { it.name in uiState.favoriteNames }
     }
 
-    // 2) Catálogo local de Loja como respaldo inmediato
-    val matchingLocalLoja = remember(trimmedQuery, matchingRecents, uiState.favoriteNames) {
-        val recentNames = matchingRecents.map { it.name.lowercase() }.toSet()
-        LOJA_CATALOG
-            .filter { place ->
+    // Coincidencias locales SOLO cuando el usuario escribe algo
+    val matchingLocalLoja = remember(trimmedQuery, matchingRecents) {
+        if (trimmedQuery.isEmpty()) {
+            emptyList()
+        } else {
+            val recentNames = matchingRecents.map { it.name.lowercase() }.toSet()
+            LOJA_SEARCH_FALLBACK.filter { place ->
                 place.name.lowercase() !in recentNames && (
-                    trimmedQuery.isEmpty() ||
-                        place.name.contains(trimmedQuery, ignoreCase = true) ||
+                    place.name.contains(trimmedQuery, ignoreCase = true) ||
                         place.address.contains(trimmedQuery, ignoreCase = true)
                     )
             }
-            .sortedByDescending { it.name in uiState.favoriteNames }
+        }
     }
 
     Box(
@@ -179,7 +186,6 @@ fun SearchDestinationScreen(
                 .responsiveMaxWidth()
                 .fillMaxSize(),
         ) {
-            // Cabecera con botón volver >= 48 dp
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -209,7 +215,6 @@ fun SearchDestinationScreen(
                 )
             }
 
-            // Chips interactivos (>= 48 dp de área táctil)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -260,7 +265,6 @@ fun SearchDestinationScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            // Caja combinada Origen + Destino
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -344,7 +348,6 @@ fun SearchDestinationScreen(
 
             Spacer(Modifier.height(8.dp))
 
-            // Lista de sugerencias siempre visible encima del teclado
             Box(modifier = Modifier.weight(1f)) {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -388,18 +391,19 @@ fun SearchDestinationScreen(
                         }
                     }
 
-                    // 1) Recientes y favoritos primero
+                    // 1) Recientes reales con distancia en km
                     if (matchingRecents.isNotEmpty()) {
                         items(
                             items = matchingRecents,
                             key = { "recent_${it.name}_${it.lat}_${it.lng}" },
                         ) { dest ->
-                            val isFav = dest.name in uiState.favoriteNames
+                            val km = formatDistanceKm(uiState.pickupLat, uiState.pickupLng, dest.lat, dest.lng)
                             DarkDestinationRow(
                                 title = dest.name,
                                 subtitle = dest.address.ifBlank { "Loja" },
+                                distanceLabel = km,
                                 isRecent = true,
-                                isFavorite = isFav,
+                                isFavorite = dest.name in uiState.favoriteNames,
                                 horizontalMargin = horizontalMargin,
                                 onToggleFavorite = { viewModel.toggleFavorite(dest.name) },
                                 onClick = { viewModel.onRecentDestinationSelected(dest) },
@@ -411,7 +415,7 @@ fun SearchDestinationScreen(
                         }
                     }
 
-                    // 2) Resultados de Google Places cuando está escribiendo
+                    // 2) Resultados de Google Places cuando escribe
                     if (trimmedQuery.isNotEmpty() && uiState.suggestions.isNotEmpty()) {
                         items(
                             items = uiState.suggestions,
@@ -422,6 +426,7 @@ fun SearchDestinationScreen(
                             DarkDestinationRow(
                                 title = title,
                                 subtitle = subtitle,
+                                distanceLabel = null,
                                 isRecent = false,
                                 isFavorite = title in uiState.favoriteNames,
                                 horizontalMargin = horizontalMargin,
@@ -435,16 +440,18 @@ fun SearchDestinationScreen(
                         }
                     }
 
-                    // 3) Lugares sugeridos / coincidencias locales de Loja
+                    // 3) Coincidencias locales SOLO cuando el usuario escribe
                     if (matchingLocalLoja.isNotEmpty()) {
                         items(
                             items = matchingLocalLoja,
                             key = { "loja_${it.id}" },
                         ) { place ->
+                            val km = formatDistanceKm(uiState.pickupLat, uiState.pickupLng, place.lat, place.lng)
                             DarkDestinationRow(
                                 title = place.name,
                                 subtitle = place.address,
-                                isRecent = trimmedQuery.isEmpty(),
+                                distanceLabel = km,
+                                isRecent = false,
                                 isFavorite = place.name in uiState.favoriteNames,
                                 horizontalMargin = horizontalMargin,
                                 onToggleFavorite = { viewModel.toggleFavorite(place.name) },
@@ -464,7 +471,19 @@ fun SearchDestinationScreen(
                         }
                     }
 
-                    // 4) Acción real: Establecer la ubicación en el mapa (carga mapa solo al entrar)
+                    // Estado honesto si el usuario aún no tiene viajes recientes y no ha escrito
+                    if (trimmedQuery.isEmpty() && matchingRecents.isEmpty()) {
+                        item(key = "empty_recents_hint") {
+                            Text(
+                                text = "Escribe una calle o lugar en Loja, o fija tu destino directamente en el mapa.",
+                                fontSize = 13.sp,
+                                color = PassengerDarkColors.TextMuted,
+                                modifier = Modifier.padding(horizontal = horizontalMargin, vertical = 14.dp),
+                            )
+                        }
+                    }
+
+                    // 4) Establecer la ubicación en el mapa
                     item(key = "pick_on_map_row") {
                         Row(
                             modifier = Modifier
@@ -521,6 +540,7 @@ fun SearchDestinationScreen(
 private fun DarkDestinationRow(
     title: String,
     subtitle: String,
+    distanceLabel: String?,
     isRecent: Boolean,
     isFavorite: Boolean,
     horizontalMargin: androidx.compose.ui.unit.Dp,
@@ -536,17 +556,31 @@ private fun DarkDestinationRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Surface(
-            shape = CircleShape,
-            color = PassengerDarkColors.Card,
-            modifier = Modifier.size(40.dp),
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+            modifier = Modifier.width(44.dp),
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = if (isRecent) Icons.Default.AccessTime else Icons.Default.LocationOn,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(20.dp),
+            Surface(
+                shape = CircleShape,
+                color = PassengerDarkColors.Card,
+                modifier = Modifier.size(36.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = if (isRecent) Icons.Default.AccessTime else Icons.Default.LocationOn,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(19.dp),
+                    )
+                }
+            }
+            if (!distanceLabel.isNullOrBlank()) {
+                Text(
+                    text = distanceLabel,
+                    fontSize = 10.sp,
+                    color = PassengerDarkColors.TextMuted,
+                    maxLines = 1,
                 )
             }
         }
@@ -581,4 +615,14 @@ private fun DarkDestinationRow(
             )
         }
     }
+}
+
+private fun formatDistanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): String {
+    val r = 6371.0
+    val dLat = Math.toRadians(lat2 - lat1)
+    val dLon = Math.toRadians(lon2 - lon1)
+    val a = sin(dLat / 2).pow(2) +
+        cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sin(dLon / 2).pow(2)
+    val km = 2 * r * asin(sqrt(a.coerceIn(0.0, 1.0)))
+    return String.format(Locale("es", "EC"), "%.1f km", km)
 }

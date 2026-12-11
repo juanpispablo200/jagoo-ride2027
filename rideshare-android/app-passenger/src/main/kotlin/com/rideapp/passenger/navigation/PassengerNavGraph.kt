@@ -189,6 +189,8 @@ fun PassengerNavGraph(
                         )
                     )
                 },
+                onNavigateToWallet = { navController.navigate(Routes.WALLET) },
+                onNavigateToSafety = { navController.navigate(Routes.SAFETY_CENTER) },
                 onSelectTab = navigateToTab,
             )
         }

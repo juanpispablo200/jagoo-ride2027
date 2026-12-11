@@ -1,6 +1,8 @@
 package com.rideapp.passenger.feature.select_service
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -8,7 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,11 +28,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.LocalTaxi
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.TwoWheeler
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -47,7 +45,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -58,13 +57,16 @@ import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
+import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.rideapp.core.domain.model.PaymentMethod
 import com.rideapp.core.ui.components.RideAppMap
-import com.rideapp.core.ui.components.RoutePolyline
+import com.rideapp.passenger.R
 import com.rideapp.passenger.ui.PassengerDarkColors
 import com.rideapp.passenger.ui.rememberHorizontalMargin
 import com.rideapp.passenger.ui.responsiveMaxWidth
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -108,7 +110,7 @@ fun SelectServiceScreen(
             .fillMaxSize()
             .background(PassengerDarkColors.Background),
     ) {
-        // ── Mapa superior con ruta (creado solo al entrar a esta pantalla) ───
+        // ── Mapa superior en modo oscuro con ruta blanca ─────────────────────
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -117,13 +119,20 @@ fun SelectServiceScreen(
             RideAppMap(
                 modifier = Modifier.fillMaxSize(),
                 cameraPositionState = cameraPositionState,
+                darkStyle = true,
             ) {
-                RoutePolyline(points = uiState.routePoints)
+                if (uiState.routePoints.size >= 2) {
+                    Polyline(
+                        points = uiState.routePoints,
+                        color = Color.White,
+                        width = 10f,
+                    )
+                }
                 Marker(state = MarkerState(position = pickupLatLng), title = "Inicio")
                 Marker(
                     state = MarkerState(position = destLatLng),
                     title = viewModel.destName.ifBlank { "Destino" },
-                    icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_ORANGE),
+                    icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE),
                 )
             }
 
@@ -239,8 +248,10 @@ fun SelectServiceScreen(
                             CircularProgressIndicator(color = Color.White)
                         }
                     } else {
-                        val etaMinutes = uiState.durationMin.roundToInt().coerceAtLeast(3)
-                        val distanceLabel = String.format(Locale.US, "%.1f km", uiState.distanceKm)
+                        val tripMinutes = uiState.durationMin.roundToInt().coerceAtLeast(3)
+                        val taxiEta = formatArrivalClock(tripMinutes + 2)
+                        val motoEta = formatArrivalClock((tripMinutes + 1).coerceAtLeast(2))
+                        val plusEta = formatArrivalClock(tripMinutes + 3)
 
                         LazyColumn(
                             modifier = Modifier
@@ -271,27 +282,13 @@ fun SelectServiceScreen(
                                     DarkRideOptionRow(
                                         title = "Taxi",
                                         capacity = 4,
-                                        etaText = "$etaMinutes min · $distanceLabel",
+                                        etaText = "$taxiEta · 2 min",
                                         badge = "Más rápido",
+                                        badgeColor = Color(0xFF1D4ED8),
                                         fare = fare,
-                                        icon = Icons.Default.LocalTaxi,
+                                        drawableRes = R.drawable.ic_ride_taxi,
                                         selected = uiState.selectedTier == RideTier.TAXI,
                                         onClick = { viewModel.onTierSelected(RideTier.TAXI) },
-                                    )
-                                }
-                            }
-
-                            uiState.taxiPlusFare?.let { fare ->
-                                item(key = "tier_taxi_plus") {
-                                    DarkRideOptionRow(
-                                        title = "Taxi Plus",
-                                        capacity = 4,
-                                        etaText = "${etaMinutes + 1} min · Amplio y cómodo",
-                                        badge = null,
-                                        fare = fare,
-                                        icon = Icons.Default.DirectionsCar,
-                                        selected = uiState.selectedTier == RideTier.TAXI_PLUS,
-                                        onClick = { viewModel.onTierSelected(RideTier.TAXI_PLUS) },
                                     )
                                 }
                             }
@@ -301,12 +298,29 @@ fun SelectServiceScreen(
                                     DarkRideOptionRow(
                                         title = "Moto",
                                         capacity = 1,
-                                        etaText = "${(etaMinutes - 1).coerceAtLeast(2)} min · Ágil en tráfico",
-                                        badge = "Económico",
+                                        etaText = "$motoEta · 1 min",
+                                        badge = null,
+                                        badgeColor = PassengerDarkColors.Emerald,
                                         fare = fare,
-                                        icon = Icons.Default.TwoWheeler,
+                                        drawableRes = R.drawable.ic_ride_moto,
                                         selected = uiState.selectedTier == RideTier.MOTO,
                                         onClick = { viewModel.onTierSelected(RideTier.MOTO) },
+                                    )
+                                }
+                            }
+
+                            uiState.taxiPlusFare?.let { fare ->
+                                item(key = "tier_taxi_plus") {
+                                    DarkRideOptionRow(
+                                        title = "Taxi Plus",
+                                        capacity = 4,
+                                        etaText = "$plusEta · 3 min",
+                                        badge = null,
+                                        badgeColor = PassengerDarkColors.Emerald,
+                                        fare = fare,
+                                        drawableRes = R.drawable.ic_ride_taxi_plus,
+                                        selected = uiState.selectedTier == RideTier.TAXI_PLUS,
+                                        onClick = { viewModel.onTierSelected(RideTier.TAXI_PLUS) },
                                     )
                                 }
                             }
@@ -314,7 +328,6 @@ fun SelectServiceScreen(
 
                         HorizontalDivider(color = PassengerDarkColors.Border)
 
-                        // Footer fijo: método de pago + botón principal
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -423,36 +436,39 @@ private fun DarkRideOptionRow(
     capacity: Int,
     etaText: String,
     badge: String?,
+    badgeColor: Color,
     fare: Double,
-    icon: ImageVector,
+    @DrawableRes drawableRes: Int,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = 72.dp)
+            .defaultMinSize(minHeight = 76.dp)
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         color = if (selected) PassengerDarkColors.Card else Color.Transparent,
         border = BorderStroke(
             width = if (selected) 2.dp else 1.dp,
-            color = if (selected) Color.White else PassengerDarkColors.Border,
+            color = if (selected) Color.White else Color.Transparent,
         ),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(
-                imageVector = icon,
+            Image(
+                painter = painterResource(id = drawableRes),
                 contentDescription = title,
-                tint = Color.White,
-                modifier = Modifier.size(32.dp),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(58.dp)
+                    .clip(RoundedCornerShape(12.dp)),
             )
 
             Column(
@@ -465,7 +481,7 @@ private fun DarkRideOptionRow(
                 ) {
                     Text(
                         text = title,
-                        fontSize = 16.sp,
+                        fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
                     )
@@ -487,7 +503,7 @@ private fun DarkRideOptionRow(
                     color = PassengerDarkColors.TextMuted,
                 )
                 if (badge != null) {
-                    Surface(shape = RoundedCornerShape(6.dp), color = PassengerDarkColors.Emerald) {
+                    Surface(shape = RoundedCornerShape(6.dp), color = badgeColor) {
                         Row(
                             modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -508,4 +524,9 @@ private fun DarkRideOptionRow(
             )
         }
     }
+}
+
+private fun formatArrivalClock(minutesFromNow: Int): String {
+    val target = Date(System.currentTimeMillis() + minutesFromNow * 60_000L)
+    return SimpleDateFormat("h:mm a", Locale("es", "EC")).format(target)
 }

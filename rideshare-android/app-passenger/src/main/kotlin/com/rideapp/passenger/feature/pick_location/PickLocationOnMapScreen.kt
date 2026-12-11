@@ -93,10 +93,11 @@ fun PickLocationOnMapScreen(
             .fillMaxSize()
             .background(PassengerDarkColors.Background),
     ) {
-        // Mapa instanciado SOLO en esta pantalla y liberado al salir
+        // Mapa instanciado SOLO en esta pantalla y liberado al salir (estilo oscuro)
         RideAppMap(
             modifier = Modifier.fillMaxSize(),
             cameraPositionState = cameraPositionState,
+            darkStyle = true,
         )
 
         // Pin central fijo con sombra
