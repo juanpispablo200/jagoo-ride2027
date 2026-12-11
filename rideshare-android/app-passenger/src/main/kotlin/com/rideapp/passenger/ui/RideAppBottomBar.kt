@@ -14,10 +14,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.sp
 enum class PassengerTab(val label: String, val icon: ImageVector) {
     HOME("Inicio", Icons.Default.Home),
     OPTIONS("Opciones", Icons.Default.GridView),
-    ACTIVITY("Actividad", Icons.Default.ReceiptLong),
+    ACTIVITY("Actividad", Icons.AutoMirrored.Filled.ReceiptLong),
     ACCOUNT("Cuenta", Icons.Default.Person),
 }
 
@@ -58,7 +58,7 @@ fun RideAppBottomBar(
                 .fillMaxWidth()
                 .widthIn(max = 480.dp),
             shape = RoundedCornerShape(32.dp),
-            color = Color(0xF21A1A1A),
+            color = Color(0xF50A2416),
             border = BorderStroke(1.dp, PassengerDarkColors.Border),
             shadowElevation = 12.dp,
         ) {
@@ -73,7 +73,7 @@ fun RideAppBottomBar(
                     val selected = tab == selectedTab
                     Surface(
                         shape = RoundedCornerShape(24.dp),
-                        color = if (selected) Color(0xFF2C2C2C) else Color.Transparent,
+                        color = if (selected) PassengerDarkColors.CardAlt else Color.Transparent,
                         modifier = Modifier
                             .weight(1f)
                             .defaultMinSize(minHeight = 48.dp)
@@ -91,7 +91,7 @@ fun RideAppBottomBar(
                             Icon(
                                 imageVector = tab.icon,
                                 contentDescription = tab.label,
-                                tint = if (selected) Color.White else Color(0xFF8E8E8E),
+                                tint = if (selected) PassengerDarkColors.BrandYellow else PassengerDarkColors.TextMuted,
                                 modifier = Modifier.size(22.dp),
                             )
                             Text(
@@ -99,7 +99,7 @@ fun RideAppBottomBar(
                                 fontSize = 11.sp,
                                 lineHeight = 13.sp,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (selected) Color.White else Color(0xFF8E8E8E),
+                                color = if (selected) PassengerDarkColors.BrandYellow else PassengerDarkColors.TextMuted,
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis,

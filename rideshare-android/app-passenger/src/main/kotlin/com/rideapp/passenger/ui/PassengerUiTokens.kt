@@ -10,26 +10,33 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Tokens visuales oscuros y utilidades responsive compartidas por app-passenger.
+ * Tokens de Modo Oscuro Jagoo Ride (derivados de JagooGreen #0B5D2E / #063D1E + JagooYellow #FFD600).
  */
 object PassengerDarkColors {
-    val Background = Color(0xFF111111)
-    val BannerBg = Color(0xFF0A0A0A)
-    val Sheet = Color(0xFF141414)
-    val Card = Color(0xFF1C1C1C)
-    val CardAlt = Color(0xFF262626)
-    val Border = Color(0xFF2E2E2E)
-    val TextPrimary = Color.White
-    val TextMuted = Color(0xFFA3A3A3)
-    val Emerald = Color(0xFF16A34A)
-    val EmeraldBright = Color(0xFF22C55E)
-    val EmeraldTint = Color(0xFF143521)
-    val BlueDot = Color(0xFF3B82F6)
-    val ErrorText = Color(0xFFFCA5A5)
-    val ErrorBg = Color(0xFF3A1616)
-    val Danger = Color(0xFFEF4444)
-    val CashBadgeBg = Color(0xFFD9F99D)
-    val CashBadgeTint = Color(0xFF14532D)
+    val Background = Color(0xFF06180E)      // Verde noche profundo (en vez de negro puro)
+    val BannerBg = Color(0xFF04120A)        // Base ultra profunda para cabeceras
+    val Sheet = Color(0xFF0A2416)           // Hojas modales y bottom sheets
+    val Card = Color(0xFF0E321F)            // Tarjetas principales
+    val CardAlt = Color(0xFF14422A)         // Contenedores elevados, chips e íconos
+    val Border = Color(0xFF1F5438)          // Bordes sutiles verde institucional
+
+    val TextPrimary = Color(0xFFF2FBF5)     // Blanco menta ultra legible
+    val TextMuted = Color(0xFF9FC0AD)       // Secundario armónico sobre verde bosque
+
+    val BrandYellow = Color(0xFFFFD600)     // JagooYellow — CTA principal y acento de marca
+    val OnBrandYellow = Color(0xFF1C211E)   // JagooTextPrimary sobre amarillo
+    val BrandGreen = Color(0xFF0B5D2E)      // JagooGreen institucional
+
+    val Emerald = Color(0xFF0B5D2E)         // JagooGreen
+    val EmeraldBright = Color(0xFF00C853)   // JagooOnline
+    val EmeraldTint = Color(0xFF0D3B22)     // Superficie positiva oscura
+    val BlueDot = Color(0xFFFFD600)         // Acento amarillo Jagoo para punto/barra activa
+
+    val ErrorText = Color(0xFFFFB4AB)
+    val ErrorBg = Color(0xFF3E1414)
+    val Danger = Color(0xFFD32F2F)          // JagooRed
+    val CashBadgeBg = Color(0xFFFFE082)     // JagooYellowBadge
+    val CashBadgeTint = Color(0xFF063D1E)   // JagooGreenDark
 }
 
 enum class PassengerWidthClass {
@@ -57,11 +64,7 @@ fun rememberHorizontalMargin(): Dp {
     }
 }
 
-/**
- * Limita el ancho máximo en pantallas medianas y tablets manteniendo fillMaxWidth en teléfonos.
- */
 fun Modifier.responsiveMaxWidth(maxWidth: Dp = 640.dp): Modifier =
     this.fillMaxWidth().widthIn(max = maxWidth)
 
-/** Espacio inferior reservado para que el contenido de listas no quede tapado por la barra flotante. */
 val FloatingBottomBarClearance: Dp = 104.dp

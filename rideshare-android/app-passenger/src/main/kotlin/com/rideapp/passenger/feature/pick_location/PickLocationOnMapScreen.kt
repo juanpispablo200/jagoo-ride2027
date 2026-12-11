@@ -110,7 +110,7 @@ fun PickLocationOnMapScreen(
             Icon(
                 imageVector = Icons.Default.LocationOn,
                 contentDescription = "Ubicación seleccionada",
-                tint = PassengerDarkColors.Emerald,
+                tint = PassengerDarkColors.BrandYellow,
                 modifier = Modifier
                     .size(48.dp)
                     .offset(y = pinLift),
@@ -258,8 +258,8 @@ fun PickLocationOnMapScreen(
                         enabled = !uiState.isLoadingAddress,
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.White,
-                            contentColor = PassengerDarkColors.Background,
+                            containerColor = PassengerDarkColors.BrandYellow,
+                            contentColor = PassengerDarkColors.OnBrandYellow,
                             disabledContainerColor = PassengerDarkColors.CardAlt,
                             disabledContentColor = PassengerDarkColors.TextMuted,
                         ),

@@ -183,16 +183,23 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Surface(
-                                shape = CircleShape,
-                                color = PassengerDarkColors.BlueDot,
-                                modifier = Modifier.size(9.dp),
-                            ) {}
                             Text(
-                                text = "Ubicación actual · Loja",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Medium,
+                                text = "Jagoo",
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.ExtraBold,
                                 color = Color.White,
+                            )
+                            Text(
+                                text = ".",
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = PassengerDarkColors.BrandYellow,
+                            )
+                            Text(
+                                text = "Ride · Loja",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = PassengerDarkColors.TextMuted,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -589,7 +596,7 @@ private fun DarkServiceTab(
                 .defaultMinSize(minWidth = 56.dp)
                 .height(3.dp)
                 .background(
-                    color = if (selected) Color.White else Color.Transparent,
+                    color = if (selected) PassengerDarkColors.BrandYellow else Color.Transparent,
                     shape = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp),
                 ),
         )

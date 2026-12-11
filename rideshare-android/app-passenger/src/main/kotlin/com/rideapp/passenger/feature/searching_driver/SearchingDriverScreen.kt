@@ -111,7 +111,7 @@ fun SearchingDriverScreen(
         "taxi_plus" -> "Taxi Plus"
         else -> "Taxi"
     }
-    val paymentLabel = if (uiState.paymentMethod.equals("balance", ignoreCase = true)) "Saldo RideApp" else "Efectivo"
+    val paymentLabel = if (uiState.paymentMethod.equals("balance", ignoreCase = true)) "Saldo Jagoo Ride" else "Efectivo"
     val fareFormatted = uiState.calculatedFare?.let { "\$%.2f".format(it) } ?: "Calculando..."
 
     fun shareTrip() {
@@ -119,7 +119,7 @@ fun SearchingDriverScreen(
             type = "text/plain"
             putExtra(
                 Intent.EXTRA_TEXT,
-                "Solicité un viaje de $vehicleLabel en RideApp (Loja) hacia ${uiState.destinationAddress.ifBlank { "mi destino" }}. Tarifa: $fareFormatted.",
+                "Solicité un viaje de $vehicleLabel en Jagoo Ride (Loja) hacia ${uiState.destinationAddress.ifBlank { "mi destino" }}. Tarifa: $fareFormatted.",
             )
         }
         context.startActivity(Intent.createChooser(intent, "Compartir viaje"))

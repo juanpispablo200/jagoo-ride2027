@@ -284,7 +284,7 @@ fun SelectServiceScreen(
                                         capacity = 4,
                                         etaText = "$taxiEta · 2 min",
                                         badge = "Más rápido",
-                                        badgeColor = Color(0xFF1D4ED8),
+                                        badgeColor = PassengerDarkColors.BrandGreen,
                                         fare = fare,
                                         drawableRes = R.drawable.ic_ride_taxi,
                                         selected = uiState.selectedTier == RideTier.TAXI,
@@ -372,7 +372,7 @@ fun SelectServiceScreen(
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = if (isCash) "Efectivo" else "Saldo RideApp (\$%.2f)".format(uiState.walletBalance),
+                                            text = if (isCash) "Efectivo" else "Saldo Jagoo Ride (\$%.2f)".format(uiState.walletBalance),
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = Color.White,
@@ -398,8 +398,8 @@ fun SelectServiceScreen(
                                 enabled = canConfirm,
                                 shape = RoundedCornerShape(14.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color.White,
-                                    contentColor = PassengerDarkColors.Background,
+                                    containerColor = PassengerDarkColors.BrandYellow,
+                                    contentColor = PassengerDarkColors.OnBrandYellow,
                                     disabledContainerColor = PassengerDarkColors.CardAlt,
                                     disabledContentColor = PassengerDarkColors.TextMuted,
                                 ),
@@ -452,7 +452,7 @@ private fun DarkRideOptionRow(
         color = if (selected) PassengerDarkColors.Card else Color.Transparent,
         border = BorderStroke(
             width = if (selected) 2.dp else 1.dp,
-            color = if (selected) Color.White else Color.Transparent,
+            color = if (selected) PassengerDarkColors.BrandYellow else Color.Transparent,
         ),
     ) {
         Row(

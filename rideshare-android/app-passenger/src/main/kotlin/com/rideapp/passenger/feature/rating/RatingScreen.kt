@@ -270,8 +270,8 @@ fun RatingScreen(
                     .defaultMinSize(minHeight = 52.dp),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,
-                    contentColor = PassengerDarkColors.Background,
+                    containerColor = PassengerDarkColors.BrandYellow,
+                    contentColor = PassengerDarkColors.OnBrandYellow,
                     disabledContainerColor = PassengerDarkColors.CardAlt,
                     disabledContentColor = PassengerDarkColors.TextMuted,
                 ),
