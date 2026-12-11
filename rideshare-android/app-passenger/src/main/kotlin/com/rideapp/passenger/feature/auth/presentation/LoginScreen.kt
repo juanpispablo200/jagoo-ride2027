@@ -2,6 +2,7 @@ package com.rideapp.passenger.feature.auth.presentation
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +54,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -67,6 +70,7 @@ import com.rideapp.core.ui.components.ErrorMessage
 import com.rideapp.core.ui.components.LoadingOverlay
 import com.rideapp.core.ui.validateEmail
 import com.rideapp.core.ui.validatePassword
+import com.rideapp.passenger.R
 
 private val JagooGreen = Color(0xFF0B5D2E)
 private val JagooGreenLight = Color(0xFF13723C)
@@ -249,20 +253,14 @@ fun LoginScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = Color.White,
-                                modifier = Modifier.size(44.dp),
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Default.DirectionsCar,
-                                        contentDescription = "Jagoo Ride",
-                                        tint = JagooGreen,
-                                        modifier = Modifier.size(24.dp),
-                                    )
-                                }
-                            }
+                            Image(
+                                painter = painterResource(id = R.drawable.jagoo_logo_full),
+                                contentDescription = "Jagoo Ride",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(50.dp)
+                                    .clip(RoundedCornerShape(14.dp)),
+                            )
                             Text(
                                 text = "Jagoo Ride",
                                 fontSize = 22.sp,

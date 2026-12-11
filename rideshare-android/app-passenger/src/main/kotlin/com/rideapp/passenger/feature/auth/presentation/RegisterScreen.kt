@@ -1,6 +1,7 @@
 package com.rideapp.passenger.feature.auth.presentation
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +25,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
@@ -48,6 +48,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -67,6 +69,7 @@ import com.rideapp.core.ui.validateEmail
 import com.rideapp.core.ui.validateFullName
 import com.rideapp.core.ui.validatePassword
 import com.rideapp.core.ui.validatePhone
+import com.rideapp.passenger.R
 
 private val RegGreen = Color(0xFF0B5D2E)
 private val RegYellow = Color(0xFFFFD600)
@@ -163,22 +166,16 @@ fun RegisterScreen(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = RegGreen,
-                        modifier = Modifier.size(36.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.DirectionsCar,
-                                contentDescription = "Jagoo Ride",
-                                tint = RegYellow,
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                    }
+                    Image(
+                        painter = painterResource(id = R.drawable.jagoo_logo_full),
+                        contentDescription = "Jagoo Ride",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp)),
+                    )
                     Text(
                         text = "Jagoo Ride",
                         fontSize = 18.sp,

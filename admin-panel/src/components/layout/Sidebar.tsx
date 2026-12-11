@@ -44,9 +44,11 @@ export default function Sidebar() {
         className="flex h-16 items-center justify-between border-b border-[#EEF2EF] px-5 transition-opacity hover:opacity-90"
       >
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B5D2E] text-[#FFD600] shadow-xs">
-            <CarFront className="h-5 w-5" />
-          </div>
+          <img
+            src="/jagoo-logo.png"
+            alt="Jagoo Ride"
+            className="h-10 w-10 rounded-xl object-cover shadow-xs"
+          />
           <div className="leading-tight">
             <span className="block text-[15px] font-bold tracking-tight text-[#111C18]">
               Jagoo Ride
@@ -57,7 +59,7 @@ export default function Sidebar() {
           </div>
         </div>
         <span className="rounded-md bg-[#FFF8D6] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#0B5D2E]">
-          LOJA
+          ADMIN
         </span>
       </Link>
 

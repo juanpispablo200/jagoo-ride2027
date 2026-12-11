@@ -10,9 +10,16 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="w-full max-w-md px-4">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-primary">RideApp</h1>
-          <p className="mt-2 text-muted-foreground">Panel de Administración</p>
+        <div className="mb-8 flex flex-col items-center text-center">
+          <img
+            src="/jagoo-logo.png"
+            alt="Jagoo Ride"
+            className="h-24 w-24 rounded-2xl shadow-md"
+          />
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#111C18]">
+            Jagoo Ride
+          </h1>
+          <p className="mt-1 text-sm text-[#64746C]">Panel de Administración</p>
         </div>
 
         {noAdminError && (
