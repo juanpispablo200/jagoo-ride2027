@@ -15,10 +15,12 @@ import com.rideapp.passenger.feature.auth.presentation.RegisterScreen
 import com.rideapp.passenger.feature.auth.presentation.WelcomeScreen
 import com.rideapp.passenger.feature.chat.ChatScreen
 import com.rideapp.passenger.feature.confirm_pickup.ConfirmPickupScreen
+import com.rideapp.passenger.feature.help.HelpCenterScreen
 import com.rideapp.passenger.feature.home.HomeScreen
 import com.rideapp.passenger.feature.pick_location.PickLocationOnMapScreen
 import com.rideapp.passenger.feature.profile.ProfileScreen
 import com.rideapp.passenger.feature.rating.RatingScreen
+import com.rideapp.passenger.feature.safety.SafetyCenterScreen
 import com.rideapp.passenger.feature.search_destination.SearchDestinationScreen
 import com.rideapp.passenger.feature.searching_driver.SearchingDriverScreen
 import com.rideapp.passenger.feature.select_service.SelectServiceScreen
@@ -47,6 +49,8 @@ private object Routes {
     const val TOP_UP_REQUEST = "top_up_request"
     const val TRIP_HISTORY = "trip_history"
     const val PROFILE = "profile"
+    const val SAFETY_CENTER = "safety_center"
+    const val HELP_CENTER = "help_center"
     const val CHAT = "chat/{tripId}"
 }
 
@@ -422,6 +426,9 @@ fun PassengerNavGraph(
                 onRepeatTrip = { destinationAddress ->
                     navController.navigate(searchDestinationRoute(presetDestination = destinationAddress))
                 },
+                onRequestTrip = {
+                    navController.navigate(searchDestinationRoute())
+                },
                 onSelectTab = navigateToTab,
             )
         }
@@ -433,12 +440,34 @@ fun PassengerNavGraph(
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateToWallet = { navController.navigate(Routes.WALLET) },
                 onNavigateToHistory = { navigateToTab(PassengerTab.ACTIVITY) },
+                onNavigateToSafety = { navController.navigate(Routes.SAFETY_CENTER) },
+                onNavigateToHelp = { navController.navigate(Routes.HELP_CENTER) },
                 onSignedOut = {
                     navController.navigate(Routes.WELCOME) {
                         popUpTo(0) { inclusive = true }
                     }
                 },
                 onSelectTab = navigateToTab,
+            )
+        }
+
+        // ── Centro de seguridad ───────────────────────────────────────────────
+
+        composable(Routes.SAFETY_CENTER) {
+            SafetyCenterScreen(
+                onNavigateBack = { navController.popBackStack() },
+            )
+        }
+
+        // ── Centro de ayuda ───────────────────────────────────────────────────
+
+        composable(Routes.HELP_CENTER) {
+            HelpCenterScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onViewAllTrips = {
+                    navController.popBackStack()
+                    navigateToTab(PassengerTab.ACTIVITY)
+                },
             )
         }
 

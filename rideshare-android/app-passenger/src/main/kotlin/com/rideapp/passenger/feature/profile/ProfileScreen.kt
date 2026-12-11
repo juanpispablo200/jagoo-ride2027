@@ -1,7 +1,5 @@
 package com.rideapp.passenger.feature.profile
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,17 +21,21 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.CardGiftcard
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.HelpOutline
-import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PersonAddAlt1
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -53,7 +55,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -70,18 +71,16 @@ fun ProfileScreen(
     onNavigateBack: () -> Unit,
     onNavigateToWallet: () -> Unit,
     onNavigateToHistory: () -> Unit,
+    onNavigateToSafety: () -> Unit,
+    onNavigateToHelp: () -> Unit,
     onSignedOut: () -> Unit,
     onSelectTab: (PassengerTab) -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val context = LocalContext.current
     val horizontalMargin = rememberHorizontalMargin()
 
-    var showReportDialog by remember { mutableStateOf(false) }
     var showEditDialog by remember { mutableStateOf(false) }
-    var showSafetyDialog by remember { mutableStateOf(false) }
-    var reportDescription by remember { mutableStateOf("") }
 
     LaunchedEffect(uiState.signedOut) {
         if (uiState.signedOut) onSignedOut()
@@ -165,18 +164,18 @@ fun ProfileScreen(
                 }
             }
 
-            // Grilla 2x2 adaptable
+            // Grilla 2x2 de accesos reales
             item(key = "profile_grid") {
                 Column(
                     modifier = Modifier.responsiveMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        DarkAccountTile("Ayuda", Icons.Default.HelpOutline, { showReportDialog = true }, Modifier.weight(1f))
+                        DarkAccountTile("Ayuda", Icons.AutoMirrored.Filled.HelpOutline, onNavigateToHelp, Modifier.weight(1f))
                         DarkAccountTile("Billetera", Icons.Default.AccountBalanceWallet, onNavigateToWallet, Modifier.weight(1f))
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        DarkAccountTile("Seguridad", Icons.Default.Security, { showSafetyDialog = true }, Modifier.weight(1f))
+                        DarkAccountTile("Seguridad", Icons.Default.Security, onNavigateToSafety, Modifier.weight(1f))
                         DarkAccountTile("Editar datos", Icons.Default.Edit, { showEditDialog = true }, Modifier.weight(1f))
                     }
                 }
@@ -201,13 +200,19 @@ fun ProfileScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = "Saldo RideApp",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White,
-                            modifier = Modifier.weight(1f),
-                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Saldo RideApp",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White,
+                            )
+                            Text(
+                                text = "Toca para ver movimientos o recargar",
+                                fontSize = 12.sp,
+                                color = PassengerDarkColors.TextMuted,
+                            )
+                        }
                         Text(
                             text = "\$%.2f".format(uiState.walletBalance),
                             fontSize = 22.sp,
@@ -218,44 +223,41 @@ fun ProfileScreen(
                 }
             }
 
-            // Tarjeta Recarga tu saldo
-            item(key = "profile_topup_promo") {
+            // Lista limpia de configuración real (sin opciones falsas)
+            item(key = "profile_menu_list") {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = PassengerDarkColors.Card,
                     border = BorderStroke(1.dp, PassengerDarkColors.Border),
-                    modifier = Modifier
-                        .responsiveMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable(onClick = onNavigateToWallet),
+                    modifier = Modifier.responsiveMaxWidth(),
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(18.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Recarga tu saldo",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = "Paga tus viajes de Taxi y Moto en Loja sin efectivo.",
-                                fontSize = 12.sp,
-                                color = PassengerDarkColors.TextMuted,
-                            )
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Icon(
-                            imageVector = Icons.Default.CardGiftcard,
-                            contentDescription = null,
-                            tint = PassengerDarkColors.EmeraldBright,
-                            modifier = Modifier.size(34.dp),
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        AccountMenuRow(
+                            icon = Icons.Default.Settings,
+                            title = "Configuración",
+                            subtitle = "Actualiza tu nombre y teléfono",
+                            onClick = { showEditDialog = true },
+                        )
+                        HorizontalDivider(color = PassengerDarkColors.Border, modifier = Modifier.padding(horizontal = 16.dp))
+                        AccountMenuRow(
+                            icon = Icons.Default.PersonAddAlt1,
+                            title = "Contactos de emergencia y PIN",
+                            subtitle = "Gestiona tu seguridad en cada viaje",
+                            onClick = onNavigateToSafety,
+                        )
+                        HorizontalDivider(color = PassengerDarkColors.Border, modifier = Modifier.padding(horizontal = 16.dp))
+                        AccountMenuRow(
+                            icon = Icons.AutoMirrored.Filled.HelpOutline,
+                            title = "Centro de ayuda",
+                            subtitle = "Reporta un problema con un viaje o tu cuenta",
+                            onClick = onNavigateToHelp,
+                        )
+                        HorizontalDivider(color = PassengerDarkColors.Border, modifier = Modifier.padding(horizontal = 16.dp))
+                        AccountMenuRow(
+                            icon = Icons.Default.History,
+                            title = "Historial de viajes",
+                            subtitle = "Consulta tus recorridos anteriores",
+                            onClick = onNavigateToHistory,
                         )
                     }
                 }
@@ -296,7 +298,7 @@ fun ProfileScreen(
                         .responsiveMaxWidth()
                         .defaultMinSize(minHeight = 52.dp),
                 ) {
-                    Icon(Icons.Default.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Cerrar sesión", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                 }
@@ -367,70 +369,6 @@ fun ProfileScreen(
             },
         )
     }
-
-    if (showReportDialog) {
-        AlertDialog(
-            onDismissRequest = { showReportDialog = false },
-            containerColor = PassengerDarkColors.Card,
-            titleContentColor = Color.White,
-            textContentColor = Color.White,
-            title = { Text("Ayuda y reportes", fontWeight = FontWeight.Bold) },
-            text = {
-                OutlinedTextField(
-                    value = reportDescription,
-                    onValueChange = { reportDescription = it },
-                    label = { Text("Describe tu problema (mín. 10 caracteres)") },
-                    minLines = 3,
-                    colors = darkFieldColors,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-            confirmButton = {
-                Button(
-                    enabled = !uiState.isSubmittingReport && reportDescription.trim().length >= 10,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.White,
-                        contentColor = PassengerDarkColors.Background,
-                    ),
-                    onClick = {
-                        viewModel.submitReport(type = "other", description = reportDescription)
-                        reportDescription = ""
-                        showReportDialog = false
-                    },
-                ) { Text("Enviar", fontWeight = FontWeight.Bold) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showReportDialog = false }) {
-                    Text("Cancelar", color = PassengerDarkColors.TextMuted)
-                }
-            },
-        )
-    }
-
-    if (showSafetyDialog) {
-        AlertDialog(
-            onDismissRequest = { showSafetyDialog = false },
-            containerColor = PassengerDarkColors.Card,
-            titleContentColor = Color.White,
-            textContentColor = PassengerDarkColors.TextMuted,
-            title = { Text("Centro de seguridad", fontWeight = FontWeight.Bold) },
-            text = { Text("En caso de emergencia durante un viaje en Loja puedes llamar directo al ECU 911.") },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showSafetyDialog = false
-                        context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:911")))
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDC2626)),
-                ) { Text("Llamar al 911", color = Color.White, fontWeight = FontWeight.Bold) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showSafetyDialog = false }) {
-                    Text("Cerrar", color = PassengerDarkColors.TextMuted)
-                }
-            },
-        )
-    }
 }
 
 @Composable
@@ -464,5 +402,30 @@ private fun DarkAccountTile(
                 color = Color.White,
             )
         }
+    }
+}
+
+@Composable
+private fun AccountMenuRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 64.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+            Text(subtitle, fontSize = 12.sp, color = PassengerDarkColors.TextMuted)
+        }
+        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = PassengerDarkColors.TextMuted)
     }
 }
