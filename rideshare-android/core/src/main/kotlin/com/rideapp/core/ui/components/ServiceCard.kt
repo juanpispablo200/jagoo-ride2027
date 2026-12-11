@@ -67,7 +67,7 @@ fun ServiceCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = when (vehicleType) {
-                            VehicleType.TAXI -> Icons.Filled.DirectionsCar
+                            VehicleType.TAXI, VehicleType.TAXI_PLUS -> Icons.Filled.DirectionsCar
                             VehicleType.MOTO -> Icons.Filled.TwoWheeler
                         },
                         contentDescription = null,
@@ -80,6 +80,7 @@ fun ServiceCard(
                         Text(
                             text = when (vehicleType) {
                                 VehicleType.TAXI -> "Taxi"
+                                VehicleType.TAXI_PLUS -> "Taxi Plus"
                                 VehicleType.MOTO -> "Moto"
                             },
                             style = MaterialTheme.typography.titleMedium,

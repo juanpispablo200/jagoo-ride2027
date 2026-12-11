@@ -10,7 +10,7 @@ enum class RideTier(
     val vehicleType: VehicleType,
 ) {
     TAXI("Taxi", 4, VehicleType.TAXI),
-    TAXI_PLUS("Taxi Plus", 4, VehicleType.TAXI),
+    TAXI_PLUS("Taxi Plus", 4, VehicleType.TAXI_PLUS),
     MOTO("Moto", 1, VehicleType.MOTO),
 }
 

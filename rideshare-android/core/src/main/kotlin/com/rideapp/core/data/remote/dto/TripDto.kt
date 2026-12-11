@@ -33,6 +33,7 @@ data class TripDto(
         driverId = driverId,
         vehicleType = when (vehicleType.lowercase()) {
             "moto" -> VehicleType.MOTO
+            "taxi_plus" -> VehicleType.TAXI_PLUS
             else -> VehicleType.TAXI
         },
         status = TripStatus.fromString(status),

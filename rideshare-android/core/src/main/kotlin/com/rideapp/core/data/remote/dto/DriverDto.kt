@@ -26,6 +26,7 @@ data class DriverDto(
         profileId = profileId,
         vehicleType = when (vehicleType.lowercase()) {
             "moto" -> VehicleType.MOTO
+            "taxi_plus" -> VehicleType.TAXI_PLUS
             else -> VehicleType.TAXI
         },
         status = when (status.lowercase()) {

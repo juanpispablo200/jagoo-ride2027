@@ -18,6 +18,7 @@ data class FareConfigDto(
     fun toFareConfig(): FareConfig = FareConfig(
         vehicleType = when (vehicleType.lowercase()) {
             "moto" -> VehicleType.MOTO
+            "taxi_plus" -> VehicleType.TAXI_PLUS
             else -> VehicleType.TAXI
         },
         baseFare = baseFare,

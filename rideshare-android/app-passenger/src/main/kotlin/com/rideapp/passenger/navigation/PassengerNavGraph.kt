@@ -351,6 +351,9 @@ fun PassengerNavGraph(
                         popUpTo(Routes.HOME) { inclusive = true }
                     }
                 },
+                onNavigateToSafety = {
+                    navController.navigate(Routes.SAFETY_CENTER)
+                },
             )
         }
 

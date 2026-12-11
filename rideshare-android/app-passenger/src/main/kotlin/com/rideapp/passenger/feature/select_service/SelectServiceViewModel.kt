@@ -120,7 +120,9 @@ class SelectServiceViewModel @Inject constructor(
                 .getOrNull()
                 ?: roundCurrency(max(2.00, 1.00 + distanceKm * 0.50 + durationMin * 0.08))
 
-            val taxiPlusFare = roundCurrency(taxiFare * 1.22)
+            val taxiPlusFare = calculateFareUseCase(VehicleType.TAXI_PLUS, distanceKm, durationMin)
+                .getOrNull()
+                ?: roundCurrency(max(3.50, 2.00 + distanceKm * 0.85 + durationMin * 0.15))
 
             _uiState.update {
                 it.copy(

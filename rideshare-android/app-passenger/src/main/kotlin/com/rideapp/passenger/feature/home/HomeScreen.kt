@@ -217,13 +217,13 @@ fun HomeScreen(
                     ) {
                         DarkServiceTab(
                             label = "Viajes",
-                            icon = Icons.Default.DirectionsCar,
+                            drawableRes = R.drawable.ic_ride_taxi,
                             selected = selectedService == "taxi",
                             onClick = { selectedService = "taxi" },
                         )
                         DarkServiceTab(
                             label = "Moto",
-                            icon = Icons.Default.TwoWheeler,
+                            drawableRes = R.drawable.ic_ride_moto,
                             selected = selectedService == "moto",
                             onClick = { selectedService = "moto" },
                         )
@@ -550,7 +550,7 @@ private fun ForYouIconCircle(
 @Composable
 private fun DarkServiceTab(
     label: String,
-    icon: ImageVector,
+    @DrawableRes drawableRes: Int,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
@@ -565,14 +565,16 @@ private fun DarkServiceTab(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(vertical = 8.dp),
         ) {
-            Icon(
-                imageVector = icon,
+            Image(
+                painter = painterResource(id = drawableRes),
                 contentDescription = label,
-                tint = if (selected) Color.White else PassengerDarkColors.TextMuted,
-                modifier = Modifier.size(20.dp),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(26.dp)
+                    .clip(RoundedCornerShape(6.dp)),
             )
             Text(
                 text = label,
