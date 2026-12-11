@@ -7,6 +7,8 @@ import com.rideapp.core.domain.model.TripStatus
 import com.rideapp.core.domain.usecase.trip.CancelTripUseCase
 import com.rideapp.core.domain.usecase.trip.ObserveTripStatusUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +19,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import javax.inject.Inject
 
 sealed class SearchingDriverNavEvent {
@@ -28,7 +34,8 @@ sealed class SearchingDriverNavEvent {
 class SearchingDriverViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val observeTripStatusUseCase: ObserveTripStatusUseCase,
-    private val cancelTripUseCase: CancelTripUseCase
+    private val cancelTripUseCase: CancelTripUseCase,
+    private val supabase: SupabaseClient,
 ) : ViewModel() {
 
     private val tripId: String = savedStateHandle.get<String>("tripId") ?: ""
@@ -40,7 +47,30 @@ class SearchingDriverViewModel @Inject constructor(
     val navEvent: SharedFlow<SearchingDriverNavEvent> = _navEvent.asSharedFlow()
 
     init {
+        loadTripDetails()
         observeTripStatus()
+    }
+
+    private fun loadTripDetails() {
+        if (tripId.isBlank()) return
+        viewModelScope.launch {
+            runCatching {
+                val trip = supabase.postgrest["trips"]
+                    .select { filter { eq("id", tripId) } }
+                    .decodeSingle<JsonObject>()
+                _uiState.update {
+                    it.copy(
+                        calculatedFare = trip["calculated_fare"]?.jsonPrimitive?.doubleOrNull,
+                        paymentMethod = trip["payment_method"]?.jsonPrimitive?.contentOrNull ?: "cash",
+                        vehicleType = trip["vehicle_type"]?.jsonPrimitive?.contentOrNull ?: "taxi",
+                        originAddress = trip["origin_address"]?.jsonPrimitive?.contentOrNull ?: "",
+                        destinationAddress = trip["destination_address"]?.jsonPrimitive?.contentOrNull ?: "",
+                        originLat = trip["origin_lat"]?.jsonPrimitive?.doubleOrNull ?: -3.9985,
+                        originLng = trip["origin_lng"]?.jsonPrimitive?.doubleOrNull ?: -79.2047,
+                    )
+                }
+            }
+        }
     }
 
     private fun observeTripStatus() {
@@ -55,14 +85,13 @@ class SearchingDriverViewModel @Inject constructor(
                             TripStatus.CANCELLED -> {
                                 _navEvent.emit(SearchingDriverNavEvent.GoToHome)
                             }
-                            else -> { /* Sin cambio de navegación */ }
+                            else -> {}
                         }
                     }
                 }
             }.onFailure { e ->
                 when (e) {
                     is TimeoutCancellationException -> {
-                        // Timeout de 2 minutos: cancelar el viaje
                         cancelTripUseCase(tripId)
                         _uiState.update { it.copy(timedOut = true) }
                     }
