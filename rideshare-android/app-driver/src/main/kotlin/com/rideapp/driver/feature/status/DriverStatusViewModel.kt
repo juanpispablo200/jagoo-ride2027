@@ -11,6 +11,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -28,8 +29,15 @@ import javax.inject.Inject
 data class DriverStatusUiState(
     val isOnline: Boolean = false,
     val driverName: String = "",
+    val vehicleType: String = "taxi",
     val driverId: String = "",
     val earningsToday: Double = 0.0,
+    val dailyGoal: Double = 20.0,
+    val tripsToday: Int = 0,
+    val distanceKmToday: Double = 0.0,
+    val onlineMinutes: Int = 0,
+    val currentLat: Double = -3.9985,
+    val currentLng: Double = -79.2047,
     val isLoading: Boolean = false,
     val error: String? = null,
 )
@@ -45,6 +53,18 @@ class DriverStatusViewModel @Inject constructor(
 
     init {
         loadDriverData()
+        startOnlineClock()
+    }
+
+    private fun startOnlineClock() {
+        viewModelScope.launch {
+            while (true) {
+                delay(60_000L)
+                if (_uiState.value.isOnline) {
+                    _uiState.update { it.copy(onlineMinutes = it.onlineMinutes + 1) }
+                }
+            }
+        }
     }
 
     fun refresh() = loadDriverData()
@@ -66,9 +86,11 @@ class DriverStatusViewModel @Inject constructor(
 
                 val driverId = driver["id"]?.jsonPrimitive?.contentOrNull ?: ""
                 val isOnline = driver["is_online"]?.jsonPrimitive?.booleanOrNull ?: false
+                val vehicleType = driver["vehicle_type"]?.jsonPrimitive?.contentOrNull ?: "taxi"
+                val currentLat = driver["current_lat"]?.jsonPrimitive?.doubleOrNull ?: -3.9985
+                val currentLng = driver["current_lng"]?.jsonPrimitive?.doubleOrNull ?: -79.2047
                 val driverName = profile["full_name"]?.jsonPrimitive?.contentOrNull ?: ""
 
-                // Calcular ganancias del día
                 val today = java.time.LocalDate.now().toString()
                 val walletResult = runCatching {
                     client.postgrest["wallets"]
@@ -90,7 +112,23 @@ class DriverStatusViewModel @Inject constructor(
                     }.getOrDefault(0.0)
                 } else 0.0
 
-                // Actualizar FCM token sin bloquear si Firebase no está configurado
+                val todayTripsList = if (driverId.isNotEmpty()) {
+                    runCatching {
+                        client.postgrest["trips"].select {
+                            filter {
+                                eq("driver_id", driverId)
+                                eq("status", "completed")
+                                gte("completed_at", "${today}T00:00:00Z")
+                            }
+                        }.decodeList<JsonObject>()
+                    }.getOrDefault(emptyList())
+                } else emptyList()
+
+                val tripsToday = todayTripsList.size
+                val distanceToday = todayTripsList.sumOf {
+                    it["estimated_distance_km"]?.jsonPrimitive?.doubleOrNull ?: 0.0
+                }
+
                 runCatching {
                     val fcmToken = FirebaseMessaging.getInstance().token.await()
                     client.postgrest["profiles"].update(
@@ -106,14 +144,19 @@ class DriverStatusViewModel @Inject constructor(
                         isOnline = isOnline,
                         driverId = driverId,
                         driverName = driverName,
+                        vehicleType = vehicleType,
                         earningsToday = earnings,
+                        tripsToday = tripsToday,
+                        distanceKmToday = distanceToday,
+                        currentLat = currentLat,
+                        currentLng = currentLng,
                     )
                 }
             }.onFailure { e ->
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        error = e.message ?: "No se pudieron cargar los datos del conductor"
+                        error = e.message ?: "No se pudieron cargar los datos del conductor",
                     )
                 }
             }
