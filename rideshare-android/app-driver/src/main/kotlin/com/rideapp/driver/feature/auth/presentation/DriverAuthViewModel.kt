@@ -10,6 +10,8 @@ import com.rideapp.core.domain.model.DriverStatus
 import com.rideapp.core.domain.model.User
 import com.rideapp.core.domain.model.UserRole
 import com.rideapp.core.domain.model.VehicleType
+import com.rideapp.core.domain.repository.AuthRepository
+import com.rideapp.core.domain.usecase.auth.ResetPasswordUseCase
 import com.rideapp.core.domain.usecase.auth.SignInUseCase
 import com.rideapp.core.domain.usecase.auth.SignOutUseCase
 import com.rideapp.core.domain.usecase.auth.SignUpDriverUseCase
@@ -18,9 +20,11 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -43,8 +47,20 @@ class DriverAuthViewModel @Inject constructor(
     private val signInUseCase: SignInUseCase,
     private val signUpDriverUseCase: SignUpDriverUseCase,
     private val signOutUseCase: SignOutUseCase,
-    private val supabase: SupabaseClient
+    private val resetPasswordUseCase: ResetPasswordUseCase,
+    private val supabase: SupabaseClient,
+    authRepository: AuthRepository,
 ) : ViewModel() {
+
+    val activeSessionUser: StateFlow<User?> = authRepository.getCurrentUser()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun restoreSessionIfDriver(user: User) {
+        if (user.role != UserRole.DRIVER) return
+        viewModelScope.launch {
+            checkDriverStatus(user)
+        }
+    }
 
     private val _uiState = MutableStateFlow<DriverAuthUiState>(DriverAuthUiState.Idle)
     val uiState: StateFlow<DriverAuthUiState> = _uiState.asStateFlow()
@@ -128,6 +144,22 @@ class DriverAuthViewModel @Inject constructor(
                 is AuthResult.Success -> {
                     _uiState.value = DriverAuthUiState.Success(result.data)
                     _navEvents.send(DriverNavEvent.NavigateToPendingApproval)
+                }
+                is AuthResult.Error -> _uiState.value = DriverAuthUiState.Error(result.message)
+                is AuthResult.Loading -> Unit
+            }
+        }
+    }
+
+    fun resetPassword(email: String) {
+        viewModelScope.launch {
+            _uiState.value = DriverAuthUiState.Loading
+            when (val result = resetPasswordUseCase(email.trim())) {
+                is AuthResult.Success -> {
+                    _uiState.value = DriverAuthUiState.Idle
+                    _navEvents.send(
+                        DriverNavEvent.ShowError("Te enviamos un enlace para restablecer tu contraseña.")
+                    )
                 }
                 is AuthResult.Error -> _uiState.value = DriverAuthUiState.Error(result.message)
                 is AuthResult.Loading -> Unit

@@ -61,7 +61,7 @@ export default function LoginForm() {
 
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
-      .select('role')
+      .select('role, is_active')
       .eq('id', user.id)
       .single()
 
@@ -72,10 +72,10 @@ export default function LoginForm() {
       return
     }
 
-    if (profile?.role !== 'admin') {
+    if (profile?.role !== 'admin' || profile?.is_active === false) {
       await supabase.auth.signOut()
       setLoading(false)
-      setError('No tienes permisos de administrador.')
+      setError('No tienes permisos de administrador activos.')
       return
     }
 
@@ -96,7 +96,7 @@ export default function LoginForm() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@rideapp.com"
+              placeholder="admin@jagooride.com"
               required
               autoComplete="email"
             />

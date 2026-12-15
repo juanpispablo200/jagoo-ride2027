@@ -115,9 +115,6 @@ fun SearchDestinationScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
     val horizontalMargin = rememberHorizontalMargin()
 
-    var scheduleLabel by rememberSaveable { mutableStateOf("Iniciar viaje") }
-    var riderLabel by rememberSaveable { mutableStateOf("Para mí") }
-
     LaunchedEffect(Unit) {
         delay(120)
         runCatching { focusRequester.requestFocus() }
@@ -215,55 +212,7 @@ fun SearchDestinationScreen(
                 )
             }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = horizontalMargin),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = PassengerDarkColors.Card,
-                    border = BorderStroke(1.dp, PassengerDarkColors.Border),
-                    modifier = Modifier
-                        .defaultMinSize(minHeight = 48.dp)
-                        .clip(RoundedCornerShape(24.dp))
-                        .clickable {
-                            scheduleLabel = if (scheduleLabel == "Iniciar viaje") "Más tarde" else "Iniciar viaje"
-                        },
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Icon(Icons.Default.Schedule, contentDescription = null, tint = PassengerDarkColors.TextPrimary, modifier = Modifier.size(16.dp))
-                        Text(scheduleLabel, fontSize = 13.sp, color = PassengerDarkColors.TextPrimary, fontWeight = FontWeight.Medium)
-                    }
-                }
-                Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = PassengerDarkColors.Card,
-                    border = BorderStroke(1.dp, PassengerDarkColors.Border),
-                    modifier = Modifier
-                        .defaultMinSize(minHeight = 48.dp)
-                        .clip(RoundedCornerShape(24.dp))
-                        .clickable {
-                            riderLabel = if (riderLabel == "Para mí") "Para otra persona" else "Para mí"
-                        },
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Icon(Icons.Default.Person, contentDescription = null, tint = PassengerDarkColors.TextPrimary, modifier = Modifier.size(16.dp))
-                        Text(riderLabel, fontSize = 13.sp, color = PassengerDarkColors.TextPrimary, fontWeight = FontWeight.Medium)
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
 
             Surface(
                 modifier = Modifier

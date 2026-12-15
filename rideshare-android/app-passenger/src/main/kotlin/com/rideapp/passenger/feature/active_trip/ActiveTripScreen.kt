@@ -51,6 +51,7 @@ import com.google.maps.android.compose.rememberCameraPositionState
 fun ActiveTripScreen(
     tripId: String,
     onTripCompleted: (driverProfileId: String, driverName: String, driverAvatarUrl: String?) -> Unit,
+    onTripCancelled: () -> Unit = {},
     onNavigateToChat: (tripId: String) -> Unit = {},
     viewModel: ActiveTripViewModel = hiltViewModel(),
 ) {
@@ -61,13 +62,20 @@ fun ActiveTripScreen(
     val event by viewModel.events.collectAsState()
 
     LaunchedEffect(event) {
-        if (event is ActiveTripEvent.TripCompleted) {
-            viewModel.consumeEvent()
-            onTripCompleted(
-                uiState.driverInfo.profileId,
-                uiState.driverInfo.name,
-                uiState.driverInfo.avatarUrl,
-            )
+        when (event) {
+            is ActiveTripEvent.TripCompleted -> {
+                viewModel.consumeEvent()
+                onTripCompleted(
+                    uiState.driverInfo.profileId,
+                    uiState.driverInfo.name,
+                    uiState.driverInfo.avatarUrl,
+                )
+            }
+            is ActiveTripEvent.TripCancelled -> {
+                viewModel.consumeEvent()
+                onTripCancelled()
+            }
+            null -> {}
         }
     }
 
@@ -168,18 +176,17 @@ fun ActiveTripScreen(
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
-                            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                                val rating = uiState.driverInfo.avgRating.toInt()
-                                repeat(5) { star ->
-                                    Text(
-                                        text = if (star < rating) "★" else "☆",
-                                        color = Color(0xFFF59E0B),
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
-                                }
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    text = "(${"%.1f".format(uiState.driverInfo.avgRating)})",
+                                    text = "★",
+                                    color = Color(0xFFF59E0B),
                                     style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Text(
+                                    text = "${"%.1f".format(uiState.driverInfo.avgRating)} / 10",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
@@ -193,10 +200,67 @@ fun ActiveTripScreen(
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            text = if (uiState.driverInfo.vehicleType == "taxi") "Taxi" else "Moto",
+                            text = if (uiState.driverInfo.vehicleType.equals("moto", ignoreCase = true)) "Moto" else "Taxi",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    }
+                }
+
+                // PIN de seguridad de abordaje (desde BD)
+                if (uiState.pinCode.isNotBlank() && (uiState.tripStatus == "accepted" || uiState.tripStatus == "driver_arrived")) {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8D6)),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column {
+                                Text(
+                                    text = "PIN de abordaje",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF0B5D2E),
+                                )
+                                Text(
+                                    text = "Dile este código al conductor al subir",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color(0xFF5A6B60),
+                                )
+                            }
+                            Text(
+                                text = uiState.pinCode,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color(0xFF0B5D2E),
+                            )
+                        }
+                    }
+                }
+
+                uiState.error?.let { err ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = err,
+                            color = Color(0xFFEF4444),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.weight(1f),
+                        )
+                        androidx.compose.material3.TextButton(
+                            onClick = { viewModel.loadTrip(tripId) },
+                        ) {
+                            Text("Reintentar", fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
 
@@ -249,6 +313,48 @@ fun ActiveTripScreen(
                         Icon(Icons.Default.Warning, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(4.dp))
                         Text("SOS")
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            val loc = uiState.driverLocation ?: defaultLocation
+                            val mapsLink = "https://maps.google.com/?q=${loc.latitude},${loc.longitude}"
+                            val shareText = buildString {
+                                append("Estoy en un viaje con Jagoo Ride.\n")
+                                if (uiState.driverInfo.name.isNotBlank()) {
+                                    append("Conductor: ${uiState.driverInfo.name}")
+                                    if (uiState.driverInfo.licensePlate.isNotBlank()) {
+                                        append(" · Placa: ${uiState.driverInfo.licensePlate}")
+                                    }
+                                    append("\n")
+                                }
+                                append("Ubicación en vivo: $mapsLink")
+                            }
+                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, shareText)
+                            }
+                            context.startActivity(Intent.createChooser(shareIntent, "Compartir viaje"))
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text("Compartir viaje")
+                    }
+
+                    if (uiState.tripStatus == "accepted" || uiState.tripStatus == "driver_arrived") {
+                        OutlinedButton(
+                            onClick = { viewModel.cancelActiveTrip("Cancelado por el pasajero en viaje activo") },
+                            enabled = !uiState.isCancelling,
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFEF4444)),
+                        ) {
+                            Text(if (uiState.isCancelling) "Cancelando..." else "Cancelar viaje")
+                        }
                     }
                 }
             }

@@ -13,7 +13,7 @@ import {
 
 const STATUS_CONFIG: Record<TripStatus, { label: string; color: string }> = {
   requested: { label: 'Solicitado', color: 'bg-gray-100 text-gray-700' },
-  accepted: { label: 'Aceptado', color: 'bg-blue-100 text-blue-700' },
+  accepted: { label: 'Aceptado', color: 'bg-[#EDF6F1] text-[#0B5D2E]' },
   driver_arrived: { label: 'Conductor llegó', color: 'bg-orange-100 text-orange-700' },
   in_progress: { label: 'En curso', color: 'bg-green-100 text-green-700' },
   completed: { label: 'Completado', color: 'bg-emerald-100 text-emerald-800' },
@@ -100,7 +100,7 @@ export default function TripsTable({ trips }: TripsTableProps) {
                 <TableCell>
                   <Link
                     href={`/dashboard/trips/${trip.id}`}
-                    className="text-sm text-blue-600 hover:underline"
+                    className="text-sm font-medium text-[#0B5D2E] hover:underline"
                   >
                     Ver detalle
                   </Link>

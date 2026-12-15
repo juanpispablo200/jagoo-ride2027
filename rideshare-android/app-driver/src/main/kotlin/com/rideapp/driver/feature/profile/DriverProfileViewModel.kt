@@ -6,7 +6,9 @@ import com.rideapp.core.domain.model.AuthResult
 import com.rideapp.core.domain.usecase.auth.GetCurrentUserUseCase
 import com.rideapp.core.domain.usecase.auth.SignOutUseCase
 import com.rideapp.core.domain.usecase.report.SubmitReportUseCase
+import com.rideapp.driver.service.LocationBroadcastService
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
@@ -46,6 +48,7 @@ class DriverProfileViewModel @Inject constructor(
     private val signOutUseCase: SignOutUseCase,
     private val submitReportUseCase: SubmitReportUseCase,
     private val supabase: SupabaseClient,
+    @ApplicationContext private val context: android.content.Context,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DriverProfileUiState(isLoading = true))
@@ -133,6 +136,9 @@ class DriverProfileViewModel @Inject constructor(
     fun signOut() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
+            runCatching {
+                context.stopService(android.content.Intent(context, LocationBroadcastService::class.java))
+            }
             // Desconectar conductor antes de cerrar sesión
             runCatching {
                 val uid = supabase.auth.currentUserOrNull()?.id

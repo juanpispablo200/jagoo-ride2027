@@ -439,7 +439,7 @@ private fun DropdownFilterPill(label: String, active: Boolean, onClick: () -> Un
 
 @Composable
 private fun DarkActivityItem(trip: Trip, onRepeatTrip: () -> Unit) {
-    val isTaxi = trip.vehicleType == VehicleType.TAXI
+    val isTaxi = trip.vehicleType != VehicleType.MOTO
     val vehicleLabel = if (isTaxi) "Taxi" else "Moto"
     val fareText = trip.calculatedFare?.let { "\$%.2f".format(it) } ?: "—"
 

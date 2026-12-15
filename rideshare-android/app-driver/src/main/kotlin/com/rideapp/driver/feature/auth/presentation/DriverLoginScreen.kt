@@ -63,6 +63,8 @@ fun DriverLoginScreen(
     var emailError by rememberSaveable { mutableStateOf<String?>(null) }
     var passwordError by rememberSaveable { mutableStateOf<String?>(null) }
     var globalError by rememberSaveable { mutableStateOf<String?>(null) }
+    var showForgotDialog by rememberSaveable { mutableStateOf(false) }
+    var forgotEmail by rememberSaveable { mutableStateOf("") }
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isLoading = uiState is DriverAuthUiState.Loading
@@ -182,7 +184,21 @@ fun DriverLoginScreen(
                 },
             )
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(10.dp))
+
+            TextButton(
+                onClick = {
+                    forgotEmail = email
+                    showForgotDialog = true
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = "¿Olvidaste tu contraseña?",
+                    color = TextSecondary,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
 
             TextButton(
                 onClick = onNavigateToRegister,
@@ -194,6 +210,46 @@ fun DriverLoginScreen(
                     fontWeight = FontWeight.SemiBold,
                 )
             }
+        }
+
+        if (showForgotDialog) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { showForgotDialog = false },
+                title = { Text("Restablecer contraseña") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "Ingresa tu correo y te enviaremos un enlace de recuperación.",
+                            fontSize = 13.sp,
+                            color = TextSecondary,
+                        )
+                        RideAppTextField(
+                            value = forgotEmail,
+                            onValueChange = { forgotEmail = it },
+                            label = "Correo electrónico",
+                            keyboardType = KeyboardType.Email,
+                            imeAction = ImeAction.Done,
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            if (validateEmail(forgotEmail) == null) {
+                                showForgotDialog = false
+                                viewModel.resetPassword(forgotEmail)
+                            }
+                        }
+                    ) {
+                        Text("Enviar", color = Primary, fontWeight = FontWeight.Bold)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showForgotDialog = false }) {
+                        Text("Cancelar")
+                    }
+                },
+            )
         }
 
         LoadingOverlay(visible = isLoading)

@@ -92,8 +92,13 @@ fun TripRequestScreen(
         }
     }
 
+    val pickupPosition = LatLng(uiState.originLat, uiState.originLng)
     val cameraState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(LOJA_CENTER, 14.5f)
+        position = CameraPosition.fromLatLngZoom(pickupPosition, 14.5f)
+    }
+
+    LaunchedEffect(uiState.originLat, uiState.originLng) {
+        cameraState.position = CameraPosition.fromLatLngZoom(pickupPosition, 14.5f)
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -108,7 +113,7 @@ fun TripRequestScreen(
             ),
         ) {
             Marker(
-                state = MarkerState(position = LOJA_CENTER),
+                state = MarkerState(position = pickupPosition),
                 title = originAddress.ifBlank { "Punto de recogida" },
             )
         }

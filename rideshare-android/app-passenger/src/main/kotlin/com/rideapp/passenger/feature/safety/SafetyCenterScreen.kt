@@ -93,11 +93,19 @@ fun SafetyCenterScreen(
     var contactPhone by remember { mutableStateOf("") }
 
     fun shareLocationMessage() {
+        viewModel.fetchLastKnownLocation()
+        val lat = uiState.currentLat
+        val lng = uiState.currentLng
+        val mapsLink = if (lat != null && lng != null) {
+            "\nMi ubicación GPS actual: https://maps.google.com/?q=$lat,$lng"
+        } else {
+            ""
+        }
         val shareIntent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(
                 Intent.EXTRA_TEXT,
-                "Estoy viajando con Jagoo Ride en Loja. Si necesitas verificar mi ruta puedes escribirme o llamarme. PIN de seguridad activo: ${if (uiState.pinEnabled) uiState.pinCode else "No activo"}.",
+                "Estoy viajando con Jagoo Ride.$mapsLink\nSi necesitas verificar mi ruta puedes escribirme o llamarme.",
             )
         }
         context.startActivity(Intent.createChooser(shareIntent, "Compartir ubicación del viaje"))

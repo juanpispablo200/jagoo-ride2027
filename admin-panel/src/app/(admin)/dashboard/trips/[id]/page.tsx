@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
+import CancelTripButton from '@/components/trips/CancelTripButton'
 import { Trip, TripStatus } from '@/types/database.types'
 import { ArrowLeft } from 'lucide-react'
 
@@ -47,11 +48,14 @@ export default async function TripDetailPage({ params }: PageProps) {
 
   return (
     <div>
-      <Link href="/dashboard/trips" className="mb-4 flex items-center gap-1 text-sm text-blue-600 hover:underline">
+      <Link href="/dashboard/trips" className="mb-4 flex items-center gap-1 text-sm font-medium text-[#0B5D2E] hover:underline">
         <ArrowLeft className="h-4 w-4" /> Volver a viajes
       </Link>
 
-      <h2 className="mb-6 text-2xl font-bold">Detalle del viaje</h2>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-bold">Detalle del viaje</h2>
+        <CancelTripButton tripId={t.id} status={t.status} />
+      </div>
 
       <div className="grid gap-6 md:grid-cols-2">
         <div className="rounded-lg border bg-white p-6">

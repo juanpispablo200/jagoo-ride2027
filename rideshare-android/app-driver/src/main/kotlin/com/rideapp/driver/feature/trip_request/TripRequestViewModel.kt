@@ -17,12 +17,15 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import javax.inject.Inject
 
 data class TripRequestUiState(
     val tripRequest: TripRequest? = null,
+    val originLat: Double = -3.9985,
+    val originLng: Double = -79.2047,
     val timerProgress: Float = 1f,
     val timerSeconds: Int = 15,
     val isAccepting: Boolean = false,
@@ -69,6 +72,18 @@ class TripRequestViewModel @Inject constructor(
             vehicleType = vehicleTypeEnum,
         )
         _uiState.update { it.copy(tripRequest = request) }
+        viewModelScope.launch {
+            runCatching {
+                val trip = supabaseClientProvider.client.postgrest["trips"]
+                    .select { filter { eq("id", tripId) } }
+                    .decodeSingle<JsonObject>()
+                val lat = trip["origin_lat"]?.jsonPrimitive?.doubleOrNull
+                val lng = trip["origin_lng"]?.jsonPrimitive?.doubleOrNull
+                if (lat != null && lng != null) {
+                    _uiState.update { it.copy(originLat = lat, originLng = lng) }
+                }
+            }
+        }
         startTimer(tripId)
     }
 

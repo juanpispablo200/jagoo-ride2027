@@ -2,8 +2,10 @@ package com.rideapp.passenger.feature.wallet
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rideapp.core.domain.repository.TopUpRepository
 import com.rideapp.core.domain.repository.WalletRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -15,6 +17,7 @@ private const val PAGE_SIZE = 20
 @HiltViewModel
 class WalletViewModel @Inject constructor(
     private val walletRepository: WalletRepository,
+    private val topUpRepository: TopUpRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(WalletUiState())
@@ -25,25 +28,46 @@ class WalletViewModel @Inject constructor(
     }
 
     fun loadWallet() {
-        _uiState.update { it.copy(isLoading = true, error = null, currentOffset = 0, transactions = emptyList()) }
+        _uiState.update { it.copy(isLoading = true, error = null, currentOffset = 0) }
         viewModelScope.launch {
-            val balanceResult = walletRepository.getWalletBalance()
-            val txResult = walletRepository.getTransactions(limit = PAGE_SIZE, offset = 0)
+            val balanceDeferred = async { walletRepository.getWalletBalance() }
+            val txDeferred = async { walletRepository.getTransactions(limit = PAGE_SIZE, offset = 0) }
+            val rechargesDeferred = async { topUpRepository.getMyTopUpRequests() }
+            val notifDeferred = async { topUpRepository.getUnreadWalletNotifications() }
+
+            val balanceResult = balanceDeferred.await()
+            val txResult = txDeferred.await()
+            val rechargesResult = rechargesDeferred.await()
+            val notifResult = notifDeferred.await()
 
             val balance = balanceResult.getOrDefault(0.0)
             val transactions = txResult.getOrDefault(emptyList())
+            val recharges = rechargesResult.getOrDefault(emptyList())
+            val notifications = notifResult.getOrDefault(emptyList())
 
             _uiState.update {
                 it.copy(
                     isLoading = false,
                     balance = balance,
                     transactions = transactions,
+                    recharges = recharges,
+                    notifications = notifications,
                     currentOffset = transactions.size,
                     hasMore = transactions.size == PAGE_SIZE,
                     error = balanceResult.exceptionOrNull()?.message
-                        ?: txResult.exceptionOrNull()?.message,
+                        ?: txResult.exceptionOrNull()?.message
+                        ?: rechargesResult.exceptionOrNull()?.message,
                 )
             }
+        }
+    }
+
+    fun dismissNotification(notificationId: String) {
+        _uiState.update { state ->
+            state.copy(notifications = state.notifications.filterNot { it.id == notificationId })
+        }
+        viewModelScope.launch {
+            topUpRepository.markNotificationRead(notificationId)
         }
     }
 

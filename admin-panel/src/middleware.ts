@@ -46,11 +46,11 @@ export async function middleware(request: NextRequest) {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role')
+    .select('role, is_active')
     .eq('id', user.id)
     .single()
 
-  if (profile?.role !== 'admin') {
+  if (profile?.role !== 'admin' || profile?.is_active === false) {
     return NextResponse.redirect(new URL('/login?error=no_admin', request.url))
   }
 

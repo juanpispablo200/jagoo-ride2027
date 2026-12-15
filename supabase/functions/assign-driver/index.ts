@@ -4,6 +4,23 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 
+const MAX_DISPATCH_MS = 50_000
+const DRIVER_WAIT_MS = 12_000
+const POLL_INTERVAL_MS = 2_000
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+}
+
+function jsonResponse(body: Record<string, unknown>, status: number) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  })
+}
+
 // Obtener un access token de FCM usando Firebase Admin (Deno-compatible)
 async function getFcmAccessToken(serviceAccount: Record<string, string>): Promise<string> {
   const now = Math.floor(Date.now() / 1000)
@@ -19,7 +36,7 @@ async function getFcmAccessToken(serviceAccount: Record<string, string>): Promis
   const pemHeader = '-----BEGIN PRIVATE KEY-----'
   const pemFooter = '-----END PRIVATE KEY-----'
   const pem = serviceAccount.private_key
-  const pemBody = pem.replace(pemHeader, '').replace(pemFooter, '').replace(/\n/g, '')
+  const pemBody = pem.replace(pemHeader, '').replace(pemFooter, '').replace(/\r?\n/g, '')
   const binaryKey = Uint8Array.from(atob(pemBody), c => c.charCodeAt(0))
   const cryptoKey = await crypto.subtle.importKey(
     'pkcs8',
@@ -94,53 +111,69 @@ async function sendFcmNotification(
   }
 }
 
-async function findAndAssignDriver(supabase: ReturnType<typeof createClient>, tripId: string, radiusKm: number): Promise<boolean> {
+async function findAndAssignDriver(
+  supabase: ReturnType<typeof createClient>,
+  tripId: string,
+  radiusKm: number,
+  notifiedDriverIds: Set<string>,
+  deadlineMs: number
+): Promise<'accepted' | 'cancelled' | 'none'> {
+  if (Date.now() >= deadlineMs) return 'none'
+
   // Obtener datos del viaje
   const { data: trip, error: tripError } = await supabase
     .from('trips')
     .select('origin_lat, origin_lng, vehicle_type, calculated_fare, origin_address, destination_address')
     .eq('id', tripId)
     .single()
-  if (tripError || !trip) return false
+  if (tripError || !trip) return 'none'
 
-  // Buscar conductores cercanos
+  // Buscar conductores cercanos excluyendo ya notificados para este viaje
   const { data: drivers, error: driversError } = await supabase.rpc('find_nearby_drivers', {
     lat: trip.origin_lat,
     lng: trip.origin_lng,
     vehicle_type_param: trip.vehicle_type,
     radius_km: radiusKm,
+    result_limit: 3,
+    p_trip_id: tripId,
   })
-  if (driversError || !drivers || drivers.length === 0) return false
+  if (driversError || !drivers || drivers.length === 0) return 'none'
 
-  // Sin la variable de entorno no se pueden enviar notificaciones FCM:
-  // se degrada a "sin notificación" (la asignación continúa sin FCM)
-  // en vez de fallar con 500.
   const serviceAccountJson = Deno.env.get('FIREBASE_SERVICE_ACCOUNT_JSON')
-  if (!serviceAccountJson) {
+  let serviceAccount: Record<string, string> | null = null
+  if (serviceAccountJson) {
+    try {
+      serviceAccount = JSON.parse(serviceAccountJson)
+    } catch (err) {
+      console.error('FIREBASE_SERVICE_ACCOUNT_JSON inválido:', err)
+    }
+  } else {
     console.warn('FIREBASE_SERVICE_ACCOUNT_JSON no está configurada; no se envían notificaciones FCM')
   }
-  const serviceAccount = serviceAccountJson ? JSON.parse(serviceAccountJson) : null
 
   for (const driver of drivers) {
-    // Verificar que el viaje no haya sido aceptado ya
+    if (Date.now() >= deadlineMs) break
+    if (notifiedDriverIds.has(driver.id)) continue
+    notifiedDriverIds.add(driver.id)
+
+    // Verificar que el viaje siga en estado requested
     const { data: currentTrip } = await supabase
       .from('trips')
       .select('status')
       .eq('id', tripId)
       .single()
-    if (currentTrip?.status !== 'requested') return true
+    if (currentTrip?.status === 'cancelled') return 'cancelled'
+    if (currentTrip?.status !== 'requested') return 'accepted'
 
-    if (!driver.fcm_token) continue
-
-    // Registrar asignación
+    // Registrar asignación siempre (habilita Realtime aunque no tenga fcm_token)
     await supabase.from('trip_assignments').insert({
       trip_id: tripId,
       driver_id: driver.id,
       notified_at: new Date().toISOString(),
     })
 
-    // Enviar FCM (solo si hay service account configurada)
-    if (serviceAccount) {
+    // Enviar FCM si hay service account y fcm_token del conductor
+    if (serviceAccount && driver.fcm_token) {
       await sendFcmNotification(
         driver.fcm_token,
         tripId,
@@ -152,95 +185,154 @@ async function findAndAssignDriver(supabase: ReturnType<typeof createClient>, tr
       )
     }
 
-    // Esperar 15 segundos
-    await new Promise(resolve => setTimeout(resolve, 15000))
+    // Esperar hasta DRIVER_WAIT_MS consultando cada 2s (reacciona rápido a aceptación, rechazo o cancelación)
+    const driverDeadline = Math.min(deadlineMs, Date.now() + DRIVER_WAIT_MS)
+    while (Date.now() < driverDeadline) {
+      await new Promise(resolve => setTimeout(resolve, Math.min(POLL_INTERVAL_MS, driverDeadline - Date.now())))
 
-    // Verificar si fue aceptado
-    const { data: updatedTrip } = await supabase
-      .from('trips')
-      .select('status, passenger_id')
-      .eq('id', tripId)
-      .single()
-    if (updatedTrip?.status !== 'requested') {
-      // Notificar al pasajero que el conductor está en camino
-      if (updatedTrip?.passenger_id) {
-        const { data: passengerProfile } = await supabase
-          .from('profiles')
-          .select('fcm_token, full_name')
-          .eq('id', updatedTrip.passenger_id)
-          .single()
+      const { data: updatedTrip } = await supabase
+        .from('trips')
+        .select('status, passenger_id')
+        .eq('id', tripId)
+        .single()
 
-        if (passengerProfile?.fcm_token && serviceAccount) {
-          try {
-            const accessToken = await getFcmAccessToken(serviceAccount)
-            const projectId = serviceAccount.project_id
-            await fetch(
-              `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`,
-              {
-                method: 'POST',
-                headers: {
-                  'Authorization': `Bearer ${accessToken}`,
-                  'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                  message: {
-                    token: passengerProfile.fcm_token,
-                    notification: {
-                      title: 'Conductor en camino',
-                      body: `Tu conductor ${driver.full_name ?? ''} está en camino.`,
-                    },
-                    data: {
-                      type: 'trip_accepted',
-                      trip_id: tripId,
-                    },
-                    android: { priority: 'high' },
+      if (updatedTrip?.status === 'cancelled') {
+        return 'cancelled'
+      }
+      if (
+        updatedTrip?.status === 'accepted' ||
+        updatedTrip?.status === 'driver_arrived' ||
+        updatedTrip?.status === 'in_progress'
+      ) {
+        if (updatedTrip?.passenger_id) {
+          const { data: passengerProfile } = await supabase
+            .from('profiles')
+            .select('fcm_token, full_name')
+            .eq('id', updatedTrip.passenger_id)
+            .single()
+
+          if (passengerProfile?.fcm_token && serviceAccount) {
+            try {
+              const accessToken = await getFcmAccessToken(serviceAccount)
+              const projectId = serviceAccount.project_id
+              await fetch(
+                `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`,
+                {
+                  method: 'POST',
+                  headers: {
+                    'Authorization': `Bearer ${accessToken}`,
+                    'Content-Type': 'application/json',
                   },
-                }),
-              }
-            )
-          } catch (err) {
-            console.error('Error notificando al pasajero:', err)
+                  body: JSON.stringify({
+                    message: {
+                      token: passengerProfile.fcm_token,
+                      notification: {
+                        title: 'Conductor en camino',
+                        body: `Tu conductor ${driver.full_name ?? ''} está en camino.`,
+                      },
+                      data: {
+                        type: 'trip_accepted',
+                        trip_id: tripId,
+                      },
+                      android: { priority: 'high' },
+                    },
+                  }),
+                }
+              )
+            } catch (err) {
+              console.error('Error notificando al pasajero:', err)
+            }
           }
         }
+        return 'accepted'
       }
-      return true
+
+      // Si el conductor rechazó explícitamente, pasar al siguiente de inmediato
+      const { data: assignmentRow } = await supabase
+        .from('trip_assignments')
+        .select('response')
+        .eq('trip_id', tripId)
+        .eq('driver_id', driver.id)
+        .order('notified_at', { ascending: false })
+        .limit(1)
+        .maybeSingle()
+
+      if (assignmentRow?.response === 'rejected') {
+        break
+      }
     }
 
-    // Marcar como timeout
+    // Marcar como timeout si no respondió
     await supabase.from('trip_assignments').update({
       response: 'timeout',
       responded_at: new Date().toISOString(),
     }).eq('trip_id', tripId).eq('driver_id', driver.id).is('response', null)
   }
 
-  return false
+  return 'none'
 }
 
 serve(async (req) => {
-  if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ success: false, reason: 'Método no permitido' }), { status: 405 })
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders })
   }
 
-  const { trip_id } = await req.json()
+  if (req.method !== 'POST') {
+    return jsonResponse({ success: false, reason: 'Método no permitido' }, 405)
+  }
+
+  const authHeader = req.headers.get('Authorization') ?? ''
+  const token = authHeader.replace(/^Bearer\s+/i, '').trim()
+  if (!token) {
+    return jsonResponse({ success: false, reason: 'No autorizado' }, 401)
+  }
+
+  let trip_id: string | undefined
+  try {
+    const body = await req.json()
+    trip_id = body?.trip_id
+  } catch {
+    return jsonResponse({ success: false, reason: 'JSON inválido' }, 400)
+  }
+
   if (!trip_id) {
-    return new Response(JSON.stringify({ success: false, reason: 'trip_id requerido' }), { status: 400 })
+    return jsonResponse({ success: false, reason: 'trip_id requerido' }, 400)
   }
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+  if (token !== SUPABASE_SERVICE_ROLE_KEY) {
+    const { data: { user }, error: authErr } = await supabase.auth.getUser(token)
+    if (authErr || !user) {
+      return jsonResponse({ success: false, reason: 'Sesión inválida' }, 401)
+    }
+    const { data: tripOwner } = await supabase.from('trips').select('passenger_id').eq('id', trip_id).single()
+    if (!tripOwner || tripOwner.passenger_id !== user.id) {
+      return jsonResponse({ success: false, reason: 'No autorizado para despachar este viaje' }, 403)
+    }
+  }
+
+  const deadlineMs = Date.now() + MAX_DISPATCH_MS
+  const notifiedDriverIds = new Set<string>()
 
   // Intentar con radio de 5 km
-  const accepted5km = await findAndAssignDriver(supabase, trip_id, 5.0)
-  if (accepted5km) {
-    return new Response(JSON.stringify({ success: true }), { status: 200 })
+  const res5km = await findAndAssignDriver(supabase, trip_id, 5.0, notifiedDriverIds, deadlineMs)
+  if (res5km === 'accepted') {
+    return jsonResponse({ success: true }, 200)
+  }
+  if (res5km === 'cancelled') {
+    return jsonResponse({ success: false, reason: 'Viaje cancelado por el pasajero' }, 200)
   }
 
-  // Reintentar con radio de 10 km
-  const accepted10km = await findAndAssignDriver(supabase, trip_id, 10.0)
-  if (accepted10km) {
-    return new Response(JSON.stringify({ success: true }), { status: 200 })
+  // Reintentar con radio de 10 km (excluyendo los ya notificados en 5 km)
+  const res10km = await findAndAssignDriver(supabase, trip_id, 10.0, notifiedDriverIds, deadlineMs)
+  if (res10km === 'accepted') {
+    return jsonResponse({ success: true }, 200)
+  }
+  if (res10km === 'cancelled') {
+    return jsonResponse({ success: false, reason: 'Viaje cancelado por el pasajero' }, 200)
   }
 
-  // Ningún conductor disponible
-  await supabase.from('trips').update({ status: 'no_driver_found' }).eq('id', trip_id)
-  return new Response(JSON.stringify({ success: false, reason: 'No se encontró conductor disponible' }), { status: 200 })
+  // Ningún conductor disponible (solo si sigue en estado requested)
+  await supabase.from('trips').update({ status: 'no_driver_found' }).eq('id', trip_id).eq('status', 'requested')
+  return jsonResponse({ success: false, reason: 'No se encontró conductor disponible' }, 200)
 })

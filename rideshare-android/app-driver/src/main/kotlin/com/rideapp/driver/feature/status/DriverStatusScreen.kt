@@ -68,6 +68,7 @@ import com.rideapp.core.ui.theme.OnBackgroundLight
 import com.rideapp.core.ui.theme.Primary
 import com.rideapp.core.ui.theme.PrimaryContainer
 import com.rideapp.core.ui.theme.TextSecondary
+import com.rideapp.driver.navigation.IncomingTripPayload
 import com.rideapp.driver.ui.DriverBottomBar
 import com.rideapp.driver.ui.DriverTab
 
@@ -76,8 +77,9 @@ private val SoftCardBg = Color(0xFFF3F5F4)
 @Composable
 fun DriverStatusScreen(
     viewModel: DriverStatusViewModel = hiltViewModel(),
-    onTripRequestReceived: (String) -> Unit,
+    onTripRequestReceived: (IncomingTripPayload) -> Unit,
     onNavigateToEarnings: () -> Unit = {},
+    onNavigateToHistory: () -> Unit = {},
     onNavigateToProfile: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -106,6 +108,17 @@ fun DriverStatusScreen(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
         refreshBanner(granted, requested = true)
+        if (granted) viewModel.startLiveLocationTracking()
+    }
+
+    val notificationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) {}
+
+    LaunchedEffect(viewModel) {
+        viewModel.incomingTrip.collect { payload ->
+            onTripRequestReceived(payload)
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -115,6 +128,16 @@ fun DriverStatusScreen(
         ) == PackageManager.PERMISSION_GRANTED
         refreshBanner(granted, requested = false)
         if (!granted) permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            val notifGranted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!notifGranted) {
+                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
     }
 
     DisposableEffect(lifecycleOwner) {
@@ -369,7 +392,8 @@ fun DriverStatusScreen(
             onSelectTab = { tab ->
                 when (tab) {
                     DriverTab.HOME -> {}
-                    DriverTab.EARNINGS, DriverTab.ACTIVITY -> onNavigateToEarnings()
+                    DriverTab.EARNINGS -> onNavigateToEarnings()
+                    DriverTab.ACTIVITY -> onNavigateToHistory()
                     DriverTab.PROFILE -> onNavigateToProfile()
                 }
             },

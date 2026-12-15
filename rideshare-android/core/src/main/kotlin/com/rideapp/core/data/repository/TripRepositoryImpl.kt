@@ -7,6 +7,7 @@ import com.rideapp.core.domain.model.TripStatus
 import com.rideapp.core.domain.repository.TripRepository
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.functions.functions
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.postgrest.query.filter.FilterOperation
@@ -23,7 +24,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import javax.inject.Inject
 
@@ -65,13 +70,41 @@ class TripRepositoryImpl @Inject constructor(
             tripDto.toTrip()
         }
 
-    override suspend fun cancelTrip(tripId: String): Result<Unit> =
+    override suspend fun requestDriverAssignment(tripId: String): Result<Unit> =
         runCatching {
+            supabase.functions.invoke(
+                function = "assign-driver",
+                body = buildJsonObject { put("trip_id", tripId) }
+            )
+            Unit
+        }
+
+    override suspend fun verifyTripPin(tripId: String, pin: String): Result<Unit> =
+        runCatching {
+            val response = supabase.postgrest.rpc(
+                function = "verify_trip_pin",
+                parameters = buildJsonObject {
+                    put("p_trip_id", tripId)
+                    put("p_pin", pin.trim())
+                }
+            ).decodeAs<JsonObject>()
+            val ok = response["success"]?.jsonPrimitive?.booleanOrNull == true
+            if (!ok) {
+                error(response["error"]?.jsonPrimitive?.contentOrNull ?: "PIN incorrecto")
+            }
+            Unit
+        }
+
+    override suspend fun cancelTrip(tripId: String, reason: String?): Result<Unit> =
+        runCatching {
+            val uid = supabase.auth.currentUserOrNull()?.id
             supabase.postgrest
                 .from("trips")
                 .update(
                     buildJsonObject {
                         put("status", "cancelled")
+                        uid?.let { put("cancelled_by", it) }
+                        reason?.trim()?.takeIf { it.isNotEmpty() }?.let { put("cancel_reason", it) }
                     }
                 ) {
                     filter { eq("id", tripId) }

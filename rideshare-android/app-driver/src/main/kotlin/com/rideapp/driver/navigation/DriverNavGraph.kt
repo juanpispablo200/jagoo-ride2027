@@ -2,22 +2,40 @@ package com.rideapp.driver.navigation
 
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.rideapp.core.domain.model.UserRole
 import com.rideapp.driver.feature.active_trip.DriverActiveTripScreen
+import com.rideapp.driver.feature.auth.presentation.DriverAuthViewModel
 import com.rideapp.driver.feature.auth.presentation.DriverLoginScreen
+import com.rideapp.driver.feature.auth.presentation.DriverNavEvent
 import com.rideapp.driver.feature.auth.presentation.DriverRegisterScreen
 import com.rideapp.driver.feature.auth.presentation.PendingApprovalScreen
 import com.rideapp.driver.feature.chat.ChatScreen
 import com.rideapp.driver.feature.earnings.EarningsScreen
+import com.rideapp.driver.feature.earnings.WithdrawScreen
+import com.rideapp.driver.feature.history.DriverTripHistoryScreen
 import com.rideapp.driver.feature.profile.DriverProfileScreen
 import com.rideapp.driver.feature.rating.DriverRatingScreen
 import com.rideapp.driver.feature.status.DriverStatusScreen
 import com.rideapp.driver.feature.trip_request.TripRequestScreen
+
+data class IncomingTripPayload(
+    val tripId: String,
+    val originAddress: String,
+    val destinationAddress: String,
+    val estimatedFare: Double,
+    val vehicleType: String,
+)
 
 private object Routes {
     const val LOGIN = "login"
@@ -29,6 +47,8 @@ private object Routes {
     const val DRIVER_ACTIVE_TRIP = "driver_active_trip/{tripId}"
     const val DRIVER_RATING = "driver_rating/{tripId}/{passengerProfileId}/{passengerName}"
     const val EARNINGS = "earnings"
+    const val DRIVER_HISTORY = "driver_history"
+    const val WITHDRAW = "withdraw"
     const val DRIVER_PROFILE = "driver_profile"
     const val DRIVER_CHAT = "driver_chat/{tripId}"
 }
@@ -53,8 +73,70 @@ fun driverChatRoute(tripId: String): String = "driver_chat/$tripId"
 
 @Composable
 fun DriverNavGraph(
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    pendingTripRequest: IncomingTripPayload? = null,
+    onConsumePendingTripRequest: () -> Unit = {},
 ) {
+    val authViewModel: DriverAuthViewModel = hiltViewModel()
+    val activeSessionUser by authViewModel.activeSessionUser.collectAsState()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
+    LaunchedEffect(activeSessionUser, currentRoute) {
+        val user = activeSessionUser
+        if (user != null && user.role == UserRole.DRIVER && currentRoute == Routes.LOGIN) {
+            authViewModel.restoreSessionIfDriver(user)
+        }
+    }
+
+    LaunchedEffect(authViewModel) {
+        authViewModel.navEvents.collect { event ->
+            if (currentRoute == Routes.LOGIN) {
+                when (event) {
+                    DriverNavEvent.NavigateToHome -> navController.navigate(Routes.DRIVER_STATUS) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                    DriverNavEvent.NavigateToPendingApproval -> navController.navigate(Routes.PENDING_APPROVAL) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                    else -> Unit
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(pendingTripRequest, activeSessionUser) {
+        val payload = pendingTripRequest ?: return@LaunchedEffect
+        if (activeSessionUser != null) {
+            onConsumePendingTripRequest()
+            navController.navigate(
+                tripRequestRoute(
+                    tripId = payload.tripId,
+                    originAddress = payload.originAddress.ifBlank { "Origen" },
+                    destinationAddress = payload.destinationAddress.ifBlank { "Destino" },
+                    estimatedFare = payload.estimatedFare,
+                    vehicleType = payload.vehicleType.ifBlank { "taxi" },
+                )
+            ) {
+                launchSingleTop = true
+            }
+        }
+    }
+
+    val openTripRequest: (IncomingTripPayload) -> Unit = { payload ->
+        navController.navigate(
+            tripRequestRoute(
+                tripId = payload.tripId,
+                originAddress = payload.originAddress.ifBlank { "Origen" },
+                destinationAddress = payload.destinationAddress.ifBlank { "Destino" },
+                estimatedFare = payload.estimatedFare,
+                vehicleType = payload.vehicleType.ifBlank { "taxi" },
+            )
+        ) {
+            launchSingleTop = true
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = Routes.LOGIN
@@ -101,11 +183,12 @@ fun DriverNavGraph(
         // HOME redirige a DRIVER_STATUS (compatibilidad con referencias existentes)
         composable(Routes.HOME) {
             DriverStatusScreen(
-                onTripRequestReceived = { _ ->
-                    // Sin datos de FCM aquí; la navegación real la maneja MainActivity
-                },
+                onTripRequestReceived = openTripRequest,
                 onNavigateToEarnings = {
                     navController.navigate(Routes.EARNINGS)
+                },
+                onNavigateToHistory = {
+                    navController.navigate(Routes.DRIVER_HISTORY)
                 },
                 onNavigateToProfile = {
                     navController.navigate(Routes.DRIVER_PROFILE)
@@ -117,11 +200,12 @@ fun DriverNavGraph(
 
         composable(Routes.DRIVER_STATUS) {
             DriverStatusScreen(
-                onTripRequestReceived = { _ ->
-                    // Sin datos de FCM aquí; la navegación real la maneja MainActivity
-                },
+                onTripRequestReceived = openTripRequest,
                 onNavigateToEarnings = {
                     navController.navigate(Routes.EARNINGS)
+                },
+                onNavigateToHistory = {
+                    navController.navigate(Routes.DRIVER_HISTORY)
                 },
                 onNavigateToProfile = {
                     navController.navigate(Routes.DRIVER_PROFILE)
@@ -182,6 +266,11 @@ fun DriverNavGraph(
                         popUpTo(Routes.DRIVER_STATUS)
                     }
                 },
+                onTripCancelled = {
+                    navController.navigate(Routes.DRIVER_STATUS) {
+                        popUpTo(Routes.DRIVER_STATUS) { inclusive = true }
+                    }
+                },
                 onNavigateToChat = { tid ->
                     navController.navigate(driverChatRoute(tid))
                 }
@@ -213,11 +302,30 @@ fun DriverNavGraph(
             )
         }
 
-        // ── Ganancias ─────────────────────────────────────────────────────────
+        // ── Ganancias y retiros ───────────────────────────────────────────────
 
         composable(Routes.EARNINGS) {
             EarningsScreen(
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToWithdraw = { navController.navigate(Routes.WITHDRAW) },
+            )
+        }
+
+        composable(Routes.DRIVER_HISTORY) {
+            DriverTripHistoryScreen(
+                onNavigateToHome = {
+                    navController.navigate(Routes.DRIVER_STATUS) {
+                        popUpTo(Routes.DRIVER_STATUS) { inclusive = true }
+                    }
+                },
+                onNavigateToEarnings = { navController.navigate(Routes.EARNINGS) },
+                onNavigateToProfile = { navController.navigate(Routes.DRIVER_PROFILE) },
+            )
+        }
+
+        composable(Routes.WITHDRAW) {
+            WithdrawScreen(
+                onNavigateBack = { navController.popBackStack() },
             )
         }
 

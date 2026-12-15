@@ -2,6 +2,7 @@ package com.rideapp.driver.feature.earnings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rideapp.core.domain.repository.TopUpRepository
 import com.rideapp.core.domain.repository.WalletRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
@@ -20,6 +21,7 @@ private const val PAGE_SIZE = 20
 @HiltViewModel
 class EarningsViewModel @Inject constructor(
     private val walletRepository: WalletRepository,
+    private val topUpRepository: TopUpRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(EarningsUiState())
@@ -30,10 +32,8 @@ class EarningsViewModel @Inject constructor(
     }
 
     fun load() {
-        _uiState.update { it.copy(isLoading = true, error = null, currentOffset = 0, transactions = emptyList()) }
+        _uiState.update { it.copy(isLoading = true, error = null, currentOffset = 0) }
         viewModelScope.launch {
-            // Los totales de día/semana/mes se agregan server-side por rango de fechas
-            // (trae todas las transacciones trip_earning del rango, no solo una página).
             val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
                 timeZone = TimeZone.getTimeZone("UTC")
             }
@@ -56,25 +56,89 @@ class EarningsViewModel @Inject constructor(
             val monthDeferred = async { walletRepository.getEarningsBetween(monthFrom, nowStr) }
             val balanceDeferred = async { walletRepository.getWalletBalance() }
             val txDeferred = async { walletRepository.getTransactions(limit = PAGE_SIZE, offset = 0) }
+            val withdrawalsDeferred = async { walletRepository.getMyWithdrawals() }
+            val bankDeferred = async { walletRepository.getSavedBankDetails() }
+            val settingsDeferred = async { topUpRepository.getWalletSettings() }
+            val notifDeferred = async { topUpRepository.getUnreadWalletNotifications() }
 
             val balance = balanceDeferred.await().getOrDefault(0.0)
             val allTx = txDeferred.await().getOrDefault(emptyList())
-            val earningTx = allTx.filter { it.type == "trip_earning" }
+            val withdrawals = withdrawalsDeferred.await().getOrDefault(emptyList())
+            val pendingSum = withdrawals.filter { it.status == "pending" }.sumOf { it.amount }
 
             _uiState.update {
                 it.copy(
                     isLoading = false,
                     balance = balance,
+                    pendingWithdrawalAmount = pendingSum,
+                    hasPendingWithdrawal = withdrawals.any { w -> w.status == "pending" },
+                    minWithdrawal = settingsDeferred.await().getOrNull()?.minWithdrawal ?: 5.0,
                     earningsToday = todayDeferred.await().getOrDefault(0.0),
                     earningsWeek = weekDeferred.await().getOrDefault(0.0),
                     earningsMonth = monthDeferred.await().getOrDefault(0.0),
-                    transactions = earningTx,
+                    transactions = allTx,
+                    withdrawals = withdrawals,
+                    savedBank = bankDeferred.await().getOrNull() ?: it.savedBank,
+                    notifications = notifDeferred.await().getOrDefault(emptyList()),
                     currentOffset = allTx.size,
                     hasMore = allTx.size == PAGE_SIZE,
                 )
             }
         }
     }
+
+    fun requestWithdrawal(
+        amount: Double,
+        bank: String,
+        accountType: String,
+        accountNumber: String,
+        holderIdNumber: String,
+    ) {
+        _uiState.update { it.copy(isSubmittingWithdrawal = true, error = null, withdrawalSubmitted = false) }
+        viewModelScope.launch {
+            walletRepository.requestWithdrawal(
+                amount = amount,
+                bank = bank,
+                accountType = accountType,
+                accountNumber = accountNumber,
+                holderIdNumber = holderIdNumber,
+            ).fold(
+                onSuccess = {
+                    _uiState.update { it.copy(isSubmittingWithdrawal = false, withdrawalSubmitted = true) }
+                    load()
+                },
+                onFailure = { e ->
+                    _uiState.update {
+                        it.copy(
+                            isSubmittingWithdrawal = false,
+                            error = e.message ?: "No se pudo solicitar el retiro",
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    fun openReceipt(storagePath: String) {
+        viewModelScope.launch {
+            walletRepository.getReceiptSignedUrl(storagePath)
+                .onSuccess { url -> _uiState.update { it.copy(receiptViewerUrl = url) } }
+                .onFailure { e -> _uiState.update { it.copy(error = e.message ?: "No se pudo abrir el comprobante") } }
+        }
+    }
+
+    fun closeReceipt() = _uiState.update { it.copy(receiptViewerUrl = null) }
+
+    fun dismissNotification(notificationId: String) {
+        _uiState.update { state ->
+            state.copy(notifications = state.notifications.filterNot { it.id == notificationId })
+        }
+        viewModelScope.launch {
+            topUpRepository.markNotificationRead(notificationId)
+        }
+    }
+
+    fun resetWithdrawalSubmitted() = _uiState.update { it.copy(withdrawalSubmitted = false) }
 
     fun loadMore() {
         val state = _uiState.value
@@ -84,11 +148,10 @@ class EarningsViewModel @Inject constructor(
             walletRepository.getTransactions(limit = PAGE_SIZE, offset = state.currentOffset)
                 .fold(
                     onSuccess = { newTx ->
-                        val earningTx = newTx.filter { it.type == "trip_earning" }
                         _uiState.update {
                             it.copy(
                                 isLoadingMore = false,
-                                transactions = it.transactions + earningTx,
+                                transactions = it.transactions + newTx,
                                 currentOffset = it.currentOffset + newTx.size,
                                 hasMore = newTx.size == PAGE_SIZE,
                             )

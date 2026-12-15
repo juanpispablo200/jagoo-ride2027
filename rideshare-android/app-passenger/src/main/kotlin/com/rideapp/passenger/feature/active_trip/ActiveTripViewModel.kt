@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.maps.model.LatLng
 import com.rideapp.core.data.remote.SupabaseClientProvider
+import com.rideapp.core.domain.usecase.trip.CancelTripUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.filter.FilterOperation
@@ -32,7 +33,7 @@ data class DriverInfo(
     val profileId: String = "",
     val phone: String = "",
     val avatarUrl: String? = null,
-    val avgRating: Double = 5.0,
+    val avgRating: Double = 10.0,
     val licensePlate: String = "",
     val vehicleType: String = "taxi",
     val vehicleModel: String = "",
@@ -42,19 +43,23 @@ data class DriverInfo(
 data class ActiveTripUiState(
     val tripId: String = "",
     val tripStatus: String = "accepted",
+    val pinCode: String = "",
     val driverInfo: DriverInfo = DriverInfo(),
     val driverLocation: LatLng? = null,
     val isLoading: Boolean = false,
+    val isCancelling: Boolean = false,
     val error: String? = null,
 )
 
 sealed class ActiveTripEvent {
     object TripCompleted : ActiveTripEvent()
+    object TripCancelled : ActiveTripEvent()
 }
 
 @HiltViewModel
 class ActiveTripViewModel @Inject constructor(
     private val supabaseClientProvider: SupabaseClientProvider,
+    private val cancelTripUseCase: CancelTripUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ActiveTripUiState())
@@ -77,7 +82,16 @@ class ActiveTripViewModel @Inject constructor(
                     .select { filter { eq("id", tripId) } }
                     .decodeSingle<JsonObject>()
 
-                val driverId = trip["driver_id"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
+                val driverId = trip["driver_id"]?.jsonPrimitive?.contentOrNull
+                if (driverId.isNullOrBlank()) {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            error = "Aún no hay un conductor asignado a este viaje. Pulsa reintentar.",
+                        )
+                    }
+                    return@runCatching
+                }
                 val driver = client.postgrest["drivers"]
                     .select { filter { eq("id", driverId) } }
                     .decodeSingle<JsonObject>()
@@ -96,7 +110,7 @@ class ActiveTripViewModel @Inject constructor(
                     profileId = driverProfileId,
                     phone = driverProfile?.get("phone")?.jsonPrimitive?.contentOrNull ?: "",
                     avatarUrl = driverProfile?.get("avatar_url")?.jsonPrimitive?.contentOrNull,
-                    avgRating = driver["avg_rating"]?.jsonPrimitive?.doubleOrNull ?: 5.0,
+                    avgRating = driver["avg_rating"]?.jsonPrimitive?.doubleOrNull ?: 10.0,
                     licensePlate = driver["license_plate"]?.jsonPrimitive?.contentOrNull ?: "",
                     vehicleType = driver["vehicle_type"]?.jsonPrimitive?.contentOrNull ?: "taxi",
                     vehicleModel = driver["vehicle_model"]?.jsonPrimitive?.contentOrNull ?: "",
@@ -109,13 +123,25 @@ class ActiveTripViewModel @Inject constructor(
                     LatLng(initialLat, initialLng)
                 } else null
 
+                val initialStatus = trip["status"]?.jsonPrimitive?.contentOrNull ?: "accepted"
+                val tripPin = trip["pin_code"]?.jsonPrimitive?.contentOrNull ?: ""
+
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        tripStatus = trip["status"]?.jsonPrimitive?.contentOrNull ?: "accepted",
+                        tripStatus = initialStatus,
+                        pinCode = tripPin,
                         driverInfo = driverInfo,
                         driverLocation = initialLocation ?: it.driverLocation,
                     )
+                }
+
+                if (initialStatus == "completed") {
+                    _events.value = ActiveTripEvent.TripCompleted
+                    return@launch
+                } else if (initialStatus == "cancelled") {
+                    _events.value = ActiveTripEvent.TripCancelled
+                    return@launch
                 }
 
                 subscribeToTripStatus(tripId)
@@ -140,11 +166,30 @@ class ActiveTripViewModel @Inject constructor(
                 flow.collect { update ->
                     val newStatus = update.record["status"]?.jsonPrimitive?.contentOrNull ?: return@collect
                     _uiState.update { it.copy(tripStatus = newStatus) }
-                    if (newStatus == "completed" || newStatus == "cancelled") {
-                        _events.value = ActiveTripEvent.TripCompleted
+                    when (newStatus) {
+                        "completed" -> _events.value = ActiveTripEvent.TripCompleted
+                        "cancelled" -> _events.value = ActiveTripEvent.TripCancelled
                     }
                 }
             }
+        }
+    }
+
+    fun cancelActiveTrip(reason: String = "Cancelado por el pasajero") {
+        val id = _uiState.value.tripId
+        if (id.isBlank()) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isCancelling = true, error = null) }
+            cancelTripUseCase(id, reason)
+                .onSuccess {
+                    _uiState.update { it.copy(isCancelling = false) }
+                    _events.value = ActiveTripEvent.TripCancelled
+                }
+                .onFailure { e ->
+                    _uiState.update {
+                        it.copy(isCancelling = false, error = e.message ?: "No se pudo cancelar el viaje")
+                    }
+                }
         }
     }
 

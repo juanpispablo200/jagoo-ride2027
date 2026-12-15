@@ -102,36 +102,37 @@ class AuthRepositoryImpl @Inject constructor(
                 }
             }
             val session = supabase.auth.currentSessionOrNull()
-                ?: return AuthResult.Error("Error al crear la cuenta. Intenta de nuevo")
+            if (session == null) {
+                return AuthResult.Error(
+                    "Cuenta creada. Confirma tu correo electrónico e inicia sesión para subir tus documentos."
+                )
+            }
             val userId = session.user?.id
                 ?: return AuthResult.Error("Error al crear la cuenta. Intenta de nuevo")
             val userEmail = session.user?.email ?: data.email
 
-            // 2. Upload documents to Storage
+            // 2. Upload documents to private Storage and persist storage paths (not expiring signed URLs)
             val bucket = supabase.storage.from("driver-documents")
 
-            val cedulaUrl = data.cedulaUri?.let { uri ->
+            val cedulaPath = data.cedulaUri?.let { uri ->
                 val bytes = readUri(uri)
-                val path = "$userId/cedula_${System.currentTimeMillis()}"
-                // supabase-kt 2.x: upsert goes inside the UploadOptions lambda
+                val path = "$userId/cedula_${System.currentTimeMillis()}.jpg"
                 bucket.upload(path, bytes) { upsert = true }
-                // driver-documents is a private bucket; use a signed URL so the admin
-                // panel can display the document during driver review.
-                bucket.createSignedUrl(path, expiresIn = 3600.seconds)
+                path
             }
 
-            val licenseUrl = data.licenseUri?.let { uri ->
+            val licensePath = data.licenseUri?.let { uri ->
                 val bytes = readUri(uri)
-                val path = "$userId/license_${System.currentTimeMillis()}"
+                val path = "$userId/license_${System.currentTimeMillis()}.jpg"
                 bucket.upload(path, bytes) { upsert = true }
-                bucket.createSignedUrl(path, expiresIn = 3600.seconds)
+                path
             }
 
-            val vehiclePhotoUrl = data.vehiclePhotoUri?.let { uri ->
+            val vehiclePhotoPath = data.vehiclePhotoUri?.let { uri ->
                 val bytes = readUri(uri)
-                val path = "$userId/vehicle_${System.currentTimeMillis()}"
+                val path = "$userId/vehicle_${System.currentTimeMillis()}.jpg"
                 bucket.upload(path, bytes) { upsert = true }
-                bucket.createSignedUrl(path, expiresIn = 3600.seconds)
+                path
             }
 
             // 3. Insert driver record
@@ -144,9 +145,9 @@ class AuthRepositoryImpl @Inject constructor(
                     put("vehicle_model", data.vehicleModel)
                     data.vehicleYear?.let { put("vehicle_year", it) }
                     data.vehicleColor?.let { put("vehicle_color", it) }
-                    cedulaUrl?.let { put("cedula_url", it) }
-                    licenseUrl?.let { put("license_url", it) }
-                    vehiclePhotoUrl?.let { put("vehicle_photo_url", it) }
+                    cedulaPath?.let { put("cedula_url", it) }
+                    licensePath?.let { put("license_url", it) }
+                    vehiclePhotoPath?.let { put("vehicle_photo_url", it) }
                     put("status", "pending")
                 }
             )

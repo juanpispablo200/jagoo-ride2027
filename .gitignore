@@ -3,6 +3,9 @@ local.properties
 .env
 .env.local
 .env.*.local
+**/google-services.json
+*.jks
+*.keystore
 
 # Node / Next.js
 node_modules/

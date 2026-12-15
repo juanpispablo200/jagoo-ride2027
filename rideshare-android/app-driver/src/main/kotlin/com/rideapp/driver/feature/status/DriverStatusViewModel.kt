@@ -1,19 +1,46 @@
 package com.rideapp.driver.feature.status
 
+import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.media.AudioManager
+import android.media.ToneGenerator
+import android.os.Looper
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import com.google.firebase.messaging.FirebaseMessaging
 import com.rideapp.core.data.remote.SupabaseClientProvider
+import com.rideapp.driver.navigation.IncomingTripPayload
 import com.rideapp.driver.service.LocationBroadcastService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.filter.FilterOperation
+import io.github.jan.supabase.postgrest.query.filter.FilterOperator
+import io.github.jan.supabase.realtime.PostgresAction
+import io.github.jan.supabase.realtime.RealtimeChannel
+import io.github.jan.supabase.realtime.channel
+import io.github.jan.supabase.realtime.postgresChangeFlow
+import io.github.jan.supabase.realtime.realtime
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
@@ -51,9 +78,46 @@ class DriverStatusViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(DriverStatusUiState())
     val uiState: StateFlow<DriverStatusUiState> = _uiState
 
+    private val _incomingTrip = MutableSharedFlow<IncomingTripPayload>(extraBufferCapacity = 4)
+    val incomingTrip: SharedFlow<IncomingTripPayload> = _incomingTrip.asSharedFlow()
+
+    private var assignmentsChannel: RealtimeChannel? = null
+    private val cleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
+    private var liveLocationCallback: LocationCallback? = null
+
     init {
         loadDriverData()
         startOnlineClock()
+        startLiveLocationTracking()
+    }
+
+    @SuppressLint("MissingPermission")
+    fun startLiveLocationTracking() {
+        if (liveLocationCallback != null) return
+        val hasFine = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+        ) == PackageManager.PERMISSION_GRANTED
+        val hasCoarse = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!hasFine && !hasCoarse) return
+
+        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 5_000L)
+            .setMinUpdateIntervalMillis(3_000L)
+            .build()
+        val callback = object : LocationCallback() {
+            override fun onLocationResult(result: LocationResult) {
+                val loc = result.lastLocation ?: return
+                _uiState.update { it.copy(currentLat = loc.latitude, currentLng = loc.longitude) }
+            }
+        }
+        liveLocationCallback = callback
+        runCatching {
+            fusedLocationClient.requestLocationUpdates(request, callback, Looper.getMainLooper())
+        }
     }
 
     private fun startOnlineClock() {
@@ -152,6 +216,16 @@ class DriverStatusViewModel @Inject constructor(
                         currentLng = currentLng,
                     )
                 }
+                if (driverId.isNotEmpty()) {
+                    observeTripAssignments(driverId)
+                    // Auto-iniciar servicio de ubicación si ya estaba en servicio en BD y tiene permiso GPS
+                    if (isOnline && hasLocationPermission()) {
+                        val intent = Intent(context, LocationBroadcastService::class.java).apply {
+                            putExtra(LocationBroadcastService.EXTRA_DRIVER_ID, driverId)
+                        }
+                        runCatching { context.startForegroundService(intent) }
+                    }
+                }
             }.onFailure { e ->
                 _uiState.update {
                     it.copy(
@@ -167,6 +241,20 @@ class DriverStatusViewModel @Inject constructor(
         viewModelScope.launch {
             val currentState = _uiState.value
             val newOnline = !currentState.isOnline
+            if (newOnline) {
+                val hasFine = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                ) == PackageManager.PERMISSION_GRANTED
+                val hasCoarse = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                ) == PackageManager.PERMISSION_GRANTED
+                if (!hasFine && !hasCoarse) {
+                    _uiState.update { it.copy(error = "Activa el permiso de ubicación antes de conectarte") }
+                    return@launch
+                }
+            }
             runCatching {
                 val client = supabaseClientProvider.client
                 val uid = client.auth.currentUserOrNull()?.id ?: error("Usuario no autenticado")
@@ -191,5 +279,74 @@ class DriverStatusViewModel @Inject constructor(
         }
     }
 
+    private fun observeTripAssignments(driverId: String) {
+        if (assignmentsChannel != null) return
+        viewModelScope.launch {
+            runCatching {
+                val client = supabaseClientProvider.client
+                val channel = client.realtime.channel("driver-assignments-$driverId")
+                assignmentsChannel = channel
+                val flow = channel.postgresChangeFlow<PostgresAction.Insert>(schema = "public") {
+                    table = "trip_assignments"
+                    filter(FilterOperation("driver_id", FilterOperator.EQ, driverId))
+                }
+                channel.subscribe()
+                flow.collect { insert ->
+                    if (!_uiState.value.isOnline) return@collect
+                    val response = insert.record["response"]?.jsonPrimitive?.contentOrNull
+                    if (response != null) return@collect
+                    val tripId = insert.record["trip_id"]?.jsonPrimitive?.contentOrNull ?: return@collect
+                    runCatching {
+                        val trip = client.postgrest["trips"]
+                            .select { filter { eq("id", tripId) } }
+                            .decodeSingle<JsonObject>()
+                        if (trip["status"]?.jsonPrimitive?.contentOrNull != "requested") return@runCatching
+                        runCatching {
+                            ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90)
+                                .startTone(ToneGenerator.TONE_PROP_BEEP2, 350)
+                        }
+                        _incomingTrip.emit(
+                            IncomingTripPayload(
+                                tripId = tripId,
+                                originAddress = trip["origin_address"]?.jsonPrimitive?.contentOrNull ?: "",
+                                destinationAddress = trip["destination_address"]?.jsonPrimitive?.contentOrNull ?: "",
+                                estimatedFare = trip["calculated_fare"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
+                                vehicleType = trip["vehicle_type"]?.jsonPrimitive?.contentOrNull ?: "taxi",
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     fun clearError() = _uiState.update { it.copy(error = null) }
+
+    private fun hasLocationPermission(): Boolean {
+        val hasFine = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+        ) == PackageManager.PERMISSION_GRANTED
+        val hasCoarse = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+        ) == PackageManager.PERMISSION_GRANTED
+        return hasFine || hasCoarse
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        liveLocationCallback?.let { runCatching { fusedLocationClient.removeLocationUpdates(it) } }
+        liveLocationCallback = null
+        val ch = assignmentsChannel
+        assignmentsChannel = null
+        if (ch != null) {
+            cleanupScope.launch {
+                runCatching { supabaseClientProvider.client.realtime.removeChannel(ch) }
+                cleanupScope.cancel()
+            }
+        } else {
+            cleanupScope.cancel()
+        }
+    }
 }

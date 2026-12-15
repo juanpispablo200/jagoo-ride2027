@@ -37,7 +37,7 @@ export default function ActiveTripsWidget() {
     <div className="rounded-2xl border border-[#E6EBE8] bg-white p-5 transition-shadow hover:shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-medium text-[#4B5563]">Viajes activos</p>
-        <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-[#E6F4EE] text-[#0D6E4F]">
+        <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-[#E8F4ED] text-[#0B5D2E]">
           <Activity className="h-[18px] w-[18px]" />
         </div>
       </div>

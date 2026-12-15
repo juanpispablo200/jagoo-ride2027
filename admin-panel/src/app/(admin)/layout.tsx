@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import Sidebar from '@/components/layout/Sidebar'
-import Header from '@/components/layout/Header'
+import { createClient as createAdminClient } from '@/lib/supabase/admin'
+import AdminShell from '@/components/layout/AdminShell'
 
 export default async function AdminLayout({
   children,
@@ -17,26 +17,43 @@ export default async function AdminLayout({
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role, full_name')
+    .select('role, full_name, is_active')
     .eq('id', user.id)
     .single()
 
-  if (profile?.role !== 'admin') {
+  if (profile?.role !== 'admin' || profile?.is_active === false) {
     redirect('/login?error=no_admin')
   }
 
+  // Contadores de pendientes para el menú lateral
+  let pendingRechargesCount = 0
+  let pendingWithdrawalsCount = 0
+  try {
+    const admin = createAdminClient()
+    const [{ count: recCount }, { count: withCount }] = await Promise.all([
+      admin
+        .from('top_up_requests')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'pending'),
+      admin
+        .from('withdrawal_requests')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'pending'),
+    ])
+    pendingRechargesCount = recCount ?? 0
+    pendingWithdrawalsCount = withCount ?? 0
+  } catch {
+    // Si aún no se ejecuta la migración 027, degrada silenciosamente a 0
+  }
+
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F8FAF9]">
-      <Sidebar />
-      <div className="flex flex-1 flex-col overflow-hidden">
-        <Header
-          userName={profile.full_name || 'Administrador'}
-          userEmail={user.email ?? 'admin@jagooride.com'}
-        />
-        <main className="flex-1 overflow-y-auto bg-[#F8FAF9] px-6 py-6 lg:px-10 lg:py-8">
-          {children}
-        </main>
-      </div>
-    </div>
+    <AdminShell
+      userName={profile.full_name || 'Administrador'}
+      userEmail={user.email ?? 'admin@jagooride.com'}
+      pendingRechargesCount={pendingRechargesCount}
+      pendingWithdrawalsCount={pendingWithdrawalsCount}
+    >
+      {children}
+    </AdminShell>
   )
 }

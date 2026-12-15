@@ -5,15 +5,18 @@ import androidx.lifecycle.viewModelScope
 import com.rideapp.core.domain.model.AuthResult
 import com.rideapp.core.domain.model.User
 import com.rideapp.core.domain.model.UserRole
+import com.rideapp.core.domain.repository.AuthRepository
 import com.rideapp.core.domain.usecase.auth.ResetPasswordUseCase
 import com.rideapp.core.domain.usecase.auth.SignInUseCase
 import com.rideapp.core.domain.usecase.auth.SignUpPassengerUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -36,8 +39,12 @@ sealed class AuthNavEvent {
 class AuthViewModel @Inject constructor(
     private val signInUseCase: SignInUseCase,
     private val signUpPassengerUseCase: SignUpPassengerUseCase,
-    private val resetPasswordUseCase: ResetPasswordUseCase
+    private val resetPasswordUseCase: ResetPasswordUseCase,
+    authRepository: AuthRepository,
 ) : ViewModel() {
+
+    val activeSessionUser: StateFlow<User?> = authRepository.getCurrentUser()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _uiState = MutableStateFlow<AuthUiState>(AuthUiState.Idle)
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()

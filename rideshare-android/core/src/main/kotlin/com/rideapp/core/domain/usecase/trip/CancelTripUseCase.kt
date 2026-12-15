@@ -6,6 +6,6 @@ import javax.inject.Inject
 class CancelTripUseCase @Inject constructor(
     private val repository: TripRepository
 ) {
-    suspend operator fun invoke(tripId: String): Result<Unit> =
-        repository.cancelTrip(tripId)
+    suspend operator fun invoke(tripId: String, reason: String? = null): Result<Unit> =
+        repository.cancelTrip(tripId, reason)
 }

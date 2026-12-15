@@ -74,6 +74,7 @@ private val DisabledBtnText = Color(0xFF7B8782)
 fun DriverActiveTripScreen(
     tripId: String,
     onTripCompleted: (passengerProfileId: String, passengerName: String) -> Unit,
+    onTripCancelled: () -> Unit = {},
     onNavigateToChat: (tripId: String) -> Unit = {},
     viewModel: DriverActiveTripViewModel = hiltViewModel(),
 ) {
@@ -82,11 +83,19 @@ fun DriverActiveTripScreen(
     val uiState by viewModel.uiState.collectAsState()
     val event by viewModel.events.collectAsState()
     val context = LocalContext.current
+    val showCancelDialog = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
 
     LaunchedEffect(event) {
-        if (event is DriverActiveTripEvent.TripCompleted) {
-            viewModel.consumeEvent()
-            onTripCompleted(uiState.passengerProfileId, uiState.passengerName)
+        when (event) {
+            is DriverActiveTripEvent.TripCompleted -> {
+                viewModel.consumeEvent()
+                onTripCompleted(uiState.passengerProfileId, uiState.passengerName)
+            }
+            is DriverActiveTripEvent.TripCancelled -> {
+                viewModel.consumeEvent()
+                onTripCancelled()
+            }
+            null -> {}
         }
     }
 
@@ -549,14 +558,82 @@ fun DriverActiveTripScreen(
                     }
 
                     else -> {
-                        Text(
-                            text = "Procesando...",
-                            fontSize = 15.sp,
-                            color = TextSecondary,
-                        )
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Text(
+                                text = if (uiState.tripStatus == "cancelled") "Este viaje fue cancelado." else "Procesando...",
+                                fontSize = 15.sp,
+                                color = TextSecondary,
+                            )
+                            if (uiState.tripStatus == "cancelled") {
+                                Button(
+                                    onClick = onTripCancelled,
+                                    colors = ButtonDefaults.buttonColors(containerColor = Primary),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text("Volver al inicio", color = Color.White, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Barra de seguridad: SOS 911 + Cancelar viaje
+                if (uiState.tripStatus in listOf("accepted", "driver_arrived", "in_progress")) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:911"))
+                                context.startActivity(intent)
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, ErrorColor.copy(alpha = 0.5f)),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text("SOS 911", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ErrorColor)
+                        }
+                        if (uiState.tripStatus != "in_progress") {
+                            OutlinedButton(
+                                onClick = { showCancelDialog.value = true },
+                                enabled = !uiState.isLoading,
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, BorderSubtle),
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text("Cancelar viaje", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextSecondary)
+                            }
+                        }
                     }
                 }
             }
+        }
+
+        if (showCancelDialog.value) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { showCancelDialog.value = false },
+                title = { Text("¿Cancelar este viaje?") },
+                text = { Text("Se notificará al pasajero que el viaje fue cancelado.") },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(
+                        onClick = {
+                            showCancelDialog.value = false
+                            viewModel.cancelTrip(tripId)
+                        }
+                    ) {
+                        Text("Sí, cancelar", color = ErrorColor, fontWeight = FontWeight.Bold)
+                    }
+                },
+                dismissButton = {
+                    androidx.compose.material3.TextButton(onClick = { showCancelDialog.value = false }) {
+                        Text("Volver")
+                    }
+                },
+            )
         }
 
         if (uiState.isLoading) {

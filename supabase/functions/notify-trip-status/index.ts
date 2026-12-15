@@ -19,7 +19,7 @@ async function getFcmAccessToken(serviceAccount: Record<string, string>): Promis
   const pemHeader = '-----BEGIN PRIVATE KEY-----'
   const pemFooter = '-----END PRIVATE KEY-----'
   const pem = serviceAccount.private_key
-  const pemBody = pem.replace(pemHeader, '').replace(pemFooter, '').replace(/\n/g, '')
+  const pemBody = pem.replace(pemHeader, '').replace(pemFooter, '').replace(/\r?\n/g, '')
   const binaryKey = Uint8Array.from(atob(pemBody), c => c.charCodeAt(0))
   const cryptoKey = await crypto.subtle.importKey(
     'pkcs8',
@@ -93,22 +93,27 @@ serve(async (req) => {
     return new Response(JSON.stringify({ success: false, reason: 'Método no permitido' }), { status: 405 })
   }
 
+  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '').trim()
+  if (!token) {
+    return new Response(JSON.stringify({ success: false, reason: 'No autorizado' }), { status: 401 })
+  }
+
   const { trip_id, event_type } = await req.json()
 
   if (!trip_id || !event_type) {
     return new Response(JSON.stringify({ success: false, reason: 'trip_id y event_type son requeridos' }), { status: 400 })
   }
 
-  if (event_type !== 'driver_arrived' && event_type !== 'trip_completed') {
+  if (event_type !== 'driver_arrived' && event_type !== 'trip_completed' && event_type !== 'trip_started' && event_type !== 'trip_cancelled') {
     return new Response(JSON.stringify({ success: false, reason: 'event_type inválido' }), { status: 400 })
   }
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
 
-  // 1. Obtener el passenger_id del viaje
+  // 1. Obtener el passenger_id y driver_id del viaje
   const { data: trip, error: tripError } = await supabase
     .from('trips')
-    .select('passenger_id')
+    .select('passenger_id, driver_id')
     .eq('id', trip_id)
     .single()
 
@@ -116,7 +121,43 @@ serve(async (req) => {
     return new Response(JSON.stringify({ success: false, reason: 'Viaje no encontrado' }), { status: 404 })
   }
 
-  // 2. Obtener el fcm_token del pasajero
+  if (token !== SUPABASE_SERVICE_ROLE_KEY) {
+    const { data: { user }, error: authErr } = await supabase.auth.getUser(token)
+    if (authErr || !user) {
+      return new Response(JSON.stringify({ success: false, reason: 'Sesión inválida' }), { status: 401 })
+    }
+    const { data: driverRow } = await supabase.from('drivers').select('id').eq('profile_id', user.id).single()
+    if (trip.passenger_id !== user.id && (!driverRow || driverRow.id !== trip.driver_id)) {
+      return new Response(JSON.stringify({ success: false, reason: 'No autorizado para este viaje' }), { status: 403 })
+    }
+  }
+
+  // 2. Determinar título y cuerpo según event_type y guardar en notifications
+  let title = ''
+  let body = ''
+  if (event_type === 'driver_arrived') {
+    title = 'Tu conductor llegó'
+    body = 'Tu conductor está esperándote en el punto de recogida.'
+  } else if (event_type === 'trip_started') {
+    title = 'Viaje iniciado'
+    body = 'Tu viaje está en curso hacia el destino.'
+  } else if (event_type === 'trip_cancelled') {
+    title = 'Viaje cancelado'
+    body = 'El viaje ha sido cancelado.'
+  } else if (event_type === 'trip_completed') {
+    title = 'Viaje completado'
+    body = 'Tu viaje ha finalizado. ¡Califica tu experiencia!'
+  }
+
+  await supabase.from('notifications').insert({
+    user_id: trip.passenger_id,
+    title,
+    body,
+    type: event_type,
+    data: { trip_id },
+  })
+
+  // 3. Obtener el fcm_token del pasajero
   const { data: profile, error: profileError } = await supabase
     .from('profiles')
     .select('fcm_token')
@@ -124,19 +165,7 @@ serve(async (req) => {
     .single()
 
   if (profileError || !profile || !profile.fcm_token) {
-    // Sin token no hay notificación, pero no es un error bloqueante
     return new Response(JSON.stringify({ success: true, reason: 'Sin FCM token' }), { status: 200 })
-  }
-
-  // 3. Determinar título y cuerpo según event_type
-  let title = ''
-  let body = ''
-  if (event_type === 'driver_arrived') {
-    title = 'Tu conductor llegó'
-    body = 'Tu conductor está esperándote.'
-  } else if (event_type === 'trip_completed') {
-    title = 'Viaje completado'
-    body = 'Tu viaje ha finalizado. ¡Califica tu experiencia!'
   }
 
   // 4. Enviar notificación FCM

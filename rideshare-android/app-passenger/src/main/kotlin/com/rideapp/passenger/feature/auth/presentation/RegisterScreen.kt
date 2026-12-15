@@ -321,48 +321,82 @@ fun RegisterScreen(
 
             Spacer(Modifier.height(6.dp))
 
-            // Checkbox Términos y privacidad
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { acceptedTerms = !acceptedTerms },
-            ) {
-                Checkbox(
-                    checked = acceptedTerms,
-                    onCheckedChange = { acceptedTerms = it },
-                    colors = CheckboxDefaults.colors(
-                        checkedColor = RegGreen,
-                        uncheckedColor = RegBorder,
-                        checkmarkColor = Color.White,
-                    ),
-                )
-                Text(
-                    text = buildAnnotatedString {
-                        append("Acepto los ")
-                        withStyle(
-                            SpanStyle(
-                                color = RegGreen,
-                                fontWeight = FontWeight.SemiBold,
-                                textDecoration = TextDecoration.Underline,
-                            )
-                        ) {
-                            append("Términos")
-                        }
-                        append(" y la ")
-                        withStyle(
-                            SpanStyle(
-                                color = RegGreen,
-                                fontWeight = FontWeight.SemiBold,
-                                textDecoration = TextDecoration.Underline,
-                            )
-                        ) {
-                            append("Política de privacidad")
-                        }
-                        append(".")
+            // Checkbox Términos y privacidad (con diálogo legal clicable)
+            var legalDialogTitle by rememberSaveable { mutableStateOf<String?>(null) }
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Checkbox(
+                        checked = acceptedTerms,
+                        onCheckedChange = { acceptedTerms = it },
+                        colors = CheckboxDefaults.colors(
+                            checkedColor = RegGreen,
+                            uncheckedColor = RegBorder,
+                            checkmarkColor = Color.White,
+                        ),
+                    )
+                    Text(
+                        text = "Acepto los documentos legales de Jagoo Ride:",
+                        fontSize = 13.sp,
+                        color = RegMuted,
+                        modifier = Modifier.clickable { acceptedTerms = !acceptedTerms },
+                    )
+                }
+                Row(
+                    modifier = Modifier.padding(start = 48.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Text(
+                        text = "Términos y Condiciones",
+                        fontSize = 13.sp,
+                        color = RegGreen,
+                        fontWeight = FontWeight.SemiBold,
+                        textDecoration = TextDecoration.Underline,
+                        modifier = Modifier.clickable { legalDialogTitle = "Términos y Condiciones" },
+                    )
+                    Text(
+                        text = "Política de Privacidad",
+                        fontSize = 13.sp,
+                        color = RegGreen,
+                        fontWeight = FontWeight.SemiBold,
+                        textDecoration = TextDecoration.Underline,
+                        modifier = Modifier.clickable { legalDialogTitle = "Política de Privacidad" },
+                    )
+                }
+            }
+
+            if (legalDialogTitle != null) {
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { legalDialogTitle = null },
+                    title = { Text(legalDialogTitle ?: "") },
+                    text = {
+                        Text(
+                            text = if (legalDialogTitle == "Términos y Condiciones") {
+                                "Al registrarte en Jagoo Ride aceptas proporcionar datos verídicos, respetar las normas de seguridad vial, verificar el PIN de 4 dígitos al abordar y abonar la tarifa correspondiente al finalizar cada viaje en efectivo o con saldo de billetera."
+                            } else {
+                                "Jagoo Ride recopila tu nombre, correo, teléfono y ubicación GPS únicamente durante el uso del servicio para conectarte con conductores cercanos, mostrar tu ruta en tiempo real y brindarte soporte de seguridad. Tus datos nunca se venden a terceros."
+                            },
+                            fontSize = 13.sp,
+                            color = RegMuted,
+                        )
                     },
-                    fontSize = 13.sp,
-                    color = RegMuted,
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(
+                            onClick = {
+                                acceptedTerms = true
+                                legalDialogTitle = null
+                            }
+                        ) {
+                            Text("Aceptar", color = RegGreen, fontWeight = FontWeight.Bold)
+                        }
+                    },
+                    dismissButton = {
+                        androidx.compose.material3.TextButton(onClick = { legalDialogTitle = null }) {
+                            Text("Cerrar")
+                        }
+                    },
                 )
             }
 

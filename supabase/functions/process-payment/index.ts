@@ -27,6 +27,11 @@ serve(async (req) => {
     return jsonResponse({ success: false, code: 'METHOD_NOT_ALLOWED', error: 'Método no permitido' }, 405)
   }
 
+  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '').trim()
+  if (!token) {
+    return jsonResponse({ success: false, code: 'UNAUTHORIZED', error: 'No autorizado' }, 401)
+  }
+
   let trip_id: string | undefined
   try {
     const payload = await req.json()
@@ -43,12 +48,29 @@ serve(async (req) => {
 
   const { data: trip, error: tripError } = await supabase
     .from('trips')
-    .select('status, payment_method, final_fare, calculated_fare, passenger_id, driver_id')
+    .select('status, pin_verified, payment_method, final_fare, calculated_fare, passenger_id, driver_id')
     .eq('id', trip_id)
     .single()
 
   if (tripError || !trip) {
     return jsonResponse({ success: false, code: 'TRIP_NOT_FOUND', error: 'Viaje no encontrado' }, 404)
+  }
+
+  if (token !== SUPABASE_SERVICE_ROLE_KEY) {
+    const { data: { user }, error: authErr } = await supabase.auth.getUser(token)
+    if (authErr || !user) {
+      return jsonResponse({ success: false, code: 'UNAUTHORIZED', error: 'Sesión inválida' }, 401)
+    }
+    const { data: driverRow } = await supabase
+      .from('drivers')
+      .select('id')
+      .eq('profile_id', user.id)
+      .single()
+    const isAssignedDriver = Boolean(driverRow && driverRow.id === trip.driver_id)
+    const isPassenger = trip.passenger_id === user.id
+    if (!isAssignedDriver && !isPassenger) {
+      return jsonResponse({ success: false, code: 'FORBIDDEN', error: 'Sin permisos para cobrar este viaje' }, 403)
+    }
   }
 
   if (!trip.driver_id) {
@@ -68,9 +90,20 @@ serve(async (req) => {
     return jsonResponse({ success: true, already_processed: true }, 200)
   }
 
+  if (trip.status !== 'in_progress' || trip.pin_verified !== true) {
+    return jsonResponse(
+      {
+        success: false,
+        code: 'TRIP_NOT_IN_PROGRESS_OR_PIN_UNVERIFIED',
+        error: 'El viaje debe estar en curso y con el PIN verificado para liquidar el pago',
+      },
+      409
+    )
+  }
+
   const fare = Number(trip.final_fare ?? trip.calculated_fare ?? 0)
-  if (!Number.isFinite(fare) || fare < 0) {
-    return jsonResponse({ success: false, code: 'INVALID_FARE', error: 'Tarifa inválida' }, 400)
+  if (!Number.isFinite(fare) || fare <= 0) {
+    return jsonResponse({ success: false, code: 'INVALID_FARE', error: 'La tarifa del viaje debe ser mayor a $0.00' }, 400)
   }
 
   // Llamar a la función SQL process_trip_payment (firma: p_trip_id, p_method, p_amount)

@@ -10,7 +10,6 @@ enum class RideTier(
     val vehicleType: VehicleType,
 ) {
     TAXI("Taxi", 4, VehicleType.TAXI),
-    TAXI_PLUS("Taxi Plus", 4, VehicleType.TAXI_PLUS),
     MOTO("Moto", 1, VehicleType.MOTO),
 }
 
@@ -19,7 +18,6 @@ data class SelectServiceUiState(
     val error: String? = null,
     val routePoints: List<LatLng> = emptyList(),
     val taxiFare: Double? = null,
-    val taxiPlusFare: Double? = null,
     val motoFare: Double? = null,
     val walletBalance: Double = 0.0,
     val selectedTier: RideTier = RideTier.TAXI,
@@ -34,7 +32,6 @@ data class SelectServiceUiState(
     val selectedFare: Double?
         get() = when (selectedTier) {
             RideTier.TAXI -> taxiFare
-            RideTier.TAXI_PLUS -> taxiPlusFare
             RideTier.MOTO -> motoFare
         }
 }

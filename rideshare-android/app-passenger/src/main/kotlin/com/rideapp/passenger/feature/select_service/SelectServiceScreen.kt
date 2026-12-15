@@ -251,7 +251,6 @@ fun SelectServiceScreen(
                         val tripMinutes = uiState.durationMin.roundToInt().coerceAtLeast(3)
                         val taxiEta = formatArrivalClock(tripMinutes + 2)
                         val motoEta = formatArrivalClock((tripMinutes + 1).coerceAtLeast(2))
-                        val plusEta = formatArrivalClock(tripMinutes + 3)
 
                         LazyColumn(
                             modifier = Modifier
@@ -282,7 +281,7 @@ fun SelectServiceScreen(
                                     DarkRideOptionRow(
                                         title = "Taxi",
                                         capacity = 4,
-                                        etaText = "$taxiEta · 2 min",
+                                        etaText = taxiEta,
                                         badge = "Más rápido",
                                         badgeColor = PassengerDarkColors.BrandGreen,
                                         fare = fare,
@@ -298,29 +297,13 @@ fun SelectServiceScreen(
                                     DarkRideOptionRow(
                                         title = "Moto",
                                         capacity = 1,
-                                        etaText = "$motoEta · 1 min",
+                                        etaText = motoEta,
                                         badge = null,
                                         badgeColor = PassengerDarkColors.Emerald,
                                         fare = fare,
                                         drawableRes = R.drawable.ic_ride_moto,
                                         selected = uiState.selectedTier == RideTier.MOTO,
                                         onClick = { viewModel.onTierSelected(RideTier.MOTO) },
-                                    )
-                                }
-                            }
-
-                            uiState.taxiPlusFare?.let { fare ->
-                                item(key = "tier_taxi_plus") {
-                                    DarkRideOptionRow(
-                                        title = "Taxi Plus",
-                                        capacity = 4,
-                                        etaText = "$plusEta · 3 min",
-                                        badge = null,
-                                        badgeColor = PassengerDarkColors.Emerald,
-                                        fare = fare,
-                                        drawableRes = R.drawable.ic_ride_taxi_plus,
-                                        selected = uiState.selectedTier == RideTier.TAXI_PLUS,
-                                        onClick = { viewModel.onTierSelected(RideTier.TAXI_PLUS) },
                                     )
                                 }
                             }

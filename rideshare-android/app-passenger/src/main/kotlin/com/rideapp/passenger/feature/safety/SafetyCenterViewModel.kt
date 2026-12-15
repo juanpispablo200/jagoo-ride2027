@@ -1,8 +1,15 @@
 package com.rideapp.passenger.feature.safety
 
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.android.gms.location.LocationServices
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,18 +22,22 @@ data class SafetyCenterUiState(
     val pinCode: String = "4829",
     val autoShareTrip: Boolean = false,
     val contacts: List<EmergencyContact> = emptyList(),
+    val currentLat: Double? = null,
+    val currentLng: Double? = null,
     val feedbackMessage: String? = null,
 )
 
 @HiltViewModel
 class SafetyCenterViewModel @Inject constructor(
     private val safetyPreferences: SafetyPreferences,
+    @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SafetyCenterUiState())
     val uiState: StateFlow<SafetyCenterUiState> = _uiState.asStateFlow()
 
     init {
+        fetchLastKnownLocation()
         viewModelScope.launch {
             safetyPreferences.settingsFlow.collect { settings ->
                 _uiState.update {
@@ -38,6 +49,29 @@ class SafetyCenterViewModel @Inject constructor(
                     )
                 }
             }
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    fun fetchLastKnownLocation() {
+        val hasFine = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+        ) == PackageManager.PERMISSION_GRANTED
+        val hasCoarse = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!hasFine && !hasCoarse) return
+
+        runCatching {
+            LocationServices.getFusedLocationProviderClient(context)
+                .lastLocation
+                .addOnSuccessListener { loc ->
+                    if (loc != null) {
+                        _uiState.update { it.copy(currentLat = loc.latitude, currentLng = loc.longitude) }
+                    }
+                }
         }
     }
 

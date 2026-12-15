@@ -1,51 +1,73 @@
 package com.rideapp.passenger.feature.wallet
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.MoneyOff
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import com.rideapp.core.domain.model.RechargeRequest
 import com.rideapp.core.domain.model.WalletTransaction
+import com.rideapp.passenger.ui.PassengerDarkColors
+import com.rideapp.passenger.ui.rememberHorizontalMargin
+import com.rideapp.passenger.ui.responsiveMaxWidth
 import java.text.SimpleDateFormat
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WalletScreen(
     onNavigateBack: () -> Unit,
@@ -53,181 +75,510 @@ fun WalletScreen(
     viewModel: WalletViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val horizontalMargin = rememberHorizontalMargin()
+    var selectedSection by remember { mutableStateOf(0) } // 0 = Movimientos, 1 = Solicitudes
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Mi billetera") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Volver")
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        if (uiState.isLoading) {
-            Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.loadWallet()
             }
-            return@Scaffold
         }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
-        LazyColumn(
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(PassengerDarkColors.Background)
+            .statusBarsPadding()
+            .navigationBarsPadding(),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .responsiveMaxWidth()
+                .fillMaxSize(),
         ) {
-            // Balance card
-            item {
-                Spacer(modifier = Modifier.height(8.dp))
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1A56DB)),
-                    shape = RoundedCornerShape(16.dp),
+            // Cabecera limpia
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = horizontalMargin, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Column(
-                        modifier = Modifier.padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                    Surface(
+                        onClick = onNavigateBack,
+                        shape = RoundedCornerShape(14.dp),
+                        color = PassengerDarkColors.Card,
+                        border = BorderStroke(1.dp, PassengerDarkColors.Border),
+                        modifier = Modifier.size(44.dp),
                     ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Volver",
+                                tint = PassengerDarkColors.TextPrimary,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+                    Column {
                         Text(
-                            text = "Saldo disponible",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = Color.White.copy(alpha = 0.8f),
+                            text = "Mi billetera",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = PassengerDarkColors.TextPrimary,
                         )
-                        Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "\$%.2f".format(uiState.balance),
-                            style = MaterialTheme.typography.displaySmall,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            text = "Saldo y recargas Jagoo Ride",
+                            fontSize = 12.sp,
+                            color = PassengerDarkColors.TextMuted,
                         )
                     }
                 }
-            }
 
-            // Recargar botón
-            item {
-                Button(
-                    onClick = onNavigateToTopUp,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("Recargar saldo")
-                }
-            }
-
-            // Título transacciones
-            item {
-                Text(
-                    text = "Transacciones recientes",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-
-            // Transacciones
-            if (uiState.transactions.isEmpty() && !uiState.isLoading) {
-                item {
-                    Text(
-                        text = "No hay transacciones aún.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                IconButton(onClick = { viewModel.loadWallet() }) {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = "Actualizar",
+                        tint = PassengerDarkColors.BrandGreen,
                     )
                 }
-            } else {
-                items(uiState.transactions) { tx ->
-                    TransactionItem(tx)
-                }
             }
 
-            // Ver más / cargando más
-            if (uiState.hasMore) {
-                item {
-                    if (uiState.isLoadingMore) {
-                        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(modifier = Modifier.size(24.dp))
+            if (uiState.isLoading && uiState.transactions.isEmpty() && uiState.recharges.isEmpty()) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = PassengerDarkColors.BrandGreen)
+                }
+                return
+            }
+
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = horizontalMargin, vertical = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                // Notificaciones de recargas aprobadas / rechazadas
+                items(uiState.notifications, key = { it.id }) { notif ->
+                    val isApproved = notif.type == "recharge_approved"
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (isApproved) PassengerDarkColors.EmeraldTint else PassengerDarkColors.ErrorBg,
+                        border = BorderStroke(
+                            1.dp,
+                            if (isApproved) PassengerDarkColors.BrandGreen.copy(alpha = 0.35f)
+                            else PassengerDarkColors.Danger.copy(alpha = 0.35f),
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Icon(
+                                imageVector = if (isApproved) Icons.Default.CheckCircle else Icons.Default.ErrorOutline,
+                                contentDescription = null,
+                                tint = if (isApproved) PassengerDarkColors.BrandGreen else PassengerDarkColors.ErrorText,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = notif.title,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isApproved) PassengerDarkColors.BrandGreen else PassengerDarkColors.ErrorText,
+                                )
+                                Text(
+                                    text = notif.body,
+                                    fontSize = 12.sp,
+                                    color = PassengerDarkColors.TextPrimary,
+                                )
+                            }
+                            IconButton(
+                                onClick = { viewModel.dismissNotification(notif.id) },
+                                modifier = Modifier.size(28.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Cerrar",
+                                    tint = PassengerDarkColors.TextMuted,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
                         }
-                    } else {
-                        OutlinedButton(
-                            onClick = { viewModel.loadMore() },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) { Text("Ver más") }
                     }
                 }
-            }
 
-            item { Spacer(modifier = Modifier.height(16.dp)) }
+                // Tarjeta hero de saldo disponible (Verde Jagoo + botón Recargar Amarillo)
+                item(key = "wallet_balance_card") {
+                    Surface(
+                        shape = RoundedCornerShape(22.dp),
+                        color = PassengerDarkColors.BrandGreen,
+                        shadowElevation = 6.dp,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(22.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = "Saldo disponible",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = Color.White.copy(alpha = 0.85f),
+                                )
+                                Surface(
+                                    shape = CircleShape,
+                                    color = Color.White.copy(alpha = 0.16f),
+                                    modifier = Modifier.size(36.dp),
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Default.AccountBalanceWallet,
+                                            contentDescription = null,
+                                            tint = PassengerDarkColors.BrandYellow,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                }
+                            }
+
+                            Text(
+                                text = "\$%.2f".format(uiState.balance),
+                                fontSize = 38.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White,
+                            )
+
+                            Button(
+                                onClick = onNavigateToTopUp,
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = PassengerDarkColors.BrandYellow,
+                                    contentColor = PassengerDarkColors.OnBrandYellow,
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 50.dp),
+                            ) {
+                                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Recargar", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+
+                uiState.error?.let { err ->
+                    item(key = "wallet_error") {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = PassengerDarkColors.ErrorBg,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(err, color = PassengerDarkColors.ErrorText, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                                TextButton(onClick = { viewModel.clearError() }) {
+                                    Text("OK", color = PassengerDarkColors.ErrorText)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Selector Movimientos | Solicitudes de recarga
+                item(key = "wallet_tabs") {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = PassengerDarkColors.Card,
+                        border = BorderStroke(1.dp, PassengerDarkColors.Border),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(modifier = Modifier.padding(4.dp)) {
+                            val pendingCount = uiState.recharges.count { it.status == "pending" }
+                            SectionPill(
+                                label = "Movimientos",
+                                selected = selectedSection == 0,
+                                onClick = { selectedSection = 0 },
+                                modifier = Modifier.weight(1f),
+                            )
+                            SectionPill(
+                                label = if (pendingCount > 0) "Solicitudes ($pendingCount)" else "Solicitudes",
+                                selected = selectedSection == 1,
+                                onClick = { selectedSection = 1 },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+
+                if (selectedSection == 0) {
+                    if (uiState.transactions.isEmpty()) {
+                        item(key = "empty_tx") {
+                            EmptyWalletCard(
+                                title = "Sin movimientos todavía",
+                                subtitle = "Tus recargas aprobadas y pagos de viajes aparecerán aquí.",
+                            )
+                        }
+                    } else {
+                        items(uiState.transactions, key = { it.id }) { tx ->
+                            TransactionItem(tx)
+                        }
+                        if (uiState.hasMore) {
+                            item(key = "tx_load_more") {
+                                if (uiState.isLoadingMore) {
+                                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                        CircularProgressIndicator(modifier = Modifier.size(24.dp), color = PassengerDarkColors.BrandGreen)
+                                    }
+                                } else {
+                                    OutlinedButton(
+                                        onClick = { viewModel.loadMore() },
+                                        shape = RoundedCornerShape(12.dp),
+                                        border = BorderStroke(1.dp, PassengerDarkColors.Border),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Text("Ver más movimientos", color = PassengerDarkColors.BrandGreen, fontWeight = FontWeight.SemiBold)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if (uiState.recharges.isEmpty()) {
+                        item(key = "empty_recharges") {
+                            EmptyWalletCard(
+                                title = "No has enviado recargas aún",
+                                subtitle = "Pulsa Recargar para enviar tu comprobante de transferencia o depósito.",
+                            )
+                        }
+                    } else {
+                        items(uiState.recharges, key = { it.id }) { req ->
+                            RechargeRequestItem(req)
+                        }
+                    }
+                }
+
+                item { Spacer(Modifier.height(16.dp)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionPill(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = if (selected) Color.White else Color.Transparent,
+        shadowElevation = if (selected) 2.dp else 0.dp,
+        modifier = modifier
+            .height(40.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(
+                text = label,
+                fontSize = 13.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = if (selected) PassengerDarkColors.BrandGreen else PassengerDarkColors.TextMuted,
+            )
+        }
+    }
+}
+
+@Composable
+private fun EmptyWalletCard(title: String, subtitle: String) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = PassengerDarkColors.Card,
+        border = BorderStroke(1.dp, PassengerDarkColors.Border),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PassengerDarkColors.TextPrimary)
+            Text(subtitle, fontSize = 13.sp, color = PassengerDarkColors.TextMuted)
+        }
+    }
+}
+
+@Composable
+private fun RechargeRequestItem(req: RechargeRequest) {
+    val (statusLabel, bgColor, fgColor) = when (req.status) {
+        "approved" -> Triple("Aprobada", PassengerDarkColors.EmeraldTint, PassengerDarkColors.BrandGreen)
+        "rejected" -> Triple("Rechazada", PassengerDarkColors.ErrorBg, PassengerDarkColors.ErrorText)
+        else -> Triple("Pendiente", PassengerDarkColors.CashBadgeBg, PassengerDarkColors.OnBrandYellow)
+    }
+
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = PassengerDarkColors.Card,
+        border = BorderStroke(1.dp, PassengerDarkColors.Border),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "\$%.2f · %s".format(req.amount, req.method),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PassengerDarkColors.TextPrimary,
+                )
+                Surface(shape = RoundedCornerShape(8.dp), color = bgColor) {
+                    Text(
+                        text = statusLabel,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = fgColor,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                }
+            }
+            if (!req.reference.isNullOrBlank()) {
+                Text(
+                    text = "Referencia: ${req.reference}",
+                    fontSize = 12.sp,
+                    color = PassengerDarkColors.TextMuted,
+                )
+            }
+            Text(
+                text = formatWalletDate(req.createdAt),
+                fontSize = 12.sp,
+                color = PassengerDarkColors.TextMuted,
+            )
+            if (req.status == "rejected" && !req.rejectReason.isNullOrBlank()) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = PassengerDarkColors.ErrorBg,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = "Motivo: ${req.rejectReason}",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = PassengerDarkColors.ErrorText,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
 private fun TransactionItem(tx: WalletTransaction) {
-    val isCredit = tx.type in listOf("trip_earning", "top_up", "refund", "credit")
-    val amountColor = if (isCredit) Color(0xFF16A34A) else Color(0xFFDC2626)
+    val isCredit = tx.type in listOf("trip_earning", "top_up", "refund", "credit", "withdrawal_reversal", "adjustment")
+    val amountColor = if (isCredit) PassengerDarkColors.BrandGreen else PassengerDarkColors.Danger
     val amountPrefix = if (isCredit) "+" else "-"
 
     val icon = when (tx.type) {
         "trip_payment" -> Icons.Default.MoneyOff
-        "trip_earning" -> Icons.Default.ArrowDownward
-        "top_up" -> Icons.Default.ArrowDownward
+        "trip_earning", "top_up", "withdrawal_reversal" -> Icons.Default.ArrowDownward
         "refund" -> Icons.Default.Refresh
         else -> Icons.Default.ArrowUpward
     }
 
     val typeLabel = when (tx.type) {
-        "trip_payment" -> "Pago de viaje"
+        "trip_payment" -> "Viaje"
         "trip_earning" -> "Ganancia de viaje"
         "top_up" -> "Recarga"
+        "withdrawal" -> "Retiro"
+        "withdrawal_reversal" -> "Reverso de retiro"
+        "commission" -> "Comisión"
+        "adjustment" -> "Ajuste"
         "refund" -> "Reembolso"
-        "credit" -> "Crédito"
-        "debit" -> "Débito"
-        "cancellation_fee" -> "Penalización por cancelación"
+        "cancellation_fee" -> "Penalización"
         else -> tx.type
     }
 
-    val dateFormatted = try {
-        val sdf = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale("es", "EC"))
-        val parsed = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US)
-            .parse(tx.createdAt.take(19))
-        if (parsed != null) sdf.format(parsed) else tx.createdAt.take(16)
-    } catch (e: Exception) {
-        tx.createdAt.take(16)
-    }
-
-    Row(
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = PassengerDarkColors.Card,
+        border = BorderStroke(1.dp, PassengerDarkColors.Border),
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = amountColor,
-                modifier = Modifier.size(20.dp),
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Column {
-                Text(
-                    text = tx.description ?: typeLabel,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                )
-                Text(
-                    text = dateFormatted,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    shape = CircleShape,
+                    color = if (isCredit) PassengerDarkColors.EmeraldTint else PassengerDarkColors.ErrorBg,
+                    modifier = Modifier.size(38.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(icon, contentDescription = null, tint = amountColor, modifier = Modifier.size(18.dp))
+                    }
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
+                    Text(
+                        text = tx.description ?: typeLabel,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = PassengerDarkColors.TextPrimary,
+                    )
+                    Text(
+                        text = "${formatWalletDate(tx.createdAt)} · Saldo: \$%.2f".format(tx.balanceAfter),
+                        fontSize = 12.sp,
+                        color = PassengerDarkColors.TextMuted,
+                    )
+                }
             }
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = "$amountPrefix\$%.2f".format(tx.amount),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = amountColor,
+            )
         }
-        Text(
-            text = "$amountPrefix\$%.2f".format(tx.amount),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold,
-            color = amountColor,
-        )
+    }
+}
+
+private fun formatWalletDate(raw: String): String {
+    return try {
+        val sdf = SimpleDateFormat("dd MMM yyyy · HH:mm", Locale("es", "EC"))
+        val parsed = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).parse(raw.take(19))
+        if (parsed != null) sdf.format(parsed) else raw.take(16)
+    } catch (_: Exception) {
+        raw.take(16)
     }
 }

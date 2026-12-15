@@ -48,7 +48,7 @@ export default function UsersPage() {
             setRoleFilter(e.target.value)
             setPage(1)
           }}
-          className="min-h-[44px] rounded-xl border border-[#E4E7E1] bg-white px-3.5 text-sm text-[#16211C] focus:border-[#0D6E4F] focus:outline-none"
+          className="min-h-[44px] rounded-xl border border-[#E4E7E1] bg-white px-3.5 text-sm text-[#16211C] focus:border-[#0B5D2E] focus:outline-none"
         >
           <option value="todos">Todos los roles</option>
           <option value="passenger">Pasajero</option>
@@ -63,7 +63,7 @@ export default function UsersPage() {
             setActiveFilter(e.target.value)
             setPage(1)
           }}
-          className="min-h-[44px] rounded-xl border border-[#E4E7E1] bg-white px-3.5 text-sm text-[#16211C] focus:border-[#0D6E4F] focus:outline-none"
+          className="min-h-[44px] rounded-xl border border-[#E4E7E1] bg-white px-3.5 text-sm text-[#16211C] focus:border-[#0B5D2E] focus:outline-none"
         >
           <option value="todos">Todos los estados</option>
           <option value="activo">Activos</option>
@@ -79,7 +79,7 @@ export default function UsersPage() {
             setSortDir(dir)
             setPage(1)
           }}
-          className="min-h-[44px] rounded-xl border border-[#E4E7E1] bg-white px-3.5 text-sm text-[#16211C] focus:border-[#0D6E4F] focus:outline-none"
+          className="min-h-[44px] rounded-xl border border-[#E4E7E1] bg-white px-3.5 text-sm text-[#16211C] focus:border-[#0B5D2E] focus:outline-none"
         >
           <option value="created_at:desc">Más recientes primero</option>
           <option value="created_at:asc">Más antiguos primero</option>

@@ -3,12 +3,13 @@
 import { useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Bell, LogOut, Search } from 'lucide-react'
+import { Bell, LogOut, Menu, Search } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
 interface HeaderProps {
   userName: string
   userEmail?: string
+  onOpenMobileMenu?: () => void
 }
 
 const ROUTE_TITLES: Record<string, string> = {
@@ -17,11 +18,18 @@ const ROUTE_TITLES: Record<string, string> = {
   '/dashboard/trips': 'Viajes',
   '/dashboard/users': 'Usuarios',
   '/dashboard/fare-config': 'Tarifas',
-  '/dashboard/top-ups': 'Recargas',
+  '/dashboard/top-ups': 'Recargas de Saldo',
+  '/dashboard/withdrawals': 'Retiros de Conductores',
   '/dashboard/reports': 'Reportes',
+  '/dashboard/audit': 'Auditoría',
+  '/dashboard/settings': 'Ajustes de Billetera',
 }
 
-export default function Header({ userName, userEmail = 'admin@jagooride.com' }: HeaderProps) {
+export default function Header({
+  userName,
+  userEmail = 'admin@jagooride.com',
+  onOpenMobileMenu,
+}: HeaderProps) {
   const router = useRouter()
   const pathname = usePathname()
   const [searchQuery, setSearchQuery] = useState('')
@@ -63,13 +71,23 @@ export default function Header({ userName, userEmail = 'admin@jagooride.com' }: 
   }
 
   return (
-    <header className="flex h-16 flex-shrink-0 items-center justify-between gap-4 border-b border-[#E4EAE6] bg-white px-6 lg:px-10">
-      <div className="flex items-center gap-6">
+    <header className="flex h-16 flex-shrink-0 items-center justify-between gap-4 border-b border-[#E4EAE6] bg-white px-4 sm:px-6 lg:px-10">
+      <div className="flex items-center gap-3 sm:gap-6">
+        {onOpenMobileMenu && (
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E4EAE6] bg-white text-[#111C18] hover:bg-[#F4F7F5] lg:hidden"
+            aria-label="Abrir menú"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+        )}
         <span className="hidden text-sm font-semibold text-[#111C18] md:inline">
           {pageTitle}
         </span>
 
-        <form onSubmit={handleSearchSubmit} className="relative w-64 sm:w-80">
+        <form onSubmit={handleSearchSubmit} className="relative w-44 sm:w-80">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#83948B]" />
           <input
             type="search"

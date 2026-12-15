@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { TopUpRequest } from '@/types/database.types'
+import { listAdminTopUps } from '@/actions/top-ups'
+import type { TopUpRequest } from '@/types/database.types'
 
 interface UseTopUpsFilters {
   status?: string
@@ -10,6 +10,7 @@ interface UseTopUpsFilters {
 
 export function useTopUps(filters: UseTopUpsFilters = {}) {
   const [topUps, setTopUps] = useState<TopUpRequest[]>([])
+  const [pendingCount, setPendingCount] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -17,19 +18,10 @@ export function useTopUps(filters: UseTopUpsFilters = {}) {
     setIsLoading(true)
     setError(null)
     try {
-      const supabase = createClient()
-      let query = supabase
-        .from('top_up_requests')
-        .select('*, profiles!top_up_requests_user_id_fkey(id, full_name, phone)')
-        .order('created_at', { ascending: false })
-
-      if (filters.status && filters.status !== 'todos') {
-        query = query.eq('status', filters.status)
-      }
-
-      const { data, error: err } = await query
-      if (err) throw err
-      setTopUps((data as TopUpRequest[]) ?? [])
+      const res = await listAdminTopUps(filters.status)
+      if (!res.success) throw new Error(res.error || 'Error al cargar recargas')
+      setTopUps(res.topUps)
+      setPendingCount(res.pendingCount)
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Error al cargar recargas')
     } finally {
@@ -41,5 +33,5 @@ export function useTopUps(filters: UseTopUpsFilters = {}) {
     fetchTopUps()
   }, [fetchTopUps])
 
-  return { topUps, isLoading, error, refetch: fetchTopUps }
+  return { topUps, pendingCount, isLoading, error, refetch: fetchTopUps }
 }

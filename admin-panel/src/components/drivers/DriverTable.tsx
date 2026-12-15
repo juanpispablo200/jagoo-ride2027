@@ -75,7 +75,7 @@ export default function DriverTable({
                   </TableCell>
                   <TableCell>{formatPhone(driver.profiles?.phone ?? null)}</TableCell>
                   <TableCell>
-                    {driver.vehicle_type === 'taxi' ? 'Taxi' : 'Moto'}
+                    {driver.vehicle_type === 'moto' ? 'Moto' : 'Taxi'}
                   </TableCell>
                   <TableCell>{driver.license_plate}</TableCell>
                   <TableCell>

@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rideapp.core.domain.model.TripStatus
+import com.rideapp.core.domain.repository.TripRepository
 import com.rideapp.core.domain.usecase.trip.CancelTripUseCase
 import com.rideapp.core.domain.usecase.trip.ObserveTripStatusUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -35,6 +36,7 @@ class SearchingDriverViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val observeTripStatusUseCase: ObserveTripStatusUseCase,
     private val cancelTripUseCase: CancelTripUseCase,
+    private val tripRepository: TripRepository,
     private val supabase: SupabaseClient,
 ) : ViewModel() {
 
@@ -49,6 +51,14 @@ class SearchingDriverViewModel @Inject constructor(
     init {
         loadTripDetails()
         observeTripStatus()
+        triggerDriverAssignment()
+    }
+
+    private fun triggerDriverAssignment() {
+        if (tripId.isBlank()) return
+        viewModelScope.launch {
+            tripRepository.requestDriverAssignment(tripId)
+        }
     }
 
     private fun loadTripDetails() {
@@ -85,6 +95,9 @@ class SearchingDriverViewModel @Inject constructor(
                             TripStatus.CANCELLED -> {
                                 _navEvent.emit(SearchingDriverNavEvent.GoToHome)
                             }
+                            TripStatus.NO_DRIVER_FOUND -> {
+                                _uiState.update { it.copy(timedOut = true) }
+                            }
                             else -> {}
                         }
                     }
@@ -92,7 +105,7 @@ class SearchingDriverViewModel @Inject constructor(
             }.onFailure { e ->
                 when (e) {
                     is TimeoutCancellationException -> {
-                        cancelTripUseCase(tripId)
+                        cancelTripUseCase(tripId, "Tiempo de espera agotado sin conductor")
                         _uiState.update { it.copy(timedOut = true) }
                     }
                     else -> {
@@ -103,10 +116,10 @@ class SearchingDriverViewModel @Inject constructor(
         }
     }
 
-    fun onCancelClicked() {
+    fun onCancelClicked(reason: String = "Cancelado por el pasajero durante la búsqueda") {
         viewModelScope.launch {
             _uiState.update { it.copy(isCancelling = true) }
-            cancelTripUseCase(tripId)
+            cancelTripUseCase(tripId, reason)
                 .onSuccess {
                     _uiState.update { it.copy(isCancelling = false) }
                     _navEvent.emit(SearchingDriverNavEvent.GoToHome)

@@ -1,7 +1,7 @@
 'use server'
 
 import { createClient as createAdminClient } from '@/lib/supabase/admin'
-import { createClient as createServerClient } from '@/lib/supabase/server'
+import { requireAdmin, logAdminAudit } from '@/lib/supabase/require-admin'
 import { revalidatePath } from 'next/cache'
 
 // Valores permitidos del enum report_status en Postgres
@@ -12,36 +12,30 @@ function isReportStatus(value: string): value is ReportStatus {
   return (REPORT_STATUSES as readonly string[]).includes(value)
 }
 
-async function requireAdmin(): Promise<string> {
-  const supabase = await createServerClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) throw new Error('No autenticado')
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single()
-  if (profile?.role !== 'admin') throw new Error('Sin permisos de administrador')
-  return user.id
-}
-
 export async function updateReportStatus(
   reportId: string,
   status: string,
   adminNotes: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    await requireAdmin()
+    const adminId = await requireAdmin()
     if (!isReportStatus(status)) {
       return { success: false, error: `Estado de reporte inválido: ${status}` }
     }
     const supabase = createAdminClient()
     const { error } = await supabase
       .from('reports')
-      .update({ status, admin_notes: adminNotes, updated_at: new Date().toISOString() })
+      .update({
+        status,
+        admin_notes: adminNotes,
+        resolved_by: status === 'resolved' || status === 'dismissed' ? adminId : null,
+        resolved_at: status === 'resolved' || status === 'dismissed' ? new Date().toISOString() : null,
+        updated_at: new Date().toISOString(),
+      })
       .eq('id', reportId)
 
     if (error) throw error
+    await logAdminAudit(adminId, 'update_report_status', 'reports', reportId, { status, admin_notes: adminNotes })
     revalidatePath('/dashboard/reports')
     return { success: true }
   } catch (err: unknown) {

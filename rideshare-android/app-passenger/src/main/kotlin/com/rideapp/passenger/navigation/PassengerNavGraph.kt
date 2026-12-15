@@ -2,19 +2,25 @@ package com.rideapp.passenger.navigation
 
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.rideapp.core.domain.model.UserRole
 import com.rideapp.passenger.feature.active_trip.ActiveTripScreen
+import com.rideapp.passenger.feature.auth.presentation.AuthViewModel
 import com.rideapp.passenger.feature.auth.presentation.ForgotPasswordScreen
 import com.rideapp.passenger.feature.auth.presentation.LoginScreen
 import com.rideapp.passenger.feature.auth.presentation.RegisterScreen
 import com.rideapp.passenger.feature.auth.presentation.WelcomeScreen
 import com.rideapp.passenger.feature.chat.ChatScreen
-import com.rideapp.passenger.feature.confirm_pickup.ConfirmPickupScreen
 import com.rideapp.passenger.feature.help.HelpCenterScreen
 import com.rideapp.passenger.feature.home.HomeScreen
 import com.rideapp.passenger.feature.pick_location.PickLocationOnMapScreen
@@ -40,7 +46,6 @@ private object Routes {
     const val OPTIONS = "options"
     const val SEARCH_DESTINATION = "search_destination?preset={preset}&vehicle={vehicle}"
     const val PICK_LOCATION_MAP = "pick_location_map/{pickupLat}/{pickupLng}/{pickupAddress}/{preferredVehicle}"
-    const val CONFIRM_PICKUP = "confirm_pickup/{destinationLat}/{destinationLng}/{destinationName}"
     const val SELECT_SERVICE = "select_service/{pickupLat}/{pickupLng}/{pickupAddress}/{destinationLat}/{destinationLng}/{destinationName}?preferredVehicle={preferredVehicle}"
     const val SEARCHING_DRIVER = "searching_driver/{tripId}"
     const val ACTIVE_TRIP = "active_trip/{tripId}"
@@ -92,7 +97,33 @@ fun chatRoute(tripId: String): String = "chat/$tripId"
 @Composable
 fun PassengerNavGraph(
     navController: NavHostController = rememberNavController(),
+    pendingTripId: String? = null,
+    onConsumePendingTrip: () -> Unit = {},
 ) {
+    val authViewModel: AuthViewModel = hiltViewModel()
+    val activeSessionUser by authViewModel.activeSessionUser.collectAsState()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
+    LaunchedEffect(activeSessionUser, currentRoute, pendingTripId) {
+        val user = activeSessionUser
+        if (user != null && user.role == UserRole.PASSENGER) {
+            if (!pendingTripId.isNullOrBlank()) {
+                val target = pendingTripId
+                onConsumePendingTrip()
+                navController.navigate(activeTripRoute(target)) {
+                    popUpTo(0) { inclusive = true }
+                    launchSingleTop = true
+                }
+            } else if (currentRoute == Routes.LOGIN || currentRoute == Routes.WELCOME) {
+                navController.navigate(Routes.HOME) {
+                    popUpTo(0) { inclusive = true }
+                    launchSingleTop = true
+                }
+            }
+        }
+    }
+
     val navigateToTab: (PassengerTab) -> Unit = { tab ->
         val route = when (tab) {
             PassengerTab.HOME -> Routes.HOME
@@ -109,7 +140,7 @@ fun PassengerNavGraph(
 
     NavHost(
         navController = navController,
-        startDestination = Routes.LOGIN,
+        startDestination = Routes.WELCOME,
     ) {
 
         // ── Bienvenida ────────────────────────────────────────────────────────
@@ -136,7 +167,7 @@ fun PassengerNavGraph(
                 onNavigateToForgotPassword = { navController.navigate(Routes.FORGOT_PASSWORD) },
                 onNavigateToHome = {
                     navController.navigate(Routes.HOME) {
-                        popUpTo(Routes.WELCOME) { inclusive = true }
+                        popUpTo(0) { inclusive = true }
                     }
                 },
                 onNavigateBack = { navController.popBackStack() },
@@ -148,7 +179,7 @@ fun PassengerNavGraph(
                 onNavigateToLogin = { navController.navigate(Routes.LOGIN) },
                 onNavigateToHome = {
                     navController.navigate(Routes.HOME) {
-                        popUpTo(Routes.WELCOME) { inclusive = true }
+                        popUpTo(0) { inclusive = true }
                     }
                 },
             )
@@ -164,7 +195,7 @@ fun PassengerNavGraph(
                 onNavigateToLogin = { navController.navigate(Routes.LOGIN) },
                 onNavigateToHome = {
                     navController.navigate(Routes.HOME) {
-                        popUpTo(Routes.WELCOME) { inclusive = true }
+                        popUpTo(0) { inclusive = true }
                     }
                 },
             )
@@ -287,30 +318,7 @@ fun PassengerNavGraph(
             )
         }
 
-        // ── Confirmar punto de partida (compatibilidad) ───────────────────────
-
-        composable(
-            route = Routes.CONFIRM_PICKUP,
-            arguments = listOf(
-                navArgument("destinationLat") { type = NavType.FloatType },
-                navArgument("destinationLng") { type = NavType.FloatType },
-                navArgument("destinationName") { type = NavType.StringType },
-            ),
-        ) { backStackEntry ->
-            val destLat = backStackEntry.arguments?.getFloat("destinationLat")?.toDouble() ?: 0.0
-            val destLng = backStackEntry.arguments?.getFloat("destinationLng")?.toDouble() ?: 0.0
-            val destName = Uri.decode(backStackEntry.arguments?.getString("destinationName") ?: "")
-            ConfirmPickupScreen(
-                onNavigateBack = { navController.popBackStack() },
-                onPickupConfirmed = { pickupLat, pickupLng, pickupAddress ->
-                    navController.navigate(
-                        selectServiceRoute(pickupLat, pickupLng, pickupAddress, destLat, destLng, destName)
-                    )
-                },
-            )
-        }
-
-        // ── Elige un viaje (mapa con ruta + Taxi, Taxi Plus, Moto) ────────────
+        // ── Elige un viaje (mapa con ruta + Taxi y Moto) ──────────────────────
 
         composable(
             route = Routes.SELECT_SERVICE,
@@ -371,6 +379,11 @@ fun PassengerNavGraph(
                         ratingRoute(tripId, driverProfileId, driverName, driverAvatarUrl)
                     ) {
                         popUpTo(Routes.HOME)
+                    }
+                },
+                onTripCancelled = {
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.HOME) { inclusive = true }
                     }
                 },
                 onNavigateToChat = { tid ->

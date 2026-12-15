@@ -17,6 +17,7 @@ import com.google.android.gms.location.Priority
 import com.rideapp.core.data.remote.SupabaseClientProvider
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.realtime.RealtimeChannel
 import io.github.jan.supabase.realtime.channel
 import io.github.jan.supabase.realtime.realtime
 import kotlinx.coroutines.CoroutineScope
@@ -38,6 +39,8 @@ class LocationBroadcastService : Service() {
     private var locationCallback: LocationCallback? = null
     private var activeDriverId: String? = null
     private var activeTripId: String? = null
+    private var activeDriverChannel: RealtimeChannel? = null
+    private var subscribedDriverId: String? = null
 
     companion object {
         const val CHANNEL_ID = "location_service_channel"
@@ -97,9 +100,18 @@ class LocationBroadcastService : Service() {
                             )
                         }
                     } else {
-                        // Sin viaje activo: Broadcast al canal del conductor
+                        // Sin viaje activo: Broadcast al canal del conductor (suscrito una sola vez)
                         runCatching {
-                            val ch = supabase.realtime.channel("driver:$driverId")
+                            val ch = if (activeDriverChannel != null && subscribedDriverId == driverId) {
+                                activeDriverChannel!!
+                            } else {
+                                activeDriverChannel?.let { old -> runCatching { supabase.realtime.removeChannel(old) } }
+                                val newCh = supabase.realtime.channel("driver:$driverId")
+                                newCh.subscribe()
+                                activeDriverChannel = newCh
+                                subscribedDriverId = driverId
+                                newCh
+                            }
                             ch.broadcast(
                                 event = "location",
                                 message = buildJsonObject {
@@ -141,7 +153,7 @@ class LocationBroadcastService : Service() {
 
     private fun buildNotification(): Notification {
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("RideApp")
+            .setContentTitle("Jagoo Ride Conductor")
             .setContentText("En línea — buscando viajes")
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -152,7 +164,7 @@ class LocationBroadcastService : Service() {
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Servicio de ubicación RideApp",
+            "Servicio de ubicación Jagoo Ride",
             NotificationManager.IMPORTANCE_LOW
         ).apply { description = "Notificación persistente mientras el conductor está en línea" }
         val manager = getSystemService(NotificationManager::class.java)
@@ -164,6 +176,14 @@ class LocationBroadcastService : Service() {
     override fun onDestroy() {
         super.onDestroy()
         locationCallback?.let { fusedLocationClient.removeLocationUpdates(it) }
+        val ch = activeDriverChannel
+        activeDriverChannel = null
+        subscribedDriverId = null
+        if (ch != null) {
+            CoroutineScope(Dispatchers.IO).launch {
+                runCatching { supabaseClientProvider.client.realtime.removeChannel(ch) }
+            }
+        }
         serviceScope.cancel()
     }
 }

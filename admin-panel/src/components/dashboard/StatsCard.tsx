@@ -13,7 +13,7 @@ export default function StatsCard({
   value,
   icon,
   description,
-  iconBgClassName = 'bg-[#E6F4EE] text-[#0D6E4F]',
+  iconBgClassName = 'bg-[#E8F4ED] text-[#0B5D2E]',
 }: StatsCardProps) {
   return (
     <div className="rounded-2xl border border-[#E6EBE8] bg-white p-5 transition-shadow hover:shadow-sm">

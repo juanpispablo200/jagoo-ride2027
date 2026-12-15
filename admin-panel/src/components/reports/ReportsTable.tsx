@@ -69,7 +69,7 @@ function EditModal({ report, onClose, onSaved }: EditModalProps) {
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value as 'open' | 'in_review' | 'resolved' | 'dismissed')}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B5D2E]"
           >
             <option value="open">Abierto</option>
             <option value="in_review">En revisión</option>
@@ -84,7 +84,7 @@ function EditModal({ report, onClose, onSaved }: EditModalProps) {
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B5D2E]"
             placeholder="Agrega notas de revisión..."
           />
         </div>
@@ -101,7 +101,7 @@ function EditModal({ report, onClose, onSaved }: EditModalProps) {
           <button
             onClick={handleSave}
             disabled={isSaving}
-            className="rounded-md bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded-md bg-[#0B5D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#094A24] disabled:opacity-50"
           >
             {isSaving ? 'Guardando...' : 'Guardar'}
           </button>
@@ -171,7 +171,7 @@ export default function ReportsTable({ reports, onRefresh }: ReportsTableProps) 
                   <TableCell>
                     <button
                       onClick={() => setEditingReport(report)}
-                      className="rounded px-2 py-1 text-xs font-medium text-blue-600 hover:bg-blue-50"
+                      className="rounded px-2 py-1 text-xs font-medium text-[#0B5D2E] hover:bg-[#EDF6F1]"
                     >
                       Editar
                     </button>

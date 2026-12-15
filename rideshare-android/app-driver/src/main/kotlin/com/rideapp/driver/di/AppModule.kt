@@ -7,10 +7,14 @@ import com.rideapp.core.data.remote.createSupabaseClient
 import com.rideapp.core.data.repository.AuthRepositoryImpl
 import com.rideapp.core.data.repository.RatingRepositoryImpl
 import com.rideapp.core.data.repository.ReportRepositoryImpl
+import com.rideapp.core.data.repository.TopUpRepositoryImpl
+import com.rideapp.core.data.repository.TripRepositoryImpl
 import com.rideapp.core.data.repository.WalletRepositoryImpl
 import com.rideapp.core.domain.repository.AuthRepository
 import com.rideapp.core.domain.repository.RatingRepository
 import com.rideapp.core.domain.repository.ReportRepository
+import com.rideapp.core.domain.repository.TopUpRepository
+import com.rideapp.core.domain.repository.TripRepository
 import com.rideapp.core.domain.repository.WalletRepository
 import com.rideapp.core.domain.usecase.auth.GetCurrentUserUseCase
 import com.rideapp.core.domain.usecase.auth.ResetPasswordUseCase
@@ -84,6 +88,16 @@ object AppModule {
     @Singleton
     fun provideWalletRepository(supabase: SupabaseClient): WalletRepository =
         WalletRepositoryImpl(supabase)
+
+    @Provides
+    @Singleton
+    fun provideTripRepository(supabase: SupabaseClient): TripRepository =
+        TripRepositoryImpl(supabase)
+
+    @Provides
+    @Singleton
+    fun provideTopUpRepository(supabase: SupabaseClient): TopUpRepository =
+        TopUpRepositoryImpl(supabase)
 
     @Provides
     @Singleton

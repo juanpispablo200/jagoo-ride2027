@@ -1,9 +1,9 @@
 'use server'
 
 import { createClient as createAdminClient } from '@/lib/supabase/admin'
-import { createClient as createServerClient } from '@/lib/supabase/server'
+import { requireAdmin, logAdminAudit } from '@/lib/supabase/require-admin'
 import { revalidatePath } from 'next/cache'
-import type { Profile } from '@/types/database.types'
+import type { Profile, WalletTransaction } from '@/types/database.types'
 
 export interface AdminUserRow extends Profile {
   email: string | null
@@ -25,19 +25,6 @@ export interface ListUsersResult {
   totalCount: number
   totalPages: number
   error?: string
-}
-
-async function requireAdmin(): Promise<string> {
-  const supabase = await createServerClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) throw new Error('No autenticado')
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single()
-  if (profile?.role !== 'admin') throw new Error('Sin permisos de administrador')
-  return user.id
 }
 
 export async function listAdminUsers(params: ListUsersParams = {}): Promise<ListUsersResult> {
@@ -74,11 +61,26 @@ export async function listAdminUsers(params: ListUsersParams = {}): Promise<List
     const profiles = (profilesData as Profile[]) ?? []
     const profileIds = profiles.map((p) => p.id)
 
-    // Obtener emails desde auth.users (solo servidor con service_role)
+    // Obtener emails desde auth.users paginando todas las páginas (solo servidor con service_role)
     const emailMap = new Map<string, string | null>()
-    const { data: authUsersData } = await admin.auth.admin.listUsers({ perPage: 1000 })
-    for (const u of authUsersData?.users ?? []) {
-      emailMap.set(u.id, u.email ?? null)
+    const neededIds = new Set(profileIds)
+    let authPage = 1
+    const authPerPage = 1000
+    while (neededIds.size > 0) {
+      const { data: authUsersData, error: authUsersErr } = await admin.auth.admin.listUsers({
+        page: authPage,
+        perPage: authPerPage,
+      })
+      if (authUsersErr) break
+      const batch = authUsersData?.users ?? []
+      for (const u of batch) {
+        if (neededIds.has(u.id)) {
+          emailMap.set(u.id, u.email ?? null)
+          neededIds.delete(u.id)
+        }
+      }
+      if (batch.length < authPerPage) break
+      authPage += 1
     }
 
     // Contar viajes por usuario (como pasajero y como conductor)
@@ -123,7 +125,7 @@ export async function listAdminUsers(params: ListUsersParams = {}): Promise<List
 
 export async function deactivateUser(userId: string): Promise<{ success: boolean; error?: string }> {
   try {
-    await requireAdmin()
+    const adminId = await requireAdmin()
     const supabase = createAdminClient()
     const { error } = await supabase
       .from('profiles')
@@ -131,6 +133,7 @@ export async function deactivateUser(userId: string): Promise<{ success: boolean
       .eq('id', userId)
 
     if (error) throw error
+    await logAdminAudit(adminId, 'deactivate_user', 'profiles', userId, { is_active: false })
     revalidatePath('/dashboard/users')
     return { success: true }
   } catch (err: unknown) {
@@ -140,7 +143,7 @@ export async function deactivateUser(userId: string): Promise<{ success: boolean
 
 export async function activateUser(userId: string): Promise<{ success: boolean; error?: string }> {
   try {
-    await requireAdmin()
+    const adminId = await requireAdmin()
     const supabase = createAdminClient()
     const { error } = await supabase
       .from('profiles')
@@ -148,9 +151,58 @@ export async function activateUser(userId: string): Promise<{ success: boolean; 
       .eq('id', userId)
 
     if (error) throw error
+    await logAdminAudit(adminId, 'activate_user', 'profiles', userId, { is_active: true })
     revalidatePath('/dashboard/users')
     return { success: true }
   } catch (err: unknown) {
     return { success: false, error: err instanceof Error ? err.message : 'Error al activar usuario' }
+  }
+}
+
+export async function getUserWalletDetail(userId: string): Promise<{
+  success: boolean
+  balance: number
+  lifetimeEarned: number
+  transactions: WalletTransaction[]
+  error?: string
+}> {
+  try {
+    await requireAdmin()
+    const admin = createAdminClient()
+
+    const { data: wallet, error: walletErr } = await admin
+      .from('wallets')
+      .select('id, balance, lifetime_earned')
+      .eq('profile_id', userId)
+      .maybeSingle()
+
+    if (walletErr) throw walletErr
+    if (!wallet) {
+      return { success: true, balance: 0, lifetimeEarned: 0, transactions: [] }
+    }
+
+    const { data: txData, error: txErr } = await admin
+      .from('wallet_transactions')
+      .select('*')
+      .eq('wallet_id', wallet.id)
+      .order('created_at', { ascending: false })
+      .limit(50)
+
+    if (txErr) throw txErr
+
+    return {
+      success: true,
+      balance: Number(wallet.balance ?? 0),
+      lifetimeEarned: Number(wallet.lifetime_earned ?? 0),
+      transactions: (txData as WalletTransaction[]) ?? [],
+    }
+  } catch (err: unknown) {
+    return {
+      success: false,
+      balance: 0,
+      lifetimeEarned: 0,
+      transactions: [],
+      error: err instanceof Error ? err.message : 'Error al cargar billetera del usuario',
+    }
   }
 }

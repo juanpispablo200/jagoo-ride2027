@@ -24,6 +24,25 @@ serve(async (req: Request) => {
   }
 
   try {
+    const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '').trim()
+    if (!token) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'No autorizado' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+    if (token !== SUPABASE_SERVICE_ROLE_KEY) {
+      const { data: { user }, error: authErr } = await supabase.auth.getUser(token)
+      if (authErr || !user) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Sesión inválida' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
+      }
+    }
+
     const body = await req.json()
     const { vehicle_type, distance_km, duration_min } = body ?? {}
 
@@ -43,8 +62,6 @@ serve(async (req: Request) => {
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
-
-    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
 
     const { data, error } = await supabase.rpc('calculate_fare', {
       p_vehicle_type: vehicle_type,

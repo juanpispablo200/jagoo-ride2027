@@ -1,13 +1,25 @@
 package com.rideapp.core.data.repository
 
+import com.rideapp.core.data.remote.dto.ProfileBankDto
 import com.rideapp.core.data.remote.dto.WalletDto
 import com.rideapp.core.data.remote.dto.WalletTransactionDto
+import com.rideapp.core.data.remote.dto.WithdrawalRequestDto
+import com.rideapp.core.domain.model.SavedBankDetails
 import com.rideapp.core.domain.model.WalletTransaction
+import com.rideapp.core.domain.model.WithdrawalRequest
 import com.rideapp.core.domain.repository.WalletRepository
 import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
+import io.github.jan.supabase.storage.storage
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 
 class WalletRepositoryImpl @Inject constructor(
     private val supabase: SupabaseClient
@@ -15,8 +27,6 @@ class WalletRepositoryImpl @Inject constructor(
 
     override suspend fun getWalletBalance(): Result<Double> =
         runCatching {
-            // RLS policy "wallets: usuario ve su propia billetera" filters by auth.uid(),
-            // so no explicit filter is needed here.
             val wallet = supabase.postgrest
                 .from("wallets")
                 .select()
@@ -26,7 +36,6 @@ class WalletRepositoryImpl @Inject constructor(
 
     override suspend fun getTransactions(limit: Int, offset: Int): Result<List<WalletTransaction>> =
         runCatching {
-            // Get the wallet id for the current user first (RLS restricts to current user)
             val wallet = supabase.postgrest
                 .from("wallets")
                 .select()
@@ -43,11 +52,6 @@ class WalletRepositoryImpl @Inject constructor(
                 .map { it.toWalletTransaction() }
         }
 
-    /**
-     * Suma server-side (filtrada por rango y tipo) de las ganancias del conductor.
-     * Trae TODAS las transacciones trip_earning del rango, sin límite de página,
-     * para no subestimar los totales de día/semana/mes.
-     */
     override suspend fun getEarningsBetween(from: String, to: String): Result<Double> =
         runCatching {
             val wallet = supabase.postgrest
@@ -61,7 +65,6 @@ class WalletRepositoryImpl @Inject constructor(
                     filter {
                         eq("wallet_id", wallet.id)
                         eq("type", "trip_earning")
-                        // from inclusive, to exclusive
                         gte("created_at", from)
                         lt("created_at", to)
                     }
@@ -69,4 +72,52 @@ class WalletRepositoryImpl @Inject constructor(
                 .decodeList<WalletTransactionDto>()
                 .sumOf { it.amount }
         }
+
+    override suspend fun getSavedBankDetails(): Result<SavedBankDetails> = runCatching {
+        val uid = supabase.auth.currentUserOrNull()?.id ?: error("Usuario no autenticado")
+        supabase.postgrest
+            .from("profiles")
+            .select { filter { eq("id", uid) } }
+            .decodeSingleOrNull<ProfileBankDto>()
+            ?.toDomain()
+            ?: SavedBankDetails()
+    }
+
+    override suspend fun getMyWithdrawals(): Result<List<WithdrawalRequest>> = runCatching {
+        val uid = supabase.auth.currentUserOrNull()?.id ?: error("Usuario no autenticado")
+        supabase.postgrest
+            .from("withdrawal_requests")
+            .select {
+                filter { eq("driver_id", uid) }
+                order("created_at", Order.DESCENDING)
+                limit(30)
+            }
+            .decodeList<WithdrawalRequestDto>()
+            .map { it.toDomain() }
+    }
+
+    override suspend fun requestWithdrawal(
+        amount: Double,
+        bank: String,
+        accountType: String,
+        accountNumber: String,
+        holderIdNumber: String,
+    ): Result<Double> = runCatching {
+        val result = supabase.postgrest.rpc(
+            function = "request_withdrawal",
+            parameters = buildJsonObject {
+                put("p_amount", amount)
+                put("p_bank", bank.trim())
+                put("p_account_type", accountType.trim().lowercase())
+                put("p_account_number", accountNumber.trim())
+                put("p_holder_id_number", holderIdNumber.trim())
+            },
+        ).decodeAs<JsonObject>()
+        result["balance_after"]?.jsonPrimitive?.doubleOrNull ?: 0.0
+    }
+
+    override suspend fun getReceiptSignedUrl(storagePath: String): Result<String> = runCatching {
+        if (storagePath.startsWith("http")) return@runCatching storagePath
+        supabase.storage.from("receipts").createSignedUrl(storagePath, expiresIn = 3600.seconds)
+    }
 }

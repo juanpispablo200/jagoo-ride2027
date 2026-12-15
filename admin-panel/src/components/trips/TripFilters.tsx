@@ -22,7 +22,7 @@ export default function TripFilters({
       <select
         value={statusFilter}
         onChange={(e) => onStatusChange(e.target.value)}
-        className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0B5D2E]"
       >
         <option value="todos">Todos los estados</option>
         <option value="activos">Activos</option>
@@ -37,7 +37,7 @@ export default function TripFilters({
       <select
         value={vehicleTypeFilter}
         onChange={(e) => onVehicleTypeChange(e.target.value)}
-        className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0B5D2E]"
       >
         <option value="todos">Todos los tipos</option>
         <option value="taxi">Taxi</option>
@@ -48,7 +48,7 @@ export default function TripFilters({
         type="date"
         value={dateFilter}
         onChange={(e) => onDateChange(e.target.value)}
-        className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0B5D2E]"
       />
 
       {(statusFilter !== 'todos' || vehicleTypeFilter !== 'todos' || dateFilter) && (

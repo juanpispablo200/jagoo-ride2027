@@ -5,6 +5,7 @@ export type TripStatus = 'requested' | 'accepted' | 'driver_arrived' | 'in_progr
 export type PaymentMethod = 'cash' | 'balance'
 export type ReportStatus = 'open' | 'in_review' | 'resolved' | 'dismissed'
 export type TopUpStatus = 'pending' | 'approved' | 'rejected'
+export type WithdrawalStatus = 'pending' | 'paid' | 'rejected'
 
 export interface Profile {
   id: string
@@ -96,17 +97,70 @@ export interface TopUpRequest {
   user_id: string
   amount: number
   method: string
+  reference: string | null
+  receipt_url: string | null
+  receipt_signed_url?: string | null
   status: TopUpStatus
   admin_notes: string | null
+  reject_reason: string | null
+  reviewed_by: string | null
+  reviewed_at: string | null
   created_at: string
   updated_at: string
   profiles?: Profile
+}
+
+export interface WithdrawalRequest {
+  id: string
+  driver_id: string
+  amount: number
+  bank: string
+  account_type: 'ahorros' | 'corriente'
+  account_number: string
+  holder_id_number: string
+  status: WithdrawalStatus
+  receipt_url: string | null
+  receipt_signed_url?: string | null
+  reject_reason: string | null
+  reviewed_by: string | null
+  reviewed_at: string | null
+  created_at: string
+  updated_at: string
+  profiles?: Profile
+}
+
+export interface JagooBankAccount {
+  bank: string
+  account_type: string
+  account_number: string
+  holder_name: string
+  holder_id: string
+}
+
+export interface WalletSettings {
+  bank_accounts: JagooBankAccount[]
+  min_withdrawal: number
+  max_recharge: number
+  commission_percent?: number
+  updated_at?: string
+}
+
+export interface AuditLog {
+  id: string
+  actor_id: string | null
+  action: string
+  entity_type: string
+  entity_id: string | null
+  details: Record<string, unknown>
+  created_at: string
+  profiles?: { full_name: string } | null
 }
 
 export interface WalletTransaction {
   id: string
   wallet_id: string
   trip_id: string | null
+  ref_id: string | null
   type: string
   amount: number
   balance_before: number

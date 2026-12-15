@@ -60,7 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
-private val RideEmerald = Color(0xFF0D6E4F)
+private val RideEmerald = Color(0xFF0B5D2E)
 private val RideMintBg = Color(0xFFE8F3EE)
 private val RideSoftButton = Color(0xFFF3F5F4)
 private val RideInk = Color(0xFF111C18)

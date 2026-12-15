@@ -1,5 +1,5 @@
 {
-  "_comment": "PLACEHOLDER — Reemplazar con el archivo real de Firebase Console (Project Settings > Your Apps > google-services.json)",
+  "_comment": "PLANTILLA — Copia este archivo como google-services.json (ignorado por Git) y reemplázalo con el archivo real descargado desde Firebase Console > Project Settings > Your Apps (com.rideapp.passenger).",
   "project_info": {
     "project_number": "REEMPLAZAR_CON_PROJECT_NUMBER",
     "project_id": "REEMPLAZAR_CON_PROJECT_ID",

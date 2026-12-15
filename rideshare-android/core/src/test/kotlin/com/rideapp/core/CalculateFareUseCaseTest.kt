@@ -18,7 +18,7 @@ class CalculateFareUseCaseTest {
             VehicleType.MOTO to FareConfig(VehicleType.MOTO, baseFare = 1.00, perKm = 0.50, perMinute = 0.08, minimumFare = 2.00),
         )
 
-        override suspend fun getFareConfigs(): Result<List<FareConfig>> =
+        override suspend fun getFareConfig(): Result<List<FareConfig>> =
             Result.success(configs.values.toList())
 
         override suspend fun calculateFare(

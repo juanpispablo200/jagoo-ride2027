@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rideapp.core.data.remote.SupabaseClientProvider
+import com.rideapp.core.domain.repository.TripRepository
 import com.rideapp.driver.service.LocationBroadcastService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -62,11 +63,13 @@ data class DriverActiveTripUiState(
 
 sealed class DriverActiveTripEvent {
     object TripCompleted : DriverActiveTripEvent()
+    object TripCancelled : DriverActiveTripEvent()
 }
 
 @HiltViewModel
 class DriverActiveTripViewModel @Inject constructor(
     private val supabaseClientProvider: SupabaseClientProvider,
+    private val tripRepository: TripRepository,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -99,15 +102,16 @@ class DriverActiveTripViewModel @Inject constructor(
 
                 val paymentRaw = trip["payment_method"]?.jsonPrimitive?.contentOrNull ?: "cash"
                 val paymentLabel = when (paymentRaw.lowercase()) {
-                    "wallet" -> "billetera"
+                    "balance", "wallet" -> "billetera"
                     "card" -> "tarjeta"
                     else -> "efectivo"
                 }
 
+                val loadedStatus = trip["status"]?.jsonPrimitive?.contentOrNull ?: "accepted"
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        tripStatus = trip["status"]?.jsonPrimitive?.contentOrNull ?: "accepted",
+                        tripStatus = loadedStatus,
                         passengerName = profile?.get("full_name")?.jsonPrimitive?.contentOrNull ?: "Pasajero",
                         passengerPhone = profile?.get("phone")?.jsonPrimitive?.contentOrNull ?: "",
                         passengerProfileId = passengerId,
@@ -119,12 +123,18 @@ class DriverActiveTripViewModel @Inject constructor(
                         destinationLat = trip["destination_lat"]?.jsonPrimitive?.doubleOrNull,
                         destinationLng = trip["destination_lng"]?.jsonPrimitive?.doubleOrNull,
                         finalFare = trip["calculated_fare"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
-                        distanceKm = trip["distance_km"]?.jsonPrimitive?.doubleOrNull,
-                        durationMin = trip["duration_minutes"]?.jsonPrimitive?.intOrNull,
+                        distanceKm = trip["estimated_distance_km"]?.jsonPrimitive?.doubleOrNull,
+                        durationMin = trip["estimated_duration_min"]?.jsonPrimitive?.doubleOrNull?.toInt(),
                         paymentMethod = paymentLabel,
-                        expectedPin = trip["pin_code"]?.jsonPrimitive?.contentOrNull,
+                        expectedPin = null,
                         pinVerified = trip["pin_verified"]?.jsonPrimitive?.booleanOrNull ?: false,
                     )
+                }
+
+                if (loadedStatus == "cancelled") {
+                    clearLocationServiceTrip()
+                    _events.value = DriverActiveTripEvent.TripCancelled
+                    return@runCatching
                 }
 
                 subscribeToTripChanges(tripId)
@@ -148,8 +158,43 @@ class DriverActiveTripViewModel @Inject constructor(
                 flow.collect { update ->
                     val newStatus = update.record["status"]?.jsonPrimitive?.contentOrNull ?: return@collect
                     _uiState.update { it.copy(tripStatus = newStatus) }
+                    if (newStatus == "cancelled") {
+                        clearLocationServiceTrip()
+                        _events.value = DriverActiveTripEvent.TripCancelled
+                    }
                 }
             }
+        }
+    }
+
+    fun cancelTrip(tripId: String, reason: String = "Cancelado por el conductor") {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, error = null) }
+            runCatching {
+                val client = supabaseClientProvider.client
+                client.postgrest["trips"].update(
+                    buildJsonObject {
+                        put("status", "cancelled")
+                        put("cancel_reason", reason.ifBlank { "Cancelado por el conductor" })
+                    }
+                ) {
+                    filter { eq("id", tripId) }
+                }
+                notifyTripStatus(tripId, "trip_cancelled")
+                clearLocationServiceTrip()
+                _uiState.update { it.copy(isLoading = false, tripStatus = "cancelled") }
+                _events.value = DriverActiveTripEvent.TripCancelled
+            }.onFailure { e ->
+                _uiState.update { it.copy(isLoading = false, error = e.message ?: "No se pudo cancelar el viaje") }
+            }
+        }
+    }
+
+    private fun clearLocationServiceTrip() {
+        runCatching {
+            context.startService(Intent(context, LocationBroadcastService::class.java).apply {
+                action = LocationBroadcastService.ACTION_CLEAR_TRIP
+            })
         }
     }
 
@@ -178,26 +223,35 @@ class DriverActiveTripViewModel @Inject constructor(
             _uiState.update { it.copy(pinError = "Ingresa los 4 dígitos del PIN") }
             return
         }
-        val expected = state.expectedPin?.trim()
-        if (!expected.isNullOrEmpty() && state.enteredPin != expected) {
-            _uiState.update {
-                it.copy(
-                    pinError = "PIN incorrecto. Pídele nuevamente su código al pasajero.",
-                    enteredPin = "",
-                )
-            }
-            return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, pinError = null) }
+            tripRepository.verifyTripPin(tripId, state.enteredPin)
+                .onSuccess {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            tripStatus = "in_progress",
+                            pinVerified = true,
+                            pinError = null,
+                        )
+                    }
+                    val intent = Intent(context, LocationBroadcastService::class.java).apply {
+                        action = LocationBroadcastService.ACTION_UPDATE_TRIP
+                        putExtra(LocationBroadcastService.EXTRA_TRIP_ID, tripId)
+                    }
+                    context.startService(intent)
+                    notifyTripStatus(tripId, "trip_started")
+                }
+                .onFailure { e ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            pinError = e.message ?: "PIN incorrecto. Pídele nuevamente su código al pasajero.",
+                            enteredPin = "",
+                        )
+                    }
+                }
         }
-        startTrip(tripId, pinVerified = true)
-    }
-
-    fun startTrip(tripId: String, pinVerified: Boolean = true) {
-        updateTripStatus(tripId, "in_progress", pinVerified = pinVerified)
-        val intent = Intent(context, LocationBroadcastService::class.java).apply {
-            action = LocationBroadcastService.ACTION_UPDATE_TRIP
-            putExtra(LocationBroadcastService.EXTRA_TRIP_ID, tripId)
-        }
-        context.startService(intent)
     }
 
     fun finishTrip(tripId: String) {
@@ -205,6 +259,14 @@ class DriverActiveTripViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, error = null) }
             runCatching {
                 val client = supabaseClientProvider.client
+                // Primero procesar pago y marcar viaje como completado en backend
+                client.functions.invoke(
+                    function = "process-payment",
+                    body = buildJsonObject {
+                        put("trip_id", tripId)
+                    },
+                )
+                // Luego notificar al pasajero que el viaje finalizó
                 runCatching {
                     client.functions.invoke(
                         function = "notify-trip-status",
@@ -214,12 +276,6 @@ class DriverActiveTripViewModel @Inject constructor(
                         },
                     )
                 }
-                client.functions.invoke(
-                    function = "process-payment",
-                    body = buildJsonObject {
-                        put("trip_id", tripId)
-                    },
-                )
                 context.startService(Intent(context, LocationBroadcastService::class.java).apply {
                     action = LocationBroadcastService.ACTION_CLEAR_TRIP
                 })

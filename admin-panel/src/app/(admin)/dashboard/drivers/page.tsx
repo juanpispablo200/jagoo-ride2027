@@ -15,11 +15,17 @@ const tabs: { label: string; value: DriverFilter }[] = [
 
 export default function DriversPage() {
   const [filter, setFilter] = useState<DriverFilter>('all')
-  const { drivers, loading, page, setPage, totalPages } = useDrivers(filter)
+  const { drivers, loading, error, page, setPage, totalPages } = useDrivers(filter)
 
   return (
     <div>
       <h2 className="mb-6 text-2xl font-bold">Gestión de Conductores</h2>
+
+      {error && (
+        <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error}
+        </div>
+      )}
 
       <div className="mb-4 flex gap-2">
         {tabs.map((tab) => (

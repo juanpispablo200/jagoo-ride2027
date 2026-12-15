@@ -25,7 +25,7 @@ async function getFcmAccessToken(serviceAccount: Record<string, string>): Promis
   const pemBody = serviceAccount.private_key
     .replace(pemHeader, '')
     .replace(pemFooter, '')
-    .replace(/\n/g, '')
+    .replace(/\r?\n/g, '')
   const binaryKey = Uint8Array.from(atob(pemBody), (c) => c.charCodeAt(0))
   const cryptoKey = await crypto.subtle.importKey(
     'pkcs8',
@@ -70,6 +70,36 @@ serve(async (req: Request) => {
   }
 
   try {
+    const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '').trim()
+    if (!token) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'No autorizado' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+    if (token !== SUPABASE_SERVICE_ROLE_KEY) {
+      const { data: { user }, error: authErr } = await supabase.auth.getUser(token)
+      if (authErr || !user) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Sesión inválida' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
+      }
+      const { data: callerProfile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .single()
+      if (callerProfile?.role !== 'admin') {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Solo administradores o backend pueden enviar notificaciones' }),
+          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
+      }
+    }
+
     const { user_id, title, body, type = 'general', data = {} } = await req.json()
 
     if (!user_id || !title || !body) {
@@ -78,8 +108,6 @@ serve(async (req: Request) => {
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
-
-    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
 
     // Registrar en historial de notificaciones
     await supabase.from('notifications').insert({
