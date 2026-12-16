@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { listPassengerPayments } from '@/actions/payments'
+import PageHero from '@/components/layout/PageHero'
 
 export default async function PassengerPaymentsPage({
   searchParams,
@@ -18,35 +19,31 @@ export default async function PassengerPaymentsPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-[#141E17]">
-            Pagos de Pasajeros
-          </h2>
-          <p className="mt-1 text-sm text-[#5A6B60]">
-            Historial consolidado de cobros de viajes completados en efectivo y billetera Jagoo Ride.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 rounded-xl border border-[#E4EAE6] bg-white p-1">
-          {filters.map((f) => {
-            const active = method === f.key
-            return (
-              <Link
-                key={f.key}
-                href={f.key === 'todos' ? '/dashboard/payments' : `/dashboard/payments?method=${f.key}`}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  active
-                    ? 'bg-[#0B5D2E] text-white'
-                    : 'text-[#4B5A53] hover:bg-[#F4F7F5]'
-                }`}
-              >
-                {f.label}
-              </Link>
-            )
-          })}
-        </div>
-      </div>
+      <PageHero
+        badge="Ingresos de Viajes"
+        title="Pagos de Pasajeros"
+        description="Historial consolidado de cobros de viajes completados en efectivo y billetera Jagoo Ride."
+        actions={
+          <div className="flex items-center gap-1 rounded-xl bg-black/20 p-1 backdrop-blur-sm">
+            {filters.map((f) => {
+              const active = method === f.key
+              return (
+                <Link
+                  key={f.key}
+                  href={f.key === 'todos' ? '/dashboard/payments' : `/dashboard/payments?method=${f.key}`}
+                  className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                    active
+                      ? 'bg-[#FFD026] text-[#07361B] shadow-sm'
+                      : 'text-[#D6EAE0] hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  {f.label}
+                </Link>
+              )
+            })}
+          </div>
+        }
+      />
 
       {/* KPIs */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

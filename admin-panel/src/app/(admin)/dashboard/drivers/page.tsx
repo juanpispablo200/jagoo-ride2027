@@ -3,8 +3,7 @@
 import { useState } from 'react'
 import { useDrivers, type DriverFilter } from '@/hooks/useDrivers'
 import DriverTable from '@/components/drivers/DriverTable'
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import PageHero from '@/components/layout/PageHero'
 
 const tabs: { label: string; value: DriverFilter }[] = [
   { label: 'Todos', value: 'all' },
@@ -18,28 +17,36 @@ export default function DriversPage() {
   const { drivers, loading, error, page, setPage, totalPages } = useDrivers(filter)
 
   return (
-    <div>
-      <h2 className="mb-6 text-2xl font-bold">Gestión de Conductores</h2>
+    <div className="space-y-6">
+      <PageHero
+        badge="Flota Activa"
+        title="Gestión de Conductores"
+        description="Verifica documentación, aprueba nuevos socios de Taxi y Moto, y controla el estado de la flota."
+        actions={
+          <div className="flex items-center gap-1 rounded-xl bg-black/20 p-1 backdrop-blur-sm">
+            {tabs.map((tab) => (
+              <button
+                key={tab.value}
+                type="button"
+                onClick={() => setFilter(tab.value)}
+                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                  filter === tab.value
+                    ? 'bg-[#FFD026] text-[#07361B] shadow-sm'
+                    : 'text-[#D6EAE0] hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        }
+      />
 
       {error && (
-        <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {error}
         </div>
       )}
-
-      <div className="mb-4 flex gap-2">
-        {tabs.map((tab) => (
-          <Button
-            key={tab.value}
-            variant={filter === tab.value ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setFilter(tab.value)}
-            className={cn(filter === tab.value && 'bg-primary text-white')}
-          >
-            {tab.label}
-          </Button>
-        ))}
-      </div>
 
       <DriverTable
         drivers={drivers}

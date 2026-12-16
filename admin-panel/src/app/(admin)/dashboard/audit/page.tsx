@@ -1,4 +1,5 @@
 import { listAuditLogs } from '@/actions/audit-logs'
+import PageHero from '@/components/layout/PageHero'
 
 const ACTION_LABELS: Record<string, string> = {
   update_wallet_settings: 'Actualización de ajustes y comisión',
@@ -20,14 +21,11 @@ export default async function AuditPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight text-[#141E17]">
-          Auditoría del Sistema
-        </h2>
-        <p className="mt-1 text-sm text-[#5A6B60]">
-          Registro histórico de acciones críticas realizadas por administradores en Jagoo Ride.
-        </p>
-      </div>
+      <PageHero
+        badge="Seguridad y Cumplimiento"
+        title="Auditoría del Sistema"
+        description="Bitácora inmutable de acciones administrativas críticas sobre usuarios, conductores, tarifas y billeteras."
+      />
 
       {!success && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
@@ -38,26 +36,29 @@ export default async function AuditPage() {
       )}
 
       {success && logs.length === 0 ? (
-        <div className="rounded-2xl border border-[#E4EAE6] bg-white p-10 text-center text-sm text-[#5A6B60]">
-          Aún no hay eventos registrados en la bitácora de auditoría.
+        <div className="rounded-2xl border border-dashed border-[#D3E0D8] bg-white p-12 text-center">
+          <p className="text-sm font-bold text-[#101C15]">Sin eventos registrados aún</p>
+          <p className="mt-1 text-xs text-[#5A6B60]">
+            Cada aprobación de recarga, pago de retiro o cambio de configuración quedará registrado aquí automáticamente.
+          </p>
         </div>
       ) : (
         logs.length > 0 && (
-          <div className="overflow-x-auto rounded-2xl border border-[#E4EAE6] bg-white shadow-sm">
+          <div className="overflow-x-auto rounded-2xl border border-[#E2EAE5] bg-white shadow-[0_1px_3px_rgba(11,93,46,0.04)]">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#E4EAE6] bg-[#F8FAF9] text-xs font-semibold uppercase tracking-wide text-[#5A6B60]">
+              <thead className="border-b border-[#E4ECE7] bg-[#F6F9F7] text-[11.5px] font-semibold uppercase tracking-wider text-[#5A6B60]">
                 <tr>
-                  <th className="px-4 py-3">Fecha</th>
-                  <th className="px-4 py-3">Administrador</th>
-                  <th className="px-4 py-3">Acción</th>
-                  <th className="px-4 py-3">Entidad</th>
-                  <th className="px-4 py-3">Detalle</th>
+                  <th className="px-4 py-3.5">Fecha</th>
+                  <th className="px-4 py-3.5">Administrador</th>
+                  <th className="px-4 py-3.5">Acción</th>
+                  <th className="px-4 py-3.5">Entidad</th>
+                  <th className="px-4 py-3.5">Detalle</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF2EF]">
+              <tbody className="divide-y divide-[#EDF2EF]">
                 {logs.map((log) => (
-                  <tr key={log.id} className="hover:bg-[#F8FAF9]">
-                    <td className="whitespace-nowrap px-4 py-3 text-xs text-[#5A6B60]">
+                  <tr key={log.id} className="transition-colors hover:bg-[#F7FAF8]">
+                    <td className="whitespace-nowrap px-4 py-3.5 text-xs text-[#5A6B60]">
                       {new Date(log.created_at).toLocaleString('es-EC', {
                         day: '2-digit',
                         month: 'short',
@@ -66,19 +67,19 @@ export default async function AuditPage() {
                         minute: '2-digit',
                       })}
                     </td>
-                    <td className="px-4 py-3 font-medium text-[#111C18]">
+                    <td className="px-4 py-3.5 font-semibold text-[#101C15]">
                       {log.profiles?.full_name ?? 'Sistema'}
                     </td>
-                    <td className="px-4 py-3">
-                      <span className="inline-flex rounded-full bg-[#EDF6F1] px-2.5 py-0.5 text-xs font-semibold text-[#0B5D2E]">
+                    <td className="px-4 py-3.5">
+                      <span className="inline-flex rounded-full bg-[#E9F5EE] px-2.5 py-1 text-xs font-semibold text-[#0B5D2E]">
                         {ACTION_LABELS[log.action] ?? log.action}
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-[#4B5A53]">
+                    <td className="px-4 py-3.5 font-mono text-xs text-[#4B5A53]">
                       {log.entity_type}
                       {log.entity_id ? ` · ${log.entity_id.slice(0, 8)}` : ''}
                     </td>
-                    <td className="max-w-xs truncate px-4 py-3 font-mono text-xs text-[#5A6B60]">
+                    <td className="max-w-xs truncate px-4 py-3.5 font-mono text-xs text-[#5A6B60]">
                       {JSON.stringify(log.details)}
                     </td>
                   </tr>

@@ -1,7 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import { RefreshCw } from 'lucide-react'
 import UsersTable from '@/components/users/UsersTable'
+import PageHero from '@/components/layout/PageHero'
 import { useUsers } from '@/hooks/useUsers'
 
 export default function UsersPage() {
@@ -20,27 +22,26 @@ export default function UsersPage() {
   })
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-[#16211C]">
-            Gestión de Usuarios
-          </h2>
-          <p className="mt-0.5 text-sm text-[#5B6760]">
-            Administra pasajeros, conductores y administradores ({totalCount} registrados).
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={refetch}
-          className="min-h-[44px] rounded-xl border border-[#E4E7E1] bg-white px-4 text-sm font-medium text-[#16211C] hover:bg-[#F5F6F3]"
-        >
-          Actualizar
-        </button>
-      </div>
+    <div className="space-y-6">
+      <PageHero
+        badge="Directorio de Cuentas"
+        title="Gestión de Usuarios"
+        description={`Administra pasajeros, conductores y administradores activos en Jagoo Ride (${totalCount} registrados).`}
+        actions={
+          <button
+            type="button"
+            onClick={refetch}
+            disabled={isLoading}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-4 py-2 text-xs font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white/20 disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            Actualizar
+          </button>
+        }
+      />
 
       {/* Filtros y orden */}
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E2EAE5] bg-white p-4 shadow-[0_1px_3px_rgba(11,93,46,0.04)]">
         <select
           aria-label="Filtrar por rol"
           value={roleFilter}
@@ -48,7 +49,7 @@ export default function UsersPage() {
             setRoleFilter(e.target.value)
             setPage(1)
           }}
-          className="min-h-[44px] rounded-xl border border-[#E4E7E1] bg-white px-3.5 text-sm text-[#16211C] focus:border-[#0B5D2E] focus:outline-none"
+          className="h-10 rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] px-3.5 text-sm font-medium text-[#101C15] focus:border-[#0B5D2E] focus:bg-white focus:outline-none"
         >
           <option value="todos">Todos los roles</option>
           <option value="passenger">Pasajero</option>
@@ -63,7 +64,7 @@ export default function UsersPage() {
             setActiveFilter(e.target.value)
             setPage(1)
           }}
-          className="min-h-[44px] rounded-xl border border-[#E4E7E1] bg-white px-3.5 text-sm text-[#16211C] focus:border-[#0B5D2E] focus:outline-none"
+          className="h-10 rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] px-3.5 text-sm font-medium text-[#101C15] focus:border-[#0B5D2E] focus:bg-white focus:outline-none"
         >
           <option value="todos">Todos los estados</option>
           <option value="activo">Activos</option>
@@ -79,7 +80,7 @@ export default function UsersPage() {
             setSortDir(dir)
             setPage(1)
           }}
-          className="min-h-[44px] rounded-xl border border-[#E4E7E1] bg-white px-3.5 text-sm text-[#16211C] focus:border-[#0B5D2E] focus:outline-none"
+          className="h-10 rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] px-3.5 text-sm font-medium text-[#101C15] focus:border-[#0B5D2E] focus:bg-white focus:outline-none"
         >
           <option value="created_at:desc">Más recientes primero</option>
           <option value="created_at:asc">Más antiguos primero</option>
@@ -89,32 +90,33 @@ export default function UsersPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-[#FDECEC] p-4 text-sm text-[#B3261E]">
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-[#B3261E]">
           {error}
         </div>
       )}
 
       {isLoading ? (
-        <div className="space-y-3 rounded-2xl border border-[#E4E7E1] bg-white p-6">
-          <div className="h-5 w-1/3 animate-pulse rounded bg-[#E4E7E1]" />
-          <div className="h-10 w-full animate-pulse rounded bg-[#F5F6F3]" />
-          <div className="h-10 w-full animate-pulse rounded bg-[#F5F6F3]" />
-          <div className="h-10 w-full animate-pulse rounded bg-[#F5F6F3]" />
+        <div className="space-y-3 rounded-2xl border border-[#E2EAE5] bg-white p-6">
+          <div className="h-5 w-1/3 animate-pulse rounded bg-[#E4ECE7]" />
+          <div className="h-11 w-full animate-pulse rounded-xl bg-[#F4F7F5]" />
+          <div className="h-11 w-full animate-pulse rounded-xl bg-[#F4F7F5]" />
+          <div className="h-11 w-full animate-pulse rounded-xl bg-[#F4F7F5]" />
         </div>
       ) : (
         <>
           <UsersTable users={users} onRefresh={refetch} />
           {totalPages > 1 && (
-            <div className="flex items-center justify-between pt-2 text-sm text-[#5B6760]">
+            <div className="flex items-center justify-between rounded-2xl border border-[#E2EAE5] bg-white px-5 py-3 text-sm text-[#5A6B60]">
               <span>
-                Página {page} de {totalPages}
+                Página <strong className="text-[#101C15]">{page}</strong> de{' '}
+                <strong className="text-[#101C15]">{totalPages}</strong>
               </span>
               <div className="flex gap-2">
                 <button
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="min-h-[44px] rounded-xl border border-[#E4E7E1] bg-white px-4 font-medium text-[#16211C] disabled:opacity-40"
+                  className="rounded-xl border border-[#DCE5DF] bg-white px-4 py-2 text-xs font-semibold text-[#101C15] hover:bg-[#F4F7F5] disabled:opacity-40"
                 >
                   Anterior
                 </button>
@@ -122,7 +124,7 @@ export default function UsersPage() {
                   type="button"
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="min-h-[44px] rounded-xl border border-[#E4E7E1] bg-white px-4 font-medium text-[#16211C] disabled:opacity-40"
+                  className="rounded-xl border border-[#DCE5DF] bg-white px-4 py-2 text-xs font-semibold text-[#101C15] hover:bg-[#F4F7F5] disabled:opacity-40"
                 >
                   Siguiente
                 </button>

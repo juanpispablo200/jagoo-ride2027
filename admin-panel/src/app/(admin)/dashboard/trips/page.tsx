@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import TripsTable from '@/components/trips/TripsTable'
 import TripFilters from '@/components/trips/TripFilters'
+import PageHero from '@/components/layout/PageHero'
 import { useTrips } from '@/hooks/useTrips'
 import { RefreshCw } from 'lucide-react'
 
@@ -18,24 +19,25 @@ export default function TripsPage() {
   })
 
   return (
-    <div>
-      <div className="mb-4 flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold">Historial de Viajes</h2>
-          <p className="text-sm text-muted-foreground">
-            Viajes activos y completados. Los activos se actualizan en tiempo real.
-          </p>
-        </div>
-        <button
-          onClick={refetch}
-          className="flex items-center gap-1 rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100"
-        >
-          <RefreshCw className="h-4 w-4" />
-          Actualizar
-        </button>
-      </div>
+    <div className="space-y-6">
+      <PageHero
+        badge="Monitoreo Operativo"
+        title="Historial de Viajes"
+        description="Supervisa viajes solicitados, en curso, completados y cancelados con actualización en tiempo real."
+        actions={
+          <button
+            type="button"
+            onClick={refetch}
+            disabled={isLoading}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-4 py-2 text-xs font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white/20 disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            Actualizar
+          </button>
+        }
+      />
 
-      <div className="mb-4">
+      <div className="rounded-2xl border border-[#E2EAE5] bg-white p-4 shadow-[0_1px_3px_rgba(11,93,46,0.04)]">
         <TripFilters
           statusFilter={statusFilter}
           vehicleTypeFilter={vehicleTypeFilter}
@@ -47,12 +49,16 @@ export default function TripsPage() {
       </div>
 
       {error && (
-        <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error}
+        </div>
       )}
 
       {isLoading ? (
-        <div className="rounded-md border bg-white p-8 text-center text-muted-foreground">
-          Cargando viajes...
+        <div className="space-y-3 rounded-2xl border border-[#E2EAE5] bg-white p-6">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-11 w-full animate-pulse rounded-xl bg-[#F4F7F5]" />
+          ))}
         </div>
       ) : (
         <TripsTable trips={trips} />
