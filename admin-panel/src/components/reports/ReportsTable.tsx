@@ -116,8 +116,18 @@ export default function ReportsTable({ reports, onRefresh }: ReportsTableProps) 
 
   if (reports.length === 0) {
     return (
-      <div className="rounded-md border bg-white p-8 text-center text-muted-foreground">
-        No hay reportes con los filtros seleccionados.
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#D3E0D8] bg-[#F8FBF9] px-6 py-12 text-center">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E9F5EE] text-[#0B5D2E]">
+          <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+        </div>
+        <h4 className="mt-3 text-sm font-bold text-[#101C15]">
+          Todo en orden · Sin incidentes pendientes
+        </h4>
+        <p className="mt-1 max-w-sm text-xs text-[#5A6B60]">
+          No existen reportes registrados para el filtro seleccionado. Cuando un pasajero o conductor envíe una incidencia, aparecerá aquí lista para revisión.
+        </p>
       </div>
     )
   }
