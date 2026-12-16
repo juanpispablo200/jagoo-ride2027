@@ -18,6 +18,154 @@ function jsonResponse(body: Record<string, unknown>, status: number) {
   })
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+async function sendTripReceiptEmail(params: {
+  supabase: ReturnType<typeof createClient>
+  tripId: string
+  passengerId: string
+  driverId: string
+  vehicleType: string
+  originAddress: string
+  destinationAddress: string
+  distanceKm: number | null
+  durationMin: number | null
+  paymentMethod: string
+  fare: number
+  completedAtIso: string
+}): Promise<boolean> {
+  const resendApiKey = Deno.env.get('RESEND_API_KEY')?.trim()
+  if (!resendApiKey) {
+    console.log('[process-payment] RESEND_API_KEY no configurada; se omite envío de recibo por correo')
+    return false
+  }
+
+  try {
+    const [{ data: authUser }, { data: passengerProfile }, { data: driverRow }] = await Promise.all([
+      params.supabase.auth.admin.getUserById(params.passengerId),
+      params.supabase.from('profiles').select('full_name').eq('id', params.passengerId).single(),
+      params.supabase
+        .from('drivers')
+        .select('license_plate, vehicle_model, vehicle_color, profile_id')
+        .eq('id', params.driverId)
+        .single(),
+    ])
+
+    const recipientEmail = authUser?.user?.email
+    if (!recipientEmail) return false
+
+    let driverName = 'Conductor Jagoo Ride'
+    if (driverRow?.profile_id) {
+      const { data: driverProfile } = await params.supabase
+        .from('profiles')
+        .select('full_name')
+        .eq('id', driverRow.profile_id)
+        .single()
+      if (driverProfile?.full_name) driverName = driverProfile.full_name
+    }
+
+    const passengerName = passengerProfile?.full_name || 'Pasajero'
+    const receiptNo = `JG-${params.tripId.slice(0, 8).toUpperCase()}`
+    const vehicleLabel = params.vehicleType === 'moto' ? 'Jagoo Moto' : 'Jagoo Taxi'
+    const paymentLabel = params.paymentMethod === 'cash' ? 'Efectivo' : 'Saldo Jagoo Ride'
+    const plate = driverRow?.license_plate || '—'
+    const dateEc = new Date(params.completedAtIso).toLocaleString('es-EC', {
+      timeZone: 'America/Guayaquil',
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+    const distText = params.distanceKm != null ? `${Number(params.distanceKm).toFixed(1)} km` : '—'
+    const durText = params.durationMin != null ? `${Math.max(1, Math.round(Number(params.durationMin)))} min` : '—'
+
+    const html = `
+<!DOCTYPE html>
+<html lang="es">
+<body style="margin:0;padding:24px;background:#F3F7F5;font-family:Arial,Helvetica,sans-serif;color:#141E17;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #E2EAE5;">
+    <tr>
+      <td style="background:#0B5D2E;padding:24px 28px;border-bottom:4px solid #FFD600;">
+        <div style="font-size:20px;font-weight:800;color:#FFFFFF;letter-spacing:0.3px;">JAGOO RIDE</div>
+        <div style="font-size:13px;color:#D8F3E3;margin-top:4px;">Comprobante de viaje · ${escapeHtml(receiptNo)}</div>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:24px 28px;">
+        <p style="margin:0 0 6px;font-size:15px;">Hola <strong>${escapeHtml(passengerName)}</strong>,</p>
+        <p style="margin:0 0 18px;font-size:13px;color:#5A6B60;">Gracias por viajar con Jagoo Ride. Aquí tienes el resumen de tu trayecto del ${escapeHtml(dateEc)}.</p>
+
+        <div style="background:#EDF6F1;border-radius:12px;padding:16px 20px;margin-bottom:18px;text-align:center;">
+          <div style="font-size:12px;color:#0B5D2E;font-weight:700;text-transform:uppercase;">Total pagado</div>
+          <div style="font-size:30px;font-weight:800;color:#0B5D2E;margin-top:4px;">$${params.fare.toFixed(2)} USD</div>
+          <div style="font-size:12px;color:#5A6B60;margin-top:4px;">Método: ${escapeHtml(paymentLabel)} · ${escapeHtml(vehicleLabel)}</div>
+        </div>
+
+        <table width="100%" cellpadding="6" cellspacing="0" style="font-size:13px;border-collapse:collapse;">
+          <tr>
+            <td style="color:#5A6B60;border-bottom:1px solid #EEF2EF;">Origen</td>
+            <td style="text-align:right;font-weight:600;border-bottom:1px solid #EEF2EF;">${escapeHtml(params.originAddress || 'Punto de recogida')}</td>
+          </tr>
+          <tr>
+            <td style="color:#5A6B60;border-bottom:1px solid #EEF2EF;">Destino</td>
+            <td style="text-align:right;font-weight:600;border-bottom:1px solid #EEF2EF;">${escapeHtml(params.destinationAddress || 'Destino')}</td>
+          </tr>
+          <tr>
+            <td style="color:#5A6B60;border-bottom:1px solid #EEF2EF;">Conductor</td>
+            <td style="text-align:right;font-weight:600;border-bottom:1px solid #EEF2EF;">${escapeHtml(driverName)}</td>
+          </tr>
+          <tr>
+            <td style="color:#5A6B60;border-bottom:1px solid #EEF2EF;">Placa</td>
+            <td style="text-align:right;font-weight:600;border-bottom:1px solid #EEF2EF;">${escapeHtml(plate)}</td>
+          </tr>
+          <tr>
+            <td style="color:#5A6B60;">Distancia / Duración</td>
+            <td style="text-align:right;font-weight:600;">${escapeHtml(distText)} · ${escapeHtml(durText)}</td>
+          </tr>
+        </table>
+
+        <p style="margin:20px 0 0;font-size:11px;color:#7B8C82;text-align:center;">
+          Este comprobante informativo fue generado automáticamente por Jagoo Ride Ecuador.
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`
+
+    const fromEmail = Deno.env.get('RECEIPT_FROM_EMAIL')?.trim() || 'Jagoo Ride <onboarding@resend.dev>'
+    const resp = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${resendApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: [recipientEmail],
+        subject: `Tu comprobante Jagoo Ride (${receiptNo}) · $${params.fare.toFixed(2)}`,
+        html,
+      }),
+    })
+
+    if (!resp.ok) {
+      console.warn('[process-payment] Resend error:', resp.status, await resp.text())
+      return false
+    }
+    return true
+  } catch (err) {
+    console.warn('[process-payment] Error enviando recibo:', err)
+    return false
+  }
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
@@ -48,7 +196,7 @@ serve(async (req) => {
 
   const { data: trip, error: tripError } = await supabase
     .from('trips')
-    .select('status, pin_verified, payment_method, final_fare, calculated_fare, passenger_id, driver_id')
+    .select('status, pin_verified, payment_method, final_fare, calculated_fare, passenger_id, driver_id, vehicle_type, origin_address, destination_address, estimated_distance_km, estimated_duration_min')
     .eq('id', trip_id)
     .single()
 
@@ -127,12 +275,13 @@ serve(async (req) => {
   }
 
   // Actualizar estado, tarifa final y timestamp del viaje
+  const completedAt = new Date().toISOString()
   const { error: updateError } = await supabase
     .from('trips')
     .update({
       status: 'completed',
       final_fare: fare,
-      completed_at: new Date().toISOString(),
+      completed_at: completedAt,
     })
     .eq('id', trip_id)
 
@@ -141,6 +290,22 @@ serve(async (req) => {
     return jsonResponse({ success: false, code: 'TRIP_UPDATE_ERROR', error: updateError.message }, 500)
   }
 
-  console.log(`[process-payment] OK trip=${trip_id} method=${trip.payment_method} fare=${fare}`)
-  return jsonResponse({ success: true, trip_id, fare, payment_method: trip.payment_method }, 200)
+  // Enviar comprobante/recibo automático por correo vía Resend (no bloquea el cobro si falla o falta API key)
+  const receiptSent = await sendTripReceiptEmail({
+    supabase,
+    tripId: trip_id,
+    passengerId: trip.passenger_id,
+    driverId: trip.driver_id,
+    vehicleType: trip.vehicle_type ?? 'taxi',
+    originAddress: trip.origin_address ?? '',
+    destinationAddress: trip.destination_address ?? '',
+    distanceKm: trip.estimated_distance_km ?? null,
+    durationMin: trip.estimated_duration_min ?? null,
+    paymentMethod: trip.payment_method,
+    fare,
+    completedAtIso: completedAt,
+  })
+
+  console.log(`[process-payment] OK trip=${trip_id} method=${trip.payment_method} fare=${fare} receipt_sent=${receiptSent}`)
+  return jsonResponse({ success: true, trip_id, fare, payment_method: trip.payment_method, receipt_sent: receiptSent }, 200)
 })

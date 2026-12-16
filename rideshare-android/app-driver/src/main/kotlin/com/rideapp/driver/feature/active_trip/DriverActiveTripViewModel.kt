@@ -20,11 +20,14 @@ import io.github.jan.supabase.realtime.postgresChangeFlow
 import io.github.jan.supabase.realtime.realtime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
@@ -144,6 +147,8 @@ class DriverActiveTripViewModel @Inject constructor(
         }
     }
 
+    private var pollingJob: Job? = null
+
     private fun subscribeToTripChanges(tripId: String) {
         viewModelScope.launch {
             runCatching {
@@ -161,6 +166,29 @@ class DriverActiveTripViewModel @Inject constructor(
                     if (newStatus == "cancelled") {
                         clearLocationServiceTrip()
                         _events.value = DriverActiveTripEvent.TripCancelled
+                    }
+                }
+            }
+        }
+        pollingJob?.cancel()
+        pollingJob = viewModelScope.launch {
+            val client = supabaseClientProvider.client
+            while (isActive) {
+                delay(3_000L)
+                runCatching {
+                    val trip = client.postgrest["trips"]
+                        .select { filter { eq("id", tripId) } }
+                        .decodeSingle<JsonObject>()
+                    val newStatus = trip["status"]?.jsonPrimitive?.contentOrNull
+                    if (newStatus != null && newStatus != _uiState.value.tripStatus) {
+                        _uiState.update { it.copy(tripStatus = newStatus) }
+                    }
+                    if (newStatus == "cancelled") {
+                        clearLocationServiceTrip()
+                        _events.value = DriverActiveTripEvent.TripCancelled
+                        return@launch
+                    } else if (newStatus == "completed") {
+                        return@launch
                     }
                 }
             }

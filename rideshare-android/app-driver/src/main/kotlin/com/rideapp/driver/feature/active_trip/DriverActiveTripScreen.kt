@@ -8,9 +8,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Star
@@ -43,6 +46,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -50,12 +55,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.JointType
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.LatLngBounds
+import com.google.android.gms.maps.model.RoundCap
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapUiSettings
-import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MarkerComposable
 import com.google.maps.android.compose.MarkerState
+import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.rideapp.core.ui.theme.BorderSubtle
 import com.rideapp.core.ui.theme.ErrorColor
@@ -129,8 +139,32 @@ fun DriverActiveTripScreen(
         .joinToString("") { it.first().uppercaseChar().toString() }
         .ifBlank { "PS" }
 
+    val originLatLng = if (uiState.originLat != null && uiState.originLng != null) {
+        LatLng(uiState.originLat!!, uiState.originLng!!)
+    } else null
+    val destLatLng = if (uiState.destinationLat != null && uiState.destinationLng != null) {
+        LatLng(uiState.destinationLat!!, uiState.destinationLng!!)
+    } else null
+
+    LaunchedEffect(originLatLng, destLatLng, uiState.tripStatus) {
+        if (originLatLng != null && destLatLng != null) {
+            runCatching {
+                val bounds = LatLngBounds.Builder().include(originLatLng).include(destLatLng).build()
+                cameraState.animate(CameraUpdateFactory.newLatLngBounds(bounds, 160))
+            }.onFailure {
+                cameraState.position = CameraPosition.fromLatLngZoom(targetLatLng, 15f)
+            }
+        } else {
+            cameraState.position = CameraPosition.fromLatLngZoom(targetLatLng, 15f)
+        }
+    }
+
+    val routeBlueCore = Color(0xFF0EA5E9)
+    val routeBlueGlow = Color(0x4D38BDF8)
+    val routeBlueStart = Color(0xFF2563EB)
+
     Box(modifier = Modifier.fillMaxSize().background(Color.White)) {
-        // ── Mapa en vivo ─────────────────────────────────────────────────────
+        // ── Mapa en vivo con línea azul de ruta ──────────────────────────────
         GoogleMap(
             modifier = Modifier.fillMaxSize(),
             cameraPositionState = cameraState,
@@ -139,83 +173,194 @@ fun DriverActiveTripScreen(
                 myLocationButtonEnabled = false,
                 mapToolbarEnabled = false,
             ),
+            contentPadding = PaddingValues(top = 128.dp, bottom = 310.dp),
         ) {
-            Marker(
-                state = MarkerState(position = targetLatLng),
-                title = if (uiState.tripStatus == "in_progress") uiState.destinationAddress else uiState.originAddress,
-            )
-        }
+            if (originLatLng != null && destLatLng != null) {
+                val routePts = listOf(originLatLng, destLatLng)
+                Polyline(
+                    points = routePts,
+                    color = routeBlueGlow,
+                    width = 24f,
+                    jointType = JointType.ROUND,
+                    startCap = RoundCap(),
+                    endCap = RoundCap(),
+                    zIndex = 1f,
+                )
+                Polyline(
+                    points = routePts,
+                    color = routeBlueCore,
+                    width = 11f,
+                    jointType = JointType.ROUND,
+                    startCap = RoundCap(),
+                    endCap = RoundCap(),
+                    zIndex = 2f,
+                )
+            }
 
-        // ── Píldora superior según etapa ─────────────────────────────────────
-        when (uiState.tripStatus) {
-            "accepted" -> {
-                Surface(
-                    onClick = { openExternalNavigation() },
-                    shape = RoundedCornerShape(16.dp),
-                    color = Primary,
-                    shadowElevation = 6.dp,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .statusBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            MarkerComposable(
+                keys = arrayOf(uiState.tripStatus, targetLatLng.latitude, targetLatLng.longitude),
+                state = MarkerState(position = targetLatLng),
+                zIndex = 3f,
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = Color.White,
+                        shadowElevation = 4.dp,
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Navigation,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(16.dp),
-                        )
                         Text(
-                            text = "Navegar hacia el pasajero",
-                            color = Color.White,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
+                            text = if (uiState.tripStatus == "in_progress") "Destino" else "Punto de abordaje",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = OnBackgroundLight,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Box(contentAlignment = Alignment.Center) {
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .background(Color(0x33EF4444)),
+                        )
+                        Icon(
+                            imageVector = Icons.Default.LocationOn,
+                            contentDescription = null,
+                            tint = Color(0xFFDC2626),
+                            modifier = Modifier.size(32.dp),
                         )
                     }
                 }
             }
-            "in_progress" -> {
-                Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = Color.White,
-                    shadowElevation = 6.dp,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .statusBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+        }
+
+        // ── Tarjeta superior flotante moderna (igual al estándar pasajero) ───
+        val topTitle = when (uiState.tripStatus) {
+            "accepted" -> "En camino al pasajero"
+            "driver_arrived" -> "En punto de abordaje"
+            "in_progress" -> if (uiState.pinVerified) "Viaje en curso · PIN verificado" else "Viaje en curso"
+            else -> "Viaje activo"
+        }
+        val topAddress = if (uiState.tripStatus == "in_progress") {
+            uiState.destinationAddress.ifBlank { "Rumbo al destino" }
+        } else {
+            uiState.originAddress.ifBlank { "Rumbo al punto de recogida" }
+        }
+        val stageProgress = when (uiState.tripStatus) {
+            "accepted" -> 0.38f
+            "driver_arrived" -> 0.68f
+            "in_progress" -> 0.92f
+            else -> 0.5f
+        }
+
+        Surface(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+                .padding(horizontal = 14.dp, vertical = 10.dp)
+                .fillMaxWidth()
+                .shadow(10.dp, RoundedCornerShape(22.dp)),
+            shape = RoundedCornerShape(22.dp),
+            color = Color.White.copy(alpha = 0.96f),
+            border = BorderStroke(1.dp, Color(0xFFE5ECE8)),
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = if (uiState.pinVerified) "PIN verificado" else "Viaje en curso",
-                        color = Primary,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = topTitle,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (uiState.tripStatus == "in_progress") Primary else OnBackgroundLight,
+                        )
+                        Text(
+                            text = topAddress,
+                            fontSize = 12.5.sp,
+                            color = TextSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Surface(
+                        onClick = { openExternalNavigation() },
+                        shape = RoundedCornerShape(12.dp),
+                        color = routeBlueStart,
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Navigation,
+                                contentDescription = "Navegar",
+                                tint = Color.White,
+                                modifier = Modifier.size(15.dp),
+                            )
+                            Text(
+                                text = "Navegar",
+                                color = Color.White,
+                                fontSize = 12.5.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                }
+
+                // Barra de progreso azul
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color(0xFFE2E8F0)),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(stageProgress)
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(50))
+                            .background(Brush.horizontalGradient(listOf(routeBlueStart, routeBlueCore))),
                     )
                 }
             }
         }
 
-        // ── Hoja inferior adaptada a cada etapa (Pasos 2, 3 y 4) ─────────────
+        // ── Hoja inferior flotante redondeada (Pasos 2, 3 y 4) ───────────────
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .align(Alignment.BottomCenter),
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-            color = Color.White,
-            shadowElevation = 14.dp,
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(horizontal = 12.dp, vertical = 10.dp)
+                .shadow(16.dp, RoundedCornerShape(28.dp)),
+            shape = RoundedCornerShape(28.dp),
+            color = Color.White.copy(alpha = 0.98f),
+            border = BorderStroke(1.dp, Color(0xFFE6ECE8)),
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 18.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .width(40.dp)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color(0xFFD5DFD9)),
+                )
                 uiState.error?.let { err ->
                     Text(text = err, color = ErrorColor, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                 }

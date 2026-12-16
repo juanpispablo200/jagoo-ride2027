@@ -20,9 +20,11 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
@@ -113,38 +115,68 @@ class TripRepositoryImpl @Inject constructor(
         }
 
     override fun observeTripStatus(tripId: String): Flow<TripStatus> = callbackFlow {
-        // Create a dedicated channel for this trip's status updates
-        val channel = supabase.realtime.channel("trip_status_$tripId")
-
-        // Register the Postgres CDC listener before subscribing
-        val changeFlow = channel
-            .postgresChangeFlow<PostgresAction.Update>(schema = "public") {
-                table = "trips"
-                filter(FilterOperation("id", FilterOperator.EQ, tripId))
-            }
-            .mapNotNull { update ->
-                val statusValue = update.record["status"]
-                    ?.toString()
-                    ?.trim('"')
-                    ?: return@mapNotNull null
-                TripStatus.fromString(statusValue)
-            }
-
-        // Forward emissions from the change flow to the callbackFlow channel
-        val collectionJob = launch {
-            changeFlow.collect { status ->
+        var lastEmitted: TripStatus? = null
+        fun emitIfChanged(status: TripStatus) {
+            if (status != lastEmitted) {
+                lastEmitted = status
                 trySend(status)
             }
         }
 
-        // subscribe() opens the WebSocket connection; without this the flow never emits
-        channel.subscribe()
+        // Realtime WebSocket (si el engine HTTP lo soporta)
+        var channelRef: io.github.jan.supabase.realtime.RealtimeChannel? = null
+        val realtimeJob = launch {
+            runCatching {
+                val channel = supabase.realtime.channel("trip_status_$tripId")
+                channelRef = channel
+                val changeFlow = channel
+                    .postgresChangeFlow<PostgresAction.Update>(schema = "public") {
+                        table = "trips"
+                        filter(FilterOperation("id", FilterOperator.EQ, tripId))
+                    }
+                    .mapNotNull { update ->
+                        val statusValue = update.record["status"]
+                            ?.toString()
+                            ?.trim('"')
+                            ?: return@mapNotNull null
+                        TripStatus.fromString(statusValue)
+                    }
+                channel.subscribe()
+                changeFlow.collect { status -> emitIfChanged(status) }
+            }
+        }
+
+        // Polling REST de respaldo cada 2s (garantiza transición instantánea con ktor-client-android)
+        val pollingJob = launch {
+            while (isActive) {
+                runCatching {
+                    val row = supabase.postgrest["trips"]
+                        .select { filter { eq("id", tripId) } }
+                        .decodeSingle<JsonObject>()
+                    val statusValue = row["status"]?.jsonPrimitive?.contentOrNull
+                    if (statusValue != null) {
+                        val status = TripStatus.fromString(statusValue)
+                        emitIfChanged(status)
+                        if (status == TripStatus.COMPLETED ||
+                            status == TripStatus.CANCELLED ||
+                            status == TripStatus.NO_DRIVER_FOUND
+                        ) {
+                            return@launch
+                        }
+                    }
+                }
+                delay(2_000L)
+            }
+        }
 
         awaitClose {
-            collectionJob.cancel()
-            // Scope externo: el scope del callbackFlow ya está cancelado aquí
-            cleanupScope.launch {
-                runCatching { supabase.realtime.removeChannel(channel) }
+            realtimeJob.cancel()
+            pollingJob.cancel()
+            val ch = channelRef
+            if (ch != null) {
+                cleanupScope.launch {
+                    runCatching { supabase.realtime.removeChannel(ch) }
+                }
             }
         }
     }

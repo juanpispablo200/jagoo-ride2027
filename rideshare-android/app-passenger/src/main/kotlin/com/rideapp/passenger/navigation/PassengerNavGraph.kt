@@ -19,7 +19,6 @@ import com.rideapp.passenger.feature.auth.presentation.AuthViewModel
 import com.rideapp.passenger.feature.auth.presentation.ForgotPasswordScreen
 import com.rideapp.passenger.feature.auth.presentation.LoginScreen
 import com.rideapp.passenger.feature.auth.presentation.RegisterScreen
-import com.rideapp.passenger.feature.auth.presentation.WelcomeScreen
 import com.rideapp.passenger.feature.chat.ChatScreen
 import com.rideapp.passenger.feature.help.HelpCenterScreen
 import com.rideapp.passenger.feature.home.HomeScreen
@@ -37,7 +36,6 @@ import com.rideapp.passenger.feature.wallet.WalletScreen
 import com.rideapp.passenger.ui.PassengerTab
 
 private object Routes {
-    const val WELCOME = "welcome"
     const val LOGIN = "login"
     const val REGISTER = "register"
     const val REGISTER_WITH_PHONE = "register/{presetPhone}"
@@ -115,7 +113,7 @@ fun PassengerNavGraph(
                     popUpTo(0) { inclusive = true }
                     launchSingleTop = true
                 }
-            } else if (currentRoute == Routes.LOGIN || currentRoute == Routes.WELCOME) {
+            } else if (currentRoute == Routes.LOGIN) {
                 navController.navigate(Routes.HOME) {
                     popUpTo(0) { inclusive = true }
                     launchSingleTop = true
@@ -140,24 +138,8 @@ fun PassengerNavGraph(
 
     NavHost(
         navController = navController,
-        startDestination = Routes.WELCOME,
+        startDestination = Routes.LOGIN,
     ) {
-
-        // ── Bienvenida ────────────────────────────────────────────────────────
-
-        composable(Routes.WELCOME) {
-            WelcomeScreen(
-                onContinueWithPhone = { phone ->
-                    if (phone.isNotBlank()) {
-                        navController.navigate("register/${Uri.encode(phone)}")
-                    } else {
-                        navController.navigate(Routes.REGISTER)
-                    }
-                },
-                onContinueWithEmail = { navController.navigate(Routes.LOGIN) },
-                onFindAccount = { navController.navigate(Routes.LOGIN) },
-            )
-        }
 
         // ── Auth ──────────────────────────────────────────────────────────────
 
@@ -461,7 +443,7 @@ fun PassengerNavGraph(
                 onNavigateToSafety = { navController.navigate(Routes.SAFETY_CENTER) },
                 onNavigateToHelp = { navController.navigate(Routes.HELP_CENTER) },
                 onSignedOut = {
-                    navController.navigate(Routes.WELCOME) {
+                    navController.navigate(Routes.LOGIN) {
                         popUpTo(0) { inclusive = true }
                     }
                 },

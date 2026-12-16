@@ -502,11 +502,16 @@ BEGIN
           )
     )
     SELECT
-        id, profile_id, full_name, fcm_token,
-        distance_km, avg_rating, license_plate
-    FROM candidates
-    WHERE distance_km <= radius_km
-    ORDER BY distance_km ASC
+        c.id,
+        c.profile_id,
+        c.full_name,
+        c.fcm_token,
+        c.distance_km,
+        c.avg_rating,
+        c.license_plate
+    FROM candidates c
+    WHERE c.distance_km <= radius_km
+    ORDER BY c.distance_km ASC
     LIMIT result_limit;
 END;
 $$;
