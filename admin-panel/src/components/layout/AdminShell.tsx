@@ -28,7 +28,7 @@ export default function AdminShell({
   }, [pathname])
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F8FAF9]">
+    <div className="flex h-screen overflow-hidden bg-[#F4F7F5]">
       {/* Escritorio */}
       <div className="hidden lg:flex">
         <Sidebar
@@ -41,7 +41,7 @@ export default function AdminShell({
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/45"
+            className="fixed inset-0 bg-[#062414]/50 backdrop-blur-xs"
             onClick={() => setMobileMenuOpen(false)}
           />
           <div className="relative z-10 flex h-full">
@@ -60,8 +60,8 @@ export default function AdminShell({
           userEmail={userEmail}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
-        <main className="flex-1 overflow-y-auto bg-[#F8FAF9] px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
-          {children}
+        <main className="flex-1 overflow-y-auto bg-[#F4F7F5] px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
+          <div className="mx-auto max-w-[1440px]">{children}</div>
         </main>
       </div>
     </div>

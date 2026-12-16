@@ -40,7 +40,7 @@ const topItem: NavItem = {
 
 const navGroups: { title: string; items: NavItem[] }[] = [
   {
-    title: 'GESTIÓN',
+    title: 'Gestión',
     items: [
       { label: 'Usuarios', href: '/dashboard/users', icon: Users, badgeKey: null },
       { label: 'Conductores', href: '/dashboard/drivers', icon: CarFront, badgeKey: null },
@@ -51,7 +51,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
     ],
   },
   {
-    title: 'CONFIGURACIÓN',
+    title: 'Configuración',
     items: [
       { label: 'Tarifas', href: '/dashboard/fare-config', icon: DollarSign, badgeKey: null },
       { label: 'Reportes', href: '/dashboard/reports', icon: BarChart2, badgeKey: null },
@@ -88,41 +88,41 @@ export default function Sidebar({
         href={item.href}
         onClick={onCloseMobile}
         className={cn(
-          'group relative flex items-center justify-between rounded-2xl px-3 py-2.5 text-[14px] font-medium transition-all duration-150',
+          'group relative flex items-center justify-between rounded-xl px-2.5 py-2 text-[13.5px] font-medium transition-all duration-150',
           isActive
-            ? 'bg-[#FFC800] font-semibold text-[#0B4D26] shadow-md shadow-black/15'
-            : 'text-[#DCEEE3] hover:bg-white/10 hover:text-white'
+            ? 'bg-[#FFD026] font-semibold text-[#07361B] shadow-[0_4px_14px_rgba(0,0,0,0.18)]'
+            : 'text-[#D6EAE0] hover:bg-white/[0.08] hover:text-white'
         )}
       >
-        <span className="flex items-center gap-3 min-w-0">
+        <span className="flex min-w-0 items-center gap-2.5">
           <span
             className={cn(
-              'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl transition-colors',
+              'flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg transition-colors',
               isActive
-                ? 'bg-[#E5B200] text-[#0B4D26]'
-                : 'bg-transparent text-[#B8DEC7] group-hover:text-white'
+                ? 'bg-[#07361B]/10 text-[#07361B]'
+                : 'text-[#9ECAB2] group-hover:text-white'
             )}
           >
-            <Icon className="h-[18px] w-[18px]" />
+            <Icon className="h-[17px] w-[17px]" />
           </span>
           <span className="truncate">{item.label}</span>
         </span>
 
-        <span className="flex items-center gap-1.5 flex-shrink-0">
+        <span className="flex flex-shrink-0 items-center gap-1.5">
           {badgeCount > 0 && (
             <span
               className={cn(
-                'inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold',
+                'inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums',
                 isActive
-                  ? 'bg-[#0B5D2E] text-white'
-                  : 'bg-[#FFC800] text-[#141E17]'
+                  ? 'bg-[#07361B] text-white'
+                  : 'bg-[#FFD026] text-[#07361B]'
               )}
             >
               {badgeCount}
             </span>
           )}
           {isActive && badgeCount === 0 && (
-            <span className="h-2 w-2 rounded-full bg-[#0B5D2E]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#07361B]" />
           )}
         </span>
       </Link>
@@ -130,24 +130,26 @@ export default function Sidebar({
   }
 
   return (
-    <aside className="flex h-screen w-64 flex-shrink-0 flex-col bg-[#0F6B36] text-white shadow-xl">
-      {/* Brand */}
-      <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
+    <aside className="flex h-screen w-[264px] flex-shrink-0 flex-col bg-gradient-to-b from-[#0A532A] via-[#084422] to-[#06361B] text-white shadow-[4px_0_24px_rgba(6,54,27,0.16)]">
+      {/* Brand Header */}
+      <div className="flex h-[68px] items-center justify-between border-b border-white/10 px-4">
         <Link
           href="/dashboard"
           className="flex items-center gap-3 transition-opacity hover:opacity-95"
         >
-          <img
-            src="/jagoo-logo.png"
-            alt="Jagoo Ride"
-            className="h-10 w-10 rounded-xl bg-white/95 object-cover p-0.5 shadow-sm"
-          />
+          <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-sm ring-2 ring-[#FFD026]/40">
+            <img
+              src="/jagoo-logo.png"
+              alt="Jagoo Ride"
+              className="h-full w-full rounded-lg object-cover"
+            />
+          </div>
           <div className="leading-tight">
             <span className="block text-[15px] font-bold tracking-tight text-white">
               Jagoo Ride
             </span>
-            <span className="block text-[11px] font-medium text-[#B8DEC7]">
-              Panel Admin
+            <span className="block text-[11px] font-medium text-[#9ECAB2]">
+              Consola Ejecutiva
             </span>
           </div>
         </Link>
@@ -155,14 +157,14 @@ export default function Sidebar({
           <button
             type="button"
             onClick={onCloseMobile}
-            className="rounded-lg p-1.5 text-[#DCEEE3] hover:bg-white/10 lg:hidden"
+            className="rounded-lg p-1.5 text-[#D6EAE0] hover:bg-white/10 lg:hidden"
             aria-label="Cerrar menú"
           >
             <X className="h-5 w-5" />
           </button>
         ) : (
-          <span className="rounded-md bg-[#FFC800] px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-[#0B4D26]">
-            ADMIN
+          <span className="rounded-md bg-[#FFD026]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FFD026] ring-1 ring-[#FFD026]/30">
+            Admin
           </span>
         )}
       </div>
@@ -173,22 +175,27 @@ export default function Sidebar({
 
         {navGroups.map((group) => (
           <div key={group.title}>
-            <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-[#8DC3A3]">
+            <p className="mb-1.5 px-3 text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#7FB396]">
               {group.title}
             </p>
-            <div className="space-y-1">{group.items.map(renderLink)}</div>
+            <div className="space-y-0.5">{group.items.map(renderLink)}</div>
           </div>
         ))}
       </nav>
 
-      {/* Footer */}
-      <div className="border-t border-white/10 px-5 py-3.5">
+      {/* Operational Footer */}
+      <div className="border-t border-white/10 bg-black/10 px-4 py-3">
         <div className="flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#FFC800]" />
-            <span className="font-medium text-[#DCEEE3]">Operación activa</span>
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FFD026] opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FFD026]" />
+            </span>
+            <span className="font-medium text-[#D6EAE0]">Sistema en línea</span>
           </div>
-          <span className="text-[11px] text-[#8DC3A3]">v1.2</span>
+          <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-[#B8DEC7]">
+            v1.3
+          </span>
         </div>
       </div>
     </aside>

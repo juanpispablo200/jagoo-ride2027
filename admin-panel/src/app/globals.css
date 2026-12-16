@@ -73,10 +73,26 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
     font-family: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
   }
   h1, h2, h3, h4 {
     font-family: var(--font-sora), system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.02em;
   }
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(11, 93, 46, 0.22);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(11, 93, 46, 0.4);
 }
