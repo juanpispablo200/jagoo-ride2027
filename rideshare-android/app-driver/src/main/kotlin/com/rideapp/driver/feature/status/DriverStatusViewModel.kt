@@ -63,8 +63,9 @@ data class DriverStatusUiState(
     val tripsToday: Int = 0,
     val distanceKmToday: Double = 0.0,
     val onlineMinutes: Int = 0,
-    val currentLat: Double = -3.9985,
-    val currentLng: Double = -79.2047,
+    val currentLat: Double = -0.9938,
+    val currentLng: Double = -77.8129,
+    val ads: List<com.rideapp.core.domain.model.AdCampaign> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null,
 )
@@ -74,6 +75,9 @@ class DriverStatusViewModel @Inject constructor(
     private val supabaseClientProvider: SupabaseClientProvider,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
+
+    private val adCampaignRepository =
+        com.rideapp.core.data.repository.AdCampaignRepository(supabaseClientProvider.client)
 
     private val _uiState = MutableStateFlow(DriverStatusUiState())
     val uiState: StateFlow<DriverStatusUiState> = _uiState
@@ -88,8 +92,27 @@ class DriverStatusViewModel @Inject constructor(
 
     init {
         loadDriverData()
+        loadOfflineAds()
         startOnlineClock()
         startLiveLocationTracking()
+    }
+
+    private fun loadOfflineAds() {
+        viewModelScope.launch {
+            val ads = adCampaignRepository.getActiveCampaigns(
+                placement = "driver_offline",
+                audience = "driver",
+            )
+            _uiState.update { it.copy(ads = ads) }
+        }
+    }
+
+    fun trackAdImpression(adId: String) {
+        viewModelScope.launch { adCampaignRepository.trackImpression(adId) }
+    }
+
+    fun trackAdClick(adId: String) {
+        viewModelScope.launch { adCampaignRepository.trackClick(adId) }
     }
 
     @SuppressLint("MissingPermission")

@@ -209,7 +209,7 @@ fun HomeScreen(
                                 color = PassengerDarkColors.BrandYellow,
                             )
                             Text(
-                                text = "Ride · Loja",
+                                text = "Ride · Tena",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = PassengerDarkColors.TextMuted,
@@ -253,6 +253,19 @@ fun HomeScreen(
 
             item(key = "home_divider") {
                 HorizontalDivider(color = PassengerDarkColors.Border)
+            }
+
+            if (uiState.ads.isNotEmpty()) {
+                item(key = "home_ads_carousel") {
+                    com.rideapp.core.ui.components.AdBannerCarousel(
+                        campaigns = uiState.ads,
+                        onImpression = { viewModel.trackAdImpression(it) },
+                        onClick = { viewModel.trackAdClick(it.id) },
+                        modifier = Modifier
+                            .responsiveMaxWidth()
+                            .padding(horizontal = horizontalMargin, vertical = 12.dp),
+                    )
+                }
             }
 
             // ── Banner de permisos/GPS + Buscador "¿A dónde vas?" ────────────

@@ -305,7 +305,7 @@ fun DriverStatusScreen(
                         }
                     }
 
-                    // 2 tarjetas métricas lado a lado: Hoy (acento amarillo suave) + Viajes / Tiempo en línea
+                    // 2 tarjetas métricas lado a lado: Hoy + Viajes / Tiempo en línea
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -324,7 +324,16 @@ fun DriverStatusScreen(
                         )
                     }
 
-                    // Botón principal: Conectarme (verde Jagoo) / Desconectarme (outlined blanco)
+                    // Anuncios institucionales / locales solo cuando el conductor está desconectado
+                    if (!uiState.isOnline && uiState.ads.isNotEmpty()) {
+                        com.rideapp.core.ui.components.AdBannerCarousel(
+                            campaigns = uiState.ads,
+                            onImpression = { viewModel.trackAdImpression(it) },
+                            onClick = { viewModel.trackAdClick(it.id) },
+                        )
+                    }
+
+                    // Botón principal: Conectarme / Desconectarme
                     if (uiState.isOnline) {
                         OutlinedButton(
                             onClick = { viewModel.toggleOnlineStatus() },

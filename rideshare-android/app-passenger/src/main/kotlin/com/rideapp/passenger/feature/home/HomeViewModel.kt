@@ -7,6 +7,7 @@ import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import com.google.firebase.messaging.FirebaseMessaging
 import com.rideapp.core.data.local.preferences.RecentDestinationsPreferences
+import com.rideapp.core.data.repository.AdCampaignRepository
 import com.rideapp.core.domain.usecase.auth.GetCurrentUserUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -31,13 +32,34 @@ class HomeViewModel @Inject constructor(
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
+    private val adCampaignRepository = AdCampaignRepository(supabase)
+
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     init {
         loadUserName()
         loadRecentDestinations()
+        loadActiveAds()
         syncFcmToken()
+    }
+
+    private fun loadActiveAds() {
+        viewModelScope.launch {
+            val ads = adCampaignRepository.getActiveCampaigns(
+                placement = "passenger_home",
+                audience = "passenger",
+            )
+            _uiState.update { it.copy(ads = ads) }
+        }
+    }
+
+    fun trackAdImpression(adId: String) {
+        viewModelScope.launch { adCampaignRepository.trackImpression(adId) }
+    }
+
+    fun trackAdClick(adId: String) {
+        viewModelScope.launch { adCampaignRepository.trackClick(adId) }
     }
 
     private fun syncFcmToken() {
