@@ -18,8 +18,14 @@ private val LightColorScheme = lightColorScheme(
     onBackground = OnBackgroundLight,
     surface = SurfaceLight,
     onSurface = OnBackgroundLight,
+    surfaceVariant = BackgroundLight,
+    onSurfaceVariant = TextSecondary,
+    outline = BorderSubtle,
+    outlineVariant = BorderSubtle,
     error = ErrorColor,
-    onError = OnErrorColor
+    onError = OnErrorColor,
+    errorContainer = ErrorSoft,
+    onErrorContainer = ErrorColor,
 )
 
 private val DarkColorScheme = darkColorScheme(

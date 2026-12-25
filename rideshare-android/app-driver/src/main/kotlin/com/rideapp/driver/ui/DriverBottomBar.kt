@@ -34,9 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rideapp.core.ui.theme.BorderSubtle
 import com.rideapp.core.ui.theme.Primary
+import com.rideapp.core.ui.theme.PrimaryContainer
 import com.rideapp.core.ui.theme.TextSecondary
-
-private val JagooYellowSoft = Color(0xFFFFF8D6)
 
 enum class DriverTab(val label: String, val icon: ImageVector) {
     HOME("Inicio", Icons.Default.Home),
@@ -57,7 +56,7 @@ fun DriverBottomBar(
             .background(Color.White)
             .navigationBarsPadding(),
     ) {
-        HorizontalDivider(color = BorderSubtle.copy(alpha = 0.7f))
+        HorizontalDivider(color = BorderSubtle)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -68,12 +67,12 @@ fun DriverBottomBar(
             DriverTab.entries.forEach { tab ->
                 val selected = tab == selectedTab
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = if (selected) JagooYellowSoft else Color.Transparent,
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (selected) PrimaryContainer else Color.Transparent,
                     modifier = Modifier
                         .weight(1f)
                         .defaultMinSize(minHeight = 50.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(12.dp))
                         .clickable(role = Role.Tab) { onSelectTab(tab) },
                 ) {
                     Column(

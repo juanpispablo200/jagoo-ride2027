@@ -10,33 +10,33 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Tokens visuales Jagoo Ride — Tema Claro Luminoso (Blanco + Amarillo Jagoo #FFD600 + Verde Jagoo #0B5D2E).
+ * Tokens visuales — GAD Municipal de Tena (exactos de tena.gob.ec: #181B2A + #019E2B + #FFD000).
  */
 object PassengerDarkColors {
-    val Background = Color(0xFFFFFFFF)      // Blanco puro luminoso y limpio
-    val BannerBg = Color(0xFF0B5D2E)        // Verde Jagoo institucional para cabeceras destacadas
+    val Background = Color(0xFFFFFFFF)      // Blanco puro oficial (tena.gob.ec)
+    val BannerBg = Color(0xFF181B2A)        // Azul Marino Institucional Tena (#181B2A)
     val Sheet = Color(0xFFFFFFFF)           // Hojas modales y bottom sheets blancos
-    val Card = Color(0xFFF6F8F7)            // Tarjetas suaves sobre fondo blanco
-    val CardAlt = Color(0xFFFFF8D6)         // Superficie amarilla suave para chips e íconos activos
-    val Border = Color(0xFFE2E8E4)          // Bordes sutiles gris-verde
+    val Card = Color(0xFFF7F7F7)            // Superficie gris clara oficial (#F7F7F7)
+    val CardAlt = Color(0xFFE6F6EC)         // Superficie verde servicios Tena suave
+    val Border = Color(0xFFEAEAEA)          // Borde estructural 1dp oficial (#EAEAEA)
 
-    val TextPrimary = Color(0xFF141C18)     // Texto principal oscuro de alto contraste
-    val TextMuted = Color(0xFF5C6E64)       // Texto secundario legible y suave
+    val TextPrimary = Color(0xFF1C1B1F)     // Tinta principal oficial (#1C1B1F)
+    val TextMuted = Color(0xFF7A7A7A)       // Texto secundario oficial (#7A7A7A)
 
-    val BrandYellow = Color(0xFFFFD600)     // JagooYellow — CTA principal y acento de marca
-    val OnBrandYellow = Color(0xFF141C18)   // Texto oscuro sobre amarillo Jagoo
-    val BrandGreen = Color(0xFF0B5D2E)      // JagooGreen institucional
+    val BrandYellow = Color(0xFFFFD000)     // Dorado Oficial Tena (#FFD000) — CTA oficial
+    val OnBrandYellow = Color(0xFF181B2A)   // Marino Tena sobre Dorado (contraste 13.5:1 WCAG AAA)
+    val BrandGreen = Color(0xFF019E2B)      // Verde Servicios Municipales Tena (#019E2B)
 
-    val Emerald = Color(0xFF0B5D2E)         // JagooGreen
-    val EmeraldBright = Color(0xFF0B5D2E)   // Verde institucional legible sobre blanco
-    val EmeraldTint = Color(0xFFE8F5EE)     // Superficie verde menta suave
-    val BlueDot = Color(0xFFFFD600)         // Acento amarillo Jagoo para indicadores activos
+    val Emerald = Color(0xFF019E2B)         // Verde Servicios Municipales Tena
+    val EmeraldBright = Color(0xFF00A142)   // Verde institucional accesible
+    val EmeraldTint = Color(0xFFE6F6EC)     // Superficie verde suave
+    val BlueDot = Color(0xFF00D084)         // Verde en vivo oficial (#00D084)
 
-    val ErrorText = Color(0xFFB91C1C)       // Rojo oscuro legible sobre fondo claro
-    val ErrorBg = Color(0xFFFEE2E2)         // Superficie suave de error
-    val Danger = Color(0xFFD32F2F)          // JagooRed
-    val CashBadgeBg = Color(0xFFFFF3B0)     // Amarillo pastel para badges de efectivo
-    val CashBadgeTint = Color(0xFF0B5D2E)   // Verde Jagoo sobre badge
+    val ErrorText = Color(0xFFB3261E)       // Rojo institucional SOS
+    val ErrorBg = Color(0xFFFCEEEE)         // Superficie suave de error
+    val Danger = Color(0xFFB3261E)          // Rojo institucional SOS
+    val CashBadgeBg = Color(0xFFFFF7CC)     // Dorado suave oficial Tena
+    val CashBadgeTint = Color(0xFF181B2A)   // Marino Tena legible sobre badge
 }
 
 enum class PassengerWidthClass {

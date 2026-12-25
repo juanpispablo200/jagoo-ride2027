@@ -130,26 +130,26 @@ export default function Sidebar({
   }
 
   return (
-    <aside className="flex h-screen w-[264px] flex-shrink-0 flex-col bg-gradient-to-b from-[#0A532A] via-[#084422] to-[#06361B] text-white shadow-[4px_0_24px_rgba(6,54,27,0.16)]">
+    <aside className="flex h-screen w-[264px] flex-shrink-0 flex-col bg-gradient-to-b from-[#181B2A] via-[#141725] to-[#0E101B] text-white shadow-[4px_0_24px_rgba(24,27,42,0.22)]">
       {/* Brand Header */}
       <div className="flex h-[68px] items-center justify-between border-b border-white/10 px-4">
         <Link
           href="/dashboard"
           className="flex items-center gap-3 transition-opacity hover:opacity-95"
         >
-          <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-sm ring-2 ring-[#FFD026]/40">
+          <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-[#181B2A] p-1 shadow-sm ring-2 ring-[#FFD000]/60">
             <img
-              src="/jagoo-logo.png"
-              alt="Jagoo Ride"
-              className="h-full w-full rounded-lg object-cover"
+              src="/tena-escudo.png"
+              alt="GAD Municipal de Tena"
+              className="h-full w-full object-contain"
             />
           </div>
           <div className="leading-tight">
             <span className="block text-[15px] font-bold tracking-tight text-white">
-              Jagoo Ride
+              Jagoo Ride · Tena
             </span>
-            <span className="block text-[11px] font-medium text-[#9ECAB2]">
-              Consola Ejecutiva
+            <span className="block text-[11px] font-medium text-[#FFD000]">
+              GAD Municipal de Tena
             </span>
           </div>
         </Link>

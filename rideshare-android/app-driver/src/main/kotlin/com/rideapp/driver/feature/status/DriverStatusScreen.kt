@@ -411,8 +411,8 @@ private fun DriverKpiCard(
     Surface(
         modifier = modifier.defaultMinSize(minHeight = 82.dp),
         shape = RoundedCornerShape(16.dp),
-        color = if (highlight) Color(0xFFFFF8D6) else SoftCardBg,
-        border = BorderStroke(1.dp, if (highlight) Color(0xFFFFD600).copy(alpha = 0.55f) else BorderSubtle),
+        color = if (highlight) PrimaryContainer else Color(0xFFF7F7F7),
+        border = BorderStroke(1.dp, if (highlight) Color(0xFFCDEBD7) else BorderSubtle),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),

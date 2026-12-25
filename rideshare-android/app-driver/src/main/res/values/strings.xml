@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Jagoo Ride Conductor</string>
+    <string name="app_name">Jagoo Conductor Tena</string>
 
     <!-- Auth -->
     <string name="login_title">Iniciar sesión — Conductor</string>

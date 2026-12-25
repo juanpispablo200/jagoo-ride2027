@@ -5,18 +5,22 @@ const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['var(--font-manrope)', 'system-ui', '-apple-system', 'sans-serif'],
+      },
       colors: {
         primary: {
-          DEFAULT: '#0B5D2E',
+          DEFAULT: '#181B2A',
           foreground: '#FFFFFF',
         },
         accent: {
-          DEFAULT: '#FFD600',
-          foreground: '#1C211E',
+          DEFAULT: '#FFD000',
+          foreground: '#181B2A',
         },
-        background: '#F7FAF8',
-        'sidebar-bg': '#06180E',
-        'sidebar-text': '#F2FBF5',
+        'tena-green': '#019E2B',
+        background: '#F7F7F7',
+        'sidebar-bg': '#181B2A',
+        'sidebar-text': '#FFFFFF',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',

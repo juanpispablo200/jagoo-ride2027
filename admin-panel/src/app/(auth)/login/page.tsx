@@ -11,15 +11,19 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
     <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="w-full max-w-md px-4">
         <div className="mb-8 flex flex-col items-center text-center">
-          <img
-            src="/jagoo-logo.png"
-            alt="Jagoo Ride"
-            className="h-24 w-24 rounded-2xl shadow-md"
-          />
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#111C18]">
-            Jagoo Ride
+          <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-[#181B2A] p-2.5 shadow-md ring-2 ring-[#FFD000]/50">
+            <img
+              src="/tena-escudo.png"
+              alt="GAD Municipal de Tena"
+              className="h-full w-full object-contain"
+            />
+          </div>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#1C1B1F]">
+            Jagoo Ride · Tena
           </h1>
-          <p className="mt-1 text-sm text-[#64746C]">Panel de Administración</p>
+          <p className="mt-1 text-sm text-[#7A7A7A]">
+            GAD Municipal de Tena · Alcaldía de la DIGNIDAD
+          </p>
         </div>
 
         {noAdminError && (

@@ -73,18 +73,18 @@ private val PASSENGER_ISSUES = listOf(
     DriverFeedbackCard("No respetó normas", Icons.Default.ReportProblem),
 )
 
-// Paleta Jagoo Ride Clara (Blanco + Amarillo Jagoo + Verde Jagoo)
+// Paleta Oficial — GAD Municipal de Tena (exactos de tena.gob.ec)
 private val JagooBg = Color(0xFFFFFFFF)
-private val JagooCard = Color(0xFFF6F8F7)
-private val JagooCardAlt = Color(0xFFFFF8D6)
-private val JagooBorder = Color(0xFFE2E8E4)
-private val JagooGreen = Color(0xFF0B5D2E)
-private val JagooYellow = Color(0xFFFFD600)
-private val JagooOnYellow = Color(0xFF141C18)
-private val JagooWhite = Color(0xFF141C18)
-private val JagooMuted = Color(0xFF5C6E64)
-private val JagooErrorBg = Color(0xFFFEE2E2)
-private val JagooErrorText = Color(0xFFB91C1C)
+private val JagooCard = Color(0xFFF7F7F7)
+private val JagooCardAlt = Color(0xFFE6F6EC)
+private val JagooBorder = Color(0xFFEAEAEA)
+private val JagooGreen = Color(0xFF019E2B)
+private val JagooYellow = Color(0xFF181B2A)
+private val JagooOnYellow = Color(0xFFFFFFFF)
+private val JagooWhite = Color(0xFF1C1B1F)
+private val JagooMuted = Color(0xFF7A7A7A)
+private val JagooErrorBg = Color(0xFFFCEEEE)
+private val JagooErrorText = Color(0xFFB3261E)
 
 @Composable
 fun DriverRatingScreen(
