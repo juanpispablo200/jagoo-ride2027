@@ -37,11 +37,10 @@ export default function TripFilters({
       <select
         value={vehicleTypeFilter}
         onChange={(e) => onVehicleTypeChange(e.target.value)}
-        className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0B5D2E]"
+        className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-[#181B2A]"
       >
-        <option value="todos">Todos los tipos</option>
-        <option value="taxi">Taxi</option>
-        <option value="moto">Moto</option>
+        <option value="todos">Todos los taxis</option>
+        <option value="taxi">Taxi Oficial</option>
       </select>
 
       <input

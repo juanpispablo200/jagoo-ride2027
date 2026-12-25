@@ -236,16 +236,10 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         DarkServiceTab(
-                            label = "Viajes",
+                            label = "Taxi Oficial",
                             drawableRes = R.drawable.ic_ride_taxi,
-                            selected = selectedService == "taxi",
+                            selected = true,
                             onClick = { selectedService = "taxi" },
-                        )
-                        DarkServiceTab(
-                            label = "Moto",
-                            drawableRes = R.drawable.ic_ride_moto,
-                            selected = selectedService == "moto",
-                            onClick = { selectedService = "moto" },
                         )
                     }
                 }

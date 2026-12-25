@@ -296,19 +296,14 @@ private fun Step2Content(
     onBack: () -> Unit,
     onRegister: () -> Unit
 ) {
-    // Vehicle type selector
+    // Vehicle type selector (solo Taxi autorizado)
     Text("Tipo de vehículo", style = MaterialTheme.typography.labelLarge)
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         FilterChip(
-            selected = vehicleType == VehicleType.TAXI,
+            selected = true,
             onClick = { onVehicleTypeChange(VehicleType.TAXI) },
-            label = { Text("Taxi") }
-        )
-        FilterChip(
-            selected = vehicleType == VehicleType.MOTO,
-            onClick = { onVehicleTypeChange(VehicleType.MOTO) },
-            label = { Text("Moto") }
+            label = { Text("Taxi Oficial") }
         )
     }
 

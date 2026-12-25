@@ -100,17 +100,10 @@ fun ServicesScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     LargeDarkServiceCard(
-                        title = "Viaje (Taxi)",
-                        subtitle = "Desde \$3.00",
+                        title = "Taxi Oficial",
+                        subtitle = "Servicio autorizado Tena",
                         drawableRes = R.drawable.ic_ride_taxi,
                         onClick = onRequestTaxi,
-                        modifier = Modifier.weight(1f),
-                    )
-                    LargeDarkServiceCard(
-                        title = "Moto",
-                        subtitle = "Desde \$2.00",
-                        drawableRes = R.drawable.ic_ride_moto,
-                        onClick = onRequestMoto,
                         modifier = Modifier.weight(1f),
                     )
                 }

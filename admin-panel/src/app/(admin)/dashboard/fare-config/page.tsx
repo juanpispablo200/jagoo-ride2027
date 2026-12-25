@@ -11,24 +11,22 @@ export default async function FareConfigPage() {
     .select('*')
 
   const taxiConfig = configs?.find((c: FareConfig) => c.vehicle_type === 'taxi')
-  const motoConfig = configs?.find((c: FareConfig) => c.vehicle_type === 'moto')
 
   return (
     <div className="space-y-6">
       <PageHero
-        badge="Motor de Precios"
-        title="Configuración de Tarifas"
-        description="Define tarifa base, costo por kilómetro, minuto, tarifa mínima y multiplicador nocturno para Taxi y Moto."
+        badge="Motor de Precios · GAD Tena"
+        title="Configuración de Tarifas de Taxi"
+        description="Define tarifa base, costo por kilómetro, minuto, tarifa mínima y multiplicador nocturno para el servicio oficial de Taxi."
       />
 
-      {taxiConfig && motoConfig ? (
-        <div className="grid gap-6 lg:grid-cols-2">
+      {taxiConfig ? (
+        <div className="max-w-2xl">
           <FareConfigForm vehicleType="taxi" initialConfig={taxiConfig} />
-          <FareConfigForm vehicleType="moto" initialConfig={motoConfig} />
         </div>
       ) : (
-        <div className="rounded-2xl border border-[#E2EAE5] bg-white p-8 text-center text-sm text-[#5A6B60]">
-          No se encontraron configuraciones de tarifas activas en Supabase.
+        <div className="rounded-2xl border border-[#EAEAEA] bg-white p-8 text-center text-sm text-[#7A7A7A]">
+          No se encontró la configuración de tarifas de Taxi en Supabase.
         </div>
       )}
     </div>

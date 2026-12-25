@@ -279,31 +279,15 @@ fun SelectServiceScreen(
                             uiState.taxiFare?.let { fare ->
                                 item(key = "tier_taxi") {
                                     DarkRideOptionRow(
-                                        title = "Taxi",
+                                        title = "Taxi Oficial",
                                         capacity = 4,
                                         etaText = taxiEta,
-                                        badge = "Más rápido",
+                                        badge = "Disponible",
                                         badgeColor = PassengerDarkColors.BrandGreen,
                                         fare = fare,
                                         drawableRes = R.drawable.ic_ride_taxi,
                                         selected = uiState.selectedTier == RideTier.TAXI,
                                         onClick = { viewModel.onTierSelected(RideTier.TAXI) },
-                                    )
-                                }
-                            }
-
-                            uiState.motoFare?.let { fare ->
-                                item(key = "tier_moto") {
-                                    DarkRideOptionRow(
-                                        title = "Moto",
-                                        capacity = 1,
-                                        etaText = motoEta,
-                                        badge = null,
-                                        badgeColor = PassengerDarkColors.Emerald,
-                                        fare = fare,
-                                        drawableRes = R.drawable.ic_ride_moto,
-                                        selected = uiState.selectedTier == RideTier.MOTO,
-                                        onClick = { viewModel.onTierSelected(RideTier.MOTO) },
                                     )
                                 }
                             }
