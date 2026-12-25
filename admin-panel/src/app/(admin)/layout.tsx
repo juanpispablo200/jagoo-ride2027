@@ -17,13 +17,22 @@ export default async function AdminLayout({
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role, full_name, is_active')
+    .select('role, full_name, is_active, admin_role')
     .eq('id', user.id)
     .single()
 
   if (profile?.role !== 'admin' || profile?.is_active === false) {
     redirect('/login?error=no_admin')
   }
+
+  const adminRole =
+    (profile?.admin_role as
+      | 'super_admin'
+      | 'ads_manager'
+      | 'moderator'
+      | 'finance'
+      | 'auditor'
+      | null) ?? 'super_admin'
 
   // Contadores de pendientes para el menú lateral
   let pendingRechargesCount = 0
@@ -50,6 +59,7 @@ export default async function AdminLayout({
     <AdminShell
       userName={profile.full_name || 'Administrador'}
       userEmail={user.email ?? 'admin@jagooride.com'}
+      adminRole={adminRole}
       pendingRechargesCount={pendingRechargesCount}
       pendingWithdrawalsCount={pendingWithdrawalsCount}
     >
