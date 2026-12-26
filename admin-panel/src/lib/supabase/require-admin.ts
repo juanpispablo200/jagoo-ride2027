@@ -1,20 +1,12 @@
 import { createClient as createServerClient } from '@/lib/supabase/server'
 import { createClient as createAdminClient } from '@/lib/supabase/admin'
 
-export type AdminSubrole =
-  | 'super_admin'
-  | 'ads_manager'
-  | 'moderator'
-  | 'finance'
-  | 'auditor'
+import {
+  ADMIN_ROLE_LABELS,
+  type AdminSubrole,
+} from '@/lib/admin-roles'
 
-export const ADMIN_ROLE_LABELS: Record<AdminSubrole, string> = {
-  super_admin: 'Super Admin',
-  ads_manager: 'Gestor de Publicidad',
-  moderator: 'Moderador / Operaciones',
-  finance: 'Tesorería / Finanzas',
-  auditor: 'Auditor (Solo Lectura)',
-}
+export { ADMIN_ROLE_LABELS, type AdminSubrole }
 
 export interface AdminContext {
   userId: string

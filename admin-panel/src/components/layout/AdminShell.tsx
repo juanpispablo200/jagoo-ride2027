@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import Sidebar from '@/components/layout/Sidebar'
 import Header from '@/components/layout/Header'
 
-import type { AdminSubrole } from '@/lib/supabase/require-admin'
+import type { AdminSubrole } from '@/lib/admin-roles'
 
 interface AdminShellProps {
   userName: string

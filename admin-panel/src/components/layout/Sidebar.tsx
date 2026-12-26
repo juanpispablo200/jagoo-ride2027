@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils'
 import {
   ADMIN_ROLE_LABELS,
   type AdminSubrole,
-} from '@/lib/supabase/require-admin'
+} from '@/lib/admin-roles'
 
 interface SidebarProps {
   adminRole?: AdminSubrole
