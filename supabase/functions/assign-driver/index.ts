@@ -4,8 +4,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 
-const MAX_DISPATCH_MS = 50_000
-const DRIVER_WAIT_MS = 12_000
+const MAX_DISPATCH_MS = 55_000
+const DRIVER_WAIT_MS = 25_000
 const POLL_INTERVAL_MS = 2_000
 
 const corsHeaders = {
@@ -78,6 +78,12 @@ async function sendFcmNotification(
   try {
     const accessToken = await getFcmAccessToken(serviceAccount)
     const projectId = serviceAccount.project_id
+    const fareLabel = estimatedFare > 0 ? ` · $${estimatedFare.toFixed(2)}` : ''
+    const notifTitle = `Nueva solicitud de Taxi${fareLabel}`
+    const notifBody = destinationAddress
+      ? `${originAddress || 'Recogida cercana'} → ${destinationAddress}`
+      : (originAddress || 'Un pasajero solicita un taxi cercano')
+
     const response = await fetch(
       `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`,
       {
@@ -89,6 +95,10 @@ async function sendFcmNotification(
         body: JSON.stringify({
           message: {
             token: fcmToken,
+            notification: {
+              title: notifTitle,
+              body: notifBody,
+            },
             data: {
               type: 'trip_request',
               trip_id: tripId,
@@ -99,11 +109,24 @@ async function sendFcmNotification(
             },
             android: {
               priority: 'high',
+              notification: {
+                channel_id: 'driver_trip_requests',
+                sound: 'default',
+                notification_priority: 'PRIORITY_MAX',
+                visibility: 'PUBLIC',
+                default_vibrate_timings: true,
+              },
             },
           },
         }),
       }
     )
+    if (!response.ok) {
+      const errText = await response.text()
+      console.error('FCM send error:', response.status, errText)
+    } else {
+      console.log('FCM trip_request enviado correctamente para viaje:', tripId)
+    }
     return response.ok
   } catch (err) {
     console.error('Error enviando FCM:', err)
