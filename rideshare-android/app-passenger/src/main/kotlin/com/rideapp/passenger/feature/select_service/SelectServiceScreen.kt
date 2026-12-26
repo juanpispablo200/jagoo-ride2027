@@ -134,6 +134,54 @@ fun SelectServiceScreen(
                     title = viewModel.destName.ifBlank { "Destino" },
                     icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE),
                 )
+                uiState.nearbyTaxis.forEach { taxi ->
+                    Marker(
+                        state = MarkerState(position = LatLng(taxi.lat, taxi.lng)),
+                        title = "Taxi Oficial · ${taxi.licensePlate}",
+                        snippet = "${String.format(Locale.US, "%.1f", taxi.distanceKm)} km de ti",
+                        icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_YELLOW),
+                    )
+                }
+            }
+
+            // Cápsula flotante de flota disponible cercana (rango 10 km)
+            val nearestTaxi = uiState.nearbyTaxis.firstOrNull()
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = Color(0xEE141824),
+                border = BorderStroke(1.dp, Color(0x33FFD000)),
+                shadowElevation = 6.dp,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = horizontalMargin, bottom = 12.dp),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .background(
+                                color = if (nearestTaxi != null) Color(0xFF00D084) else Color(0xFFFFD000),
+                                shape = CircleShape,
+                            ),
+                    )
+                    Text(
+                        text = if (nearestTaxi != null) {
+                            val count = uiState.nearbyTaxis.size
+                            val unit = if (count == 1) "taxi cerca" else "taxis cerca"
+                            val etaMin = (nearestTaxi.distanceKm * 2.5).toInt().coerceAtLeast(1)
+                            "$count $unit · más cercano a $etaMin min (${String.format(Locale.US, "%.1f", nearestTaxi.distanceKm)} km)"
+                        } else {
+                            "Flota oficial disponible en radio de 10 km"
+                        },
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White,
+                    )
+                }
             }
 
             // Cabecera flotante oscura respetando statusBars

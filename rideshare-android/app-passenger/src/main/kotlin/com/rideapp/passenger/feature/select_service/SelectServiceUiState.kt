@@ -13,10 +13,19 @@ enum class RideTier(
     MOTO("Moto", 1, VehicleType.MOTO),
 }
 
+data class NearbyTaxiMarker(
+    val id: String,
+    val lat: Double,
+    val lng: Double,
+    val distanceKm: Double,
+    val licensePlate: String,
+)
+
 data class SelectServiceUiState(
     val isLoading: Boolean = true,
     val error: String? = null,
     val routePoints: List<LatLng> = emptyList(),
+    val nearbyTaxis: List<NearbyTaxiMarker> = emptyList(),
     val taxiFare: Double? = null,
     val motoFare: Double? = null,
     val walletBalance: Double = 0.0,

@@ -17,6 +17,8 @@ import com.rideapp.core.domain.usecase.trip.CreateTripUseCase
 import com.rideapp.core.domain.usecase.wallet.GetWalletBalanceUseCase
 import com.rideapp.passenger.data.remote.directions.DirectionsApiService
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +28,12 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import javax.inject.Inject
 import kotlin.math.asin
 import kotlin.math.cos
@@ -47,6 +55,7 @@ class SelectServiceViewModel @Inject constructor(
     private val getWalletBalanceUseCase: GetWalletBalanceUseCase,
     private val createTripUseCase: CreateTripUseCase,
     private val directionsApiService: DirectionsApiService,
+    private val supabase: SupabaseClient,
 ) : ViewModel() {
 
     val pickupLat: Double = savedStateHandle.get<Float>("pickupLat")?.toDouble() ?: -0.9938
@@ -59,7 +68,7 @@ class SelectServiceViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(
         SelectServiceUiState(
-            selectedTier = if (preferredVehicle == "moto") RideTier.MOTO else RideTier.TAXI,
+            selectedTier = RideTier.TAXI,
         )
     )
     val uiState: StateFlow<SelectServiceUiState> = _uiState.asStateFlow()
@@ -86,10 +95,31 @@ class SelectServiceViewModel @Inject constructor(
             }
             val fareConfigDeferred = async { runCatching { getFareConfigUseCase() }.getOrElse { Result.failure(it) } }
             val walletDeferred = async { runCatching { getWalletBalanceUseCase() }.getOrElse { Result.failure(it) } }
+            val nearbyTaxisDeferred = async {
+                runCatching {
+                    supabase.postgrest.rpc(
+                        function = "get_nearby_available_taxis",
+                        parameters = buildJsonObject {
+                            put("p_lat", pickupLat)
+                            put("p_lng", pickupLng)
+                            put("p_radius_km", 10.0)
+                            put("p_limit", 12)
+                        },
+                    ).decodeList<JsonObject>().mapNotNull { row ->
+                        val id = row["id"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+                        val lat = row["current_lat"]?.jsonPrimitive?.doubleOrNull ?: return@mapNotNull null
+                        val lng = row["current_lng"]?.jsonPrimitive?.doubleOrNull ?: return@mapNotNull null
+                        val distKm = row["distance_km"]?.jsonPrimitive?.doubleOrNull ?: 0.0
+                        val plate = row["license_plate"]?.jsonPrimitive?.contentOrNull ?: "Taxi"
+                        NearbyTaxiMarker(id = id, lat = lat, lng = lng, distanceKm = distKm, licensePlate = plate)
+                    }
+                }.getOrDefault(emptyList())
+            }
 
             val directionsResult = directionsDeferred.await()
             fareConfigDeferred.await()
             val walletBalance = walletDeferred.await().getOrElse { 0.0 }
+            val nearbyTaxis = nearbyTaxisDeferred.await()
 
             val fallbackDistKm = max(0.8, haversineKm(pickupLat, pickupLng, destLat, destLng) * 1.25)
             val fallbackDurationMin = max(3.0, fallbackDistKm * 2.8)
@@ -127,6 +157,7 @@ class SelectServiceViewModel @Inject constructor(
                     isLoading = false,
                     error = null,
                     routePoints = routePoints,
+                    nearbyTaxis = nearbyTaxis,
                     distanceKm = distanceKm,
                     durationMin = durationMin,
                     taxiFare = taxiFare,
