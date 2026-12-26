@@ -71,7 +71,6 @@ import java.util.Locale
 private val SERVICE_FILTER_OPTIONS = listOf(
     "all" to "Todo",
     "taxi" to "Taxi",
-    "moto" to "Moto",
 )
 
 private val STATUS_FILTER_OPTIONS = listOf(
@@ -206,7 +205,7 @@ fun TripHistoryScreen(
                             text = if (hasActiveFilters) {
                                 "Prueba cambiando el filtro de servicio o estado para ver tu historial."
                             } else {
-                                "Cuando pidas tu primer Taxi o Moto en Loja aparecerá aquí con opción de reagendar."
+                                "Cuando pidas tu primer Taxi oficial en Tena aparecerá aquí con opción de reagendar."
                             },
                             fontSize = 14.sp,
                             color = PassengerDarkColors.TextMuted,
@@ -497,8 +496,8 @@ private fun DarkActivityItem(trip: Trip, onRepeatTrip: () -> Unit) {
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = if (isTaxi) Icons.Default.DirectionsCar else Icons.Default.TwoWheeler,
-                                contentDescription = vehicleLabel,
+                                imageVector = Icons.Default.DirectionsCar,
+                                contentDescription = "Taxi",
                                 tint = PassengerDarkColors.TextPrimary,
                                 modifier = Modifier.size(26.dp),
                             )
@@ -507,12 +506,12 @@ private fun DarkActivityItem(trip: Trip, onRepeatTrip: () -> Unit) {
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (timeText.isNotBlank()) "$vehicleLabel · $timeText" else vehicleLabel,
+                            text = if (timeText.isNotBlank()) "Taxi · $timeText" else "Taxi",
                             fontSize = 12.sp,
                             color = PassengerDarkColors.TextMuted,
                         )
                         Text(
-                            text = trip.destinationAddress.ifBlank { trip.originAddress.ifBlank { "Viaje en Loja" } },
+                            text = trip.destinationAddress.ifBlank { trip.originAddress.ifBlank { "Viaje en Tena" } },
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = PassengerDarkColors.TextPrimary,

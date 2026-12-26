@@ -222,7 +222,7 @@ fun HelpCenterScreen(
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text("Todavía no tienes viajes registrados", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = PassengerDarkColors.TextPrimary)
                             Text(
-                                "Cuando completes tu primer viaje en Taxi o Moto aparecerá aquí para reportar cualquier inconveniente.",
+                                "Cuando completes tu primer viaje en Taxi oficial aparecerá aquí para reportar cualquier inconveniente.",
                                 fontSize = 13.sp,
                                 color = PassengerDarkColors.TextMuted,
                             )
@@ -485,8 +485,8 @@ private fun HelpTripCard(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = if (isTaxi) Icons.Default.DirectionsCar else Icons.Default.TwoWheeler,
-                        contentDescription = if (isTaxi) "Taxi" else "Moto",
+                        imageVector = Icons.Default.DirectionsCar,
+                        contentDescription = "Taxi",
                         tint = PassengerDarkColors.TextPrimary,
                         modifier = Modifier.size(26.dp),
                     )
@@ -494,7 +494,7 @@ private fun HelpTripCard(
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = trip.destinationAddress.ifBlank { trip.originAddress.ifBlank { "Viaje en Loja" } },
+                    text = trip.destinationAddress.ifBlank { trip.originAddress.ifBlank { "Viaje en Tena" } },
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     color = PassengerDarkColors.TextPrimary,

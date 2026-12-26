@@ -154,7 +154,7 @@ fun SafetyCenterScreen(
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Configura cómo proteges cada viaje en Taxi y Moto en Loja.",
+                        text = "Configura cómo proteges cada viaje en Taxi oficial en Tena.",
                         fontSize = 14.sp,
                         color = PassengerDarkColors.TextMuted,
                     )

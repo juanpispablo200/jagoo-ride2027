@@ -141,7 +141,7 @@ fun ServicesScreen(
                     HorizontalDivider(color = PassengerDarkColors.Border)
                     Spacer(Modifier.height(16.dp))
                     Text(
-                        text = "Servicio de Taxi y Moto en Loja",
+                        text = "Servicio de Taxi Oficial en Tena",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = PassengerDarkColors.TextPrimary,

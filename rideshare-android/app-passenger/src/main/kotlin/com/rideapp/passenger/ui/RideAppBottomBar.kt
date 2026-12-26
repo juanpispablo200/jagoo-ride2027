@@ -1,25 +1,26 @@
 package com.rideapp.passenger.ui
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -46,66 +47,61 @@ fun RideAppBottomBar(
     onSelectTab: (PassengerTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        contentAlignment = Alignment.Center,
+            .background(Color.White)
+            .navigationBarsPadding(),
     ) {
-        Surface(
+        HorizontalDivider(thickness = 1.dp, color = Color(0xFFEAEAEA))
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .widthIn(max = 480.dp),
-            shape = RoundedCornerShape(32.dp),
-            color = Color(0xFAFFFFFF),
-            border = BorderStroke(1.dp, PassengerDarkColors.Border),
-            shadowElevation = 10.dp,
+                .padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 6.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                PassengerTab.entries.forEach { tab ->
-                    val selected = tab == selectedTab
-                    Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = if (selected) PassengerDarkColors.CardAlt else Color.Transparent,
+            PassengerTab.entries.forEach { tab ->
+                val selected = tab == selectedTab
+                val contentColor = if (selected) Color(0xFF181B2A) else Color(0xFF8A929E)
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .defaultMinSize(minHeight = 56.dp)
+                        .clickable(
+                            role = Role.Tab,
+                            onClick = { onSelectTab(tab) },
+                        )
+                        .padding(bottom = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Box(
                         modifier = Modifier
-                            .weight(1f)
-                            .defaultMinSize(minHeight = 48.dp)
-                            .clip(RoundedCornerShape(24.dp))
-                            .clickable(
-                                role = Role.Tab,
-                                onClick = { onSelectTab(tab) },
+                            .fillMaxWidth(0.42f)
+                            .height(2.5.dp)
+                            .background(
+                                color = if (selected) Color(0xFF181B2A) else Color.Transparent,
+                                shape = RoundedCornerShape(bottomStart = 2.dp, bottomEnd = 2.dp),
                             ),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 7.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            Icon(
-                                imageVector = tab.icon,
-                                contentDescription = tab.label,
-                                tint = if (selected) PassengerDarkColors.BrandGreen else PassengerDarkColors.TextMuted,
-                                modifier = Modifier.size(22.dp),
-                            )
-                            Text(
-                                text = tab.label,
-                                fontSize = 11.sp,
-                                lineHeight = 13.sp,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (selected) PassengerDarkColors.BrandGreen else PassengerDarkColors.TextMuted,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Icon(
+                        imageVector = tab.icon,
+                        contentDescription = tab.label,
+                        tint = contentColor,
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Text(
+                        text = tab.label,
+                        fontSize = 11.sp,
+                        lineHeight = 13.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        color = contentColor,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }

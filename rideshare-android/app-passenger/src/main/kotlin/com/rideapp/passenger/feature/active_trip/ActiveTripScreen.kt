@@ -155,9 +155,9 @@ fun ActiveTripScreen(
         }
     }
 
-    val isMoto = uiState.driverInfo.vehicleType.equals("moto", ignoreCase = true)
-    val vehicleLabel = if (isMoto) "Moto" else "Taxi"
-    val vehicleIcon = if (isMoto) Icons.Default.TwoWheeler else Icons.Default.LocalTaxi
+    val isMoto = false
+    val vehicleLabel = "Taxi"
+    val vehicleIcon = Icons.Default.LocalTaxi
 
     val etaMinutes = uiState.etaMinutes ?: if (uiState.tripStatus == "driver_arrived") 0 else 2
     val distanceLabel = uiState.distanceMeters?.let { m ->

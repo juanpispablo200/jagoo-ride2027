@@ -137,151 +137,57 @@ fun LoginScreen(
                 .imePadding()
                 .navigationBarsPadding(),
         ) {
-            // ── Hero verde curvo estilo mockup con ruta punteada + taxi & moto ─
+            // ── Cabecera institucional limpia · GAD Municipal de Tena ────────
             Surface(
-                shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp),
-                color = JagooGreen,
+                color = Color(0xFF141824),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Box(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .statusBarsPadding()
-                        .height(230.dp),
+                        .padding(horizontal = 24.dp, vertical = 28.dp),
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
-                    // Fondo decorativo de calles y ruta punteada
-                    Canvas(modifier = Modifier.fillMaxSize()) {
-                        val w = size.width
-                        val h = size.height
-
-                        // Avenidas geométricas sutiles
-                        drawLine(
-                            color = JagooGreenLight.copy(alpha = 0.45f),
-                            start = Offset(w * 0.48f, 0f),
-                            end = Offset(w * 0.85f, h * 0.92f),
-                            strokeWidth = 28f,
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.tena_escudo),
+                            contentDescription = "Escudo GAD Municipal de Tena",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.size(44.dp),
                         )
-                        drawLine(
-                            color = JagooGreenLight.copy(alpha = 0.45f),
-                            start = Offset(w * 0.65f, h * 0.36f),
-                            end = Offset(w * 1.02f, h * 0.18f),
-                            strokeWidth = 22f,
-                        )
-
-                        // Ruta curva punteada blanca
-                        val routePath = Path().apply {
-                            moveTo(w * 0.56f, h * 0.56f)
-                            quadraticBezierTo(w * 0.78f, h * 0.34f, w * 0.90f, h * 0.16f)
-                        }
-                        drawPath(
-                            path = routePath,
-                            color = Color.White.copy(alpha = 0.9f),
-                            style = Stroke(
-                                width = 5f,
-                                cap = StrokeCap.Round,
-                                pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 14f), 0f),
-                            ),
-                        )
-                    }
-
-                    // Punto destino en esquina superior derecha
-                    Surface(
-                        shape = CircleShape,
-                        color = Color.White.copy(alpha = 0.25f),
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(top = 26.dp, end = 24.dp)
-                            .size(28.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Surface(
-                                shape = CircleShape,
-                                color = JagooYellow,
-                                modifier = Modifier.size(12.dp),
-                            ) {}
-                        }
-                    }
-
-                    // Icono flotante Moto
-                    Surface(
-                        shape = CircleShape,
-                        color = Color.White,
-                        shadowElevation = 4.dp,
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(top = 62.dp, end = 64.dp)
-                            .size(46.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.TwoWheeler,
-                                contentDescription = null,
-                                tint = JagooGreen,
-                                modifier = Modifier.size(24.dp),
-                            )
-                        }
-                    }
-
-                    // Icono flotante Taxi
-                    Surface(
-                        shape = CircleShape,
-                        color = Color.White,
-                        shadowElevation = 4.dp,
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(top = 104.dp, end = 136.dp)
-                            .size(46.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.DirectionsCar,
-                                contentDescription = null,
-                                tint = JagooGreen,
-                                modifier = Modifier.size(24.dp),
-                            )
-                        }
-                    }
-
-                    // Logo Jagoo Ride + Título de bienvenida
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 24.dp, vertical = 22.dp),
-                        verticalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.jagoo_logo_full),
-                                contentDescription = "Jagoo Ride",
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .size(50.dp)
-                                    .clip(RoundedCornerShape(14.dp)),
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = "GAD MUNICIPAL DE TENA",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.1.sp,
+                                color = Color(0xFFFFD000),
                             )
                             Text(
-                                text = "Jagoo Ride",
-                                fontSize = 22.sp,
+                                text = "Jagoo Ride · Taxi Oficial",
+                                fontSize = 18.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = Color.White,
                             )
                         }
+                    }
 
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(
-                                text = "Bienvenido de vuelta",
-                                fontSize = 28.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Color.White,
-                            )
-                            Text(
-                                text = "Ingresa para pedir tu taxi o moto.",
-                                fontSize = 15.sp,
-                                color = Color.White.copy(alpha = 0.88f),
-                            )
-                        }
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = "Bienvenido de vuelta",
+                            fontSize = 26.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White,
+                        )
+                        Text(
+                            text = "Movilidad segura en taxis regulados de Tena.",
+                            fontSize = 14.sp,
+                            color = Color(0xFFB5BDC9),
+                        )
                     }
                 }
             }

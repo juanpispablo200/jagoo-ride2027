@@ -179,68 +179,61 @@ fun HomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             contentPadding = PaddingValues(bottom = FloatingBottomBarClearance + 24.dp),
         ) {
-            // ── Cabecera limpia Ubicación + Pestañas Viajes / Moto ───────────
+            // ── Cabecera institucional · GAD Municipal de Tena ──────────────
             item(key = "home_location_and_tabs") {
-                Column(
+                Row(
                     modifier = Modifier
                         .responsiveMaxWidth()
-                        .padding(top = 16.dp, start = horizontalMargin, end = horizontalMargin),
+                        .padding(top = 18.dp, bottom = 14.dp, start = horizontalMargin, end = horizontalMargin),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.weight(1f),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Row(
-                            modifier = Modifier.weight(1f),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.tena_escudo),
+                            contentDescription = "Escudo GAD Municipal de Tena",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.size(34.dp),
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                             Text(
-                                text = "Jagoo",
-                                fontSize = 20.sp,
+                                text = "Jagoo Ride",
+                                fontSize = 19.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = PassengerDarkColors.TextPrimary,
-                            )
-                            Text(
-                                text = ".",
-                                fontSize = 22.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = PassengerDarkColors.BrandYellow,
-                            )
-                            Text(
-                                text = "Ride · Tena",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = PassengerDarkColors.TextMuted,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
                             )
-                        }
-                        if (uiState.userName.isNotBlank()) {
-                            Spacer(Modifier.width(8.dp))
                             Text(
-                                text = "Hola, ${uiState.userName.substringBefore(" ")}",
-                                fontSize = 13.sp,
+                                text = "TENA · TAXI OFICIAL",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.9.sp,
                                 color = PassengerDarkColors.TextMuted,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
-
-                    Spacer(Modifier.height(12.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        DarkServiceTab(
-                            label = "Taxi Oficial",
-                            drawableRes = R.drawable.ic_ride_taxi,
-                            selected = true,
-                            onClick = { selectedService = "taxi" },
-                        )
+                    if (uiState.userName.isNotBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            color = PassengerDarkColors.CardAlt,
+                            border = BorderStroke(1.dp, PassengerDarkColors.Border),
+                        ) {
+                            Text(
+                                text = "Hola, ${uiState.userName.substringBefore(" ")}",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = PassengerDarkColors.TextPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -249,20 +242,7 @@ fun HomeScreen(
                 HorizontalDivider(color = PassengerDarkColors.Border)
             }
 
-            if (uiState.ads.isNotEmpty()) {
-                item(key = "home_ads_carousel") {
-                    com.rideapp.core.ui.components.AdBannerCarousel(
-                        campaigns = uiState.ads,
-                        onImpression = { viewModel.trackAdImpression(it) },
-                        onClick = { viewModel.trackAdClick(it.id) },
-                        modifier = Modifier
-                            .responsiveMaxWidth()
-                            .padding(horizontal = horizontalMargin, vertical = 12.dp),
-                    )
-                }
-            }
-
-            // ── Banner de permisos/GPS + Buscador "¿A dónde vas?" ────────────
+            // ── Banner de permisos/GPS + Buscador "¿A dónde vas?" estilo Uber ─
             item(key = "home_search_section") {
                 Column(
                     modifier = Modifier
@@ -279,38 +259,118 @@ fun HomeScreen(
 
                     Surface(
                         shape = RoundedCornerShape(28.dp),
-                        color = PassengerDarkColors.Card,
-                        border = BorderStroke(1.dp, PassengerDarkColors.Border),
+                        color = Color(0xFFF2F4F7),
+                        border = BorderStroke(1.dp, Color(0xFFE3E7EE)),
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = 58.dp)
                             .clip(RoundedCornerShape(28.dp))
-                            .clickable { onNavigateToSearch(selectedService) },
+                            .clickable { onNavigateToSearch("taxi") },
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(start = 18.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+                                .padding(start = 18.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Search,
                                 contentDescription = "Buscar destino",
-                                tint = PassengerDarkColors.TextPrimary,
+                                tint = Color(0xFF181B2A),
                                 modifier = Modifier.size(22.dp),
                             )
                             Text(
                                 text = "¿A dónde vas?",
                                 fontSize = 17.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = PassengerDarkColors.TextMuted,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF181B2A),
                                 modifier = Modifier.weight(1f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
+                            Surface(
+                                shape = RoundedCornerShape(20.dp),
+                                color = Color(0xFF141824),
+                            ) {
+                                Text(
+                                    text = "Ahora",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFFFD000),
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                )
+                            }
                         }
                     }
+
+                    // Tarjeta principal institucional Taxi Oficial
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = Color(0xFF141824),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .clickable { onNavigateToSearch("taxi") },
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 18.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Text(
+                                    text = "TAXI REGULADO · GAD TENA",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 1.sp,
+                                    color = Color(0xFFFFD000),
+                                )
+                                Text(
+                                    text = "Viaja seguro por Tena",
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color.White,
+                                )
+                                Text(
+                                    text = "Conductores verificados · GPS y código PIN",
+                                    fontSize = 12.sp,
+                                    color = Color(0xFFB5BDC9),
+                                )
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = Color(0xFFFFD000),
+                            ) {
+                                Text(
+                                    text = "Pedir",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color(0xFF141824),
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (uiState.ads.isNotEmpty()) {
+                item(key = "home_ads_carousel") {
+                    com.rideapp.core.ui.components.AdBannerCarousel(
+                        campaigns = uiState.ads,
+                        onImpression = { viewModel.trackAdImpression(it) },
+                        onClick = { viewModel.trackAdClick(it.id) },
+                        modifier = Modifier
+                            .responsiveMaxWidth()
+                            .padding(horizontal = horizontalMargin, vertical = 6.dp),
+                    )
                 }
             }
 
@@ -332,7 +392,7 @@ fun HomeScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .defaultMinSize(minHeight = 60.dp)
-                                        .clickable { onNavigateToSearchWithPreset(dest.name, selectedService) }
+                                        .clickable { onNavigateToSearchWithPreset(dest.name, "taxi") }
                                         .padding(horizontal = 16.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
@@ -361,7 +421,7 @@ fun HomeScreen(
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                         Text(
-                                            text = dest.address.ifBlank { "Loja" },
+                                            text = dest.address.ifBlank { "Tena, Napo" },
                                             fontSize = 12.sp,
                                             color = PassengerDarkColors.TextMuted,
                                             maxLines = 1,
@@ -387,7 +447,7 @@ fun HomeScreen(
                 }
             }
 
-            // ── Sección "Para ti" con íconos 3D profesionales ────────────────
+            // ── Sección "Servicios" ──────────────────────────────────────────
             item(key = "home_for_you") {
                 Column(
                     modifier = Modifier
@@ -404,9 +464,9 @@ fun HomeScreen(
                             .padding(vertical = 4.dp),
                     ) {
                         Text(
-                            text = "Para ti",
-                            fontSize = 19.sp,
-                            fontWeight = FontWeight.Bold,
+                            text = "Servicios",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.ExtraBold,
                             color = PassengerDarkColors.TextPrimary,
                         )
                         Surface(
@@ -430,15 +490,9 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         ForYouVehicleCircle(
-                            label = "Viaje",
+                            label = "Taxi",
                             drawableRes = R.drawable.ic_ride_taxi,
                             onClick = { onNavigateToSearch("taxi") },
-                            modifier = Modifier.weight(1f),
-                        )
-                        ForYouVehicleCircle(
-                            label = "Moto",
-                            drawableRes = R.drawable.ic_ride_moto,
-                            onClick = { onNavigateToSearch("moto") },
                             modifier = Modifier.weight(1f),
                         )
                         ForYouIconCircle(
