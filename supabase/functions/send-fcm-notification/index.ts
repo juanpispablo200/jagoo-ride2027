@@ -132,12 +132,12 @@ serve(async (req: Request) => {
       )
     }
 
-    let serviceAccountJson = Deno.env.get('FIREBASE_SERVICE_ACCOUNT_JSON')
-    if (!serviceAccountJson) {
-      const { data: vaultSecret } = await supabase.rpc('get_firebase_service_account')
-      if (typeof vaultSecret === 'string' && vaultSecret.trim().startsWith('{')) {
-        serviceAccountJson = vaultSecret
-      }
+    let serviceAccountJson: string | undefined
+    const { data: vaultSecret } = await supabase.rpc('get_firebase_service_account')
+    if (typeof vaultSecret === 'string' && vaultSecret.trim().startsWith('{')) {
+      serviceAccountJson = vaultSecret
+    } else {
+      serviceAccountJson = Deno.env.get('FIREBASE_SERVICE_ACCOUNT_JSON')
     }
     if (!serviceAccountJson) {
       return new Response(
