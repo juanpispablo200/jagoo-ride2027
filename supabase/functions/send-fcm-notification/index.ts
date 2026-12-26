@@ -132,7 +132,13 @@ serve(async (req: Request) => {
       )
     }
 
-    const serviceAccountJson = Deno.env.get('FIREBASE_SERVICE_ACCOUNT_JSON')
+    let serviceAccountJson = Deno.env.get('FIREBASE_SERVICE_ACCOUNT_JSON')
+    if (!serviceAccountJson) {
+      const { data: vaultSecret } = await supabase.rpc('get_firebase_service_account')
+      if (typeof vaultSecret === 'string' && vaultSecret.trim().startsWith('{')) {
+        serviceAccountJson = vaultSecret
+      }
+    }
     if (!serviceAccountJson) {
       return new Response(
         JSON.stringify({ success: true, sent: false, reason: 'Sin configuración FCM' }),

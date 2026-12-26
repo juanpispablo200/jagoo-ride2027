@@ -171,7 +171,13 @@ serve(async (req) => {
   // 4. Enviar notificación FCM
   // Sin la variable de entorno configurada, degradamos a "sin notificación"
   // en lugar de fallar con 500 (el resto del flujo no debe romperse).
-  const serviceAccountJson = Deno.env.get('FIREBASE_SERVICE_ACCOUNT_JSON')
+  let serviceAccountJson = Deno.env.get('FIREBASE_SERVICE_ACCOUNT_JSON')
+  if (!serviceAccountJson) {
+    const { data: vaultSecret } = await supabase.rpc('get_firebase_service_account')
+    if (typeof vaultSecret === 'string' && vaultSecret.trim().startsWith('{')) {
+      serviceAccountJson = vaultSecret
+    }
+  }
   if (!serviceAccountJson) {
     console.warn('FIREBASE_SERVICE_ACCOUNT_JSON no está configurada; no se envía notificación')
     return new Response(JSON.stringify({ success: true, reason: 'Sin configuración FCM' }), { status: 200 })
