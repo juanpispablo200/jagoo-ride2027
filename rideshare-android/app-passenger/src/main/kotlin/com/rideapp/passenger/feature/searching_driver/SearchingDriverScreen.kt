@@ -88,6 +88,17 @@ fun SearchingDriverScreen(
     var showTripOptionsSheet by remember { mutableStateOf(false) }
     var showConfirmCancelDialog by remember { mutableStateOf(false) }
 
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshTripStatus()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     LaunchedEffect(viewModel) {
         viewModel.navEvent.collect { event ->
             when (event) {

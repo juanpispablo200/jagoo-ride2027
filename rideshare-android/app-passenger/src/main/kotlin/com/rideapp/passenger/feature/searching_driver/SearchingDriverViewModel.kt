@@ -45,7 +45,10 @@ class SearchingDriverViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(SearchingDriverUiState())
     val uiState: StateFlow<SearchingDriverUiState> = _uiState.asStateFlow()
 
-    private val _navEvent = MutableSharedFlow<SearchingDriverNavEvent>()
+    private val _navEvent = MutableSharedFlow<SearchingDriverNavEvent>(
+        replay = 1,
+        extraBufferCapacity = 1,
+    )
     val navEvent: SharedFlow<SearchingDriverNavEvent> = _navEvent.asSharedFlow()
 
     init {
@@ -61,6 +64,10 @@ class SearchingDriverViewModel @Inject constructor(
         }
     }
 
+    fun refreshTripStatus() {
+        loadTripDetails()
+    }
+
     private fun loadTripDetails() {
         if (tripId.isBlank()) return
         viewModelScope.launch {
@@ -68,6 +75,16 @@ class SearchingDriverViewModel @Inject constructor(
                 val trip = supabase.postgrest["trips"]
                     .select { filter { eq("id", tripId) } }
                     .decodeSingle<JsonObject>()
+                val currentStatus = TripStatus.fromString(
+                    trip["status"]?.jsonPrimitive?.contentOrNull ?: "requested"
+                )
+                if (currentStatus == TripStatus.ACCEPTED ||
+                    currentStatus == TripStatus.DRIVER_ARRIVED ||
+                    currentStatus == TripStatus.IN_PROGRESS
+                ) {
+                    _navEvent.tryEmit(SearchingDriverNavEvent.GoToActiveTrip(tripId))
+                    return@runCatching
+                }
                 _uiState.update {
                     it.copy(
                         calculatedFare = trip["calculated_fare"]?.jsonPrimitive?.doubleOrNull,
@@ -89,10 +106,13 @@ class SearchingDriverViewModel @Inject constructor(
                 withTimeout(120_000L) {
                     observeTripStatusUseCase(tripId).collect { status ->
                         when (status) {
-                            TripStatus.ACCEPTED -> {
+                            TripStatus.ACCEPTED,
+                            TripStatus.DRIVER_ARRIVED,
+                            TripStatus.IN_PROGRESS -> {
                                 _navEvent.emit(SearchingDriverNavEvent.GoToActiveTrip(tripId))
                             }
-                            TripStatus.CANCELLED -> {
+                            TripStatus.CANCELLED,
+                            TripStatus.COMPLETED -> {
                                 _navEvent.emit(SearchingDriverNavEvent.GoToHome)
                             }
                             TripStatus.NO_DRIVER_FOUND -> {
