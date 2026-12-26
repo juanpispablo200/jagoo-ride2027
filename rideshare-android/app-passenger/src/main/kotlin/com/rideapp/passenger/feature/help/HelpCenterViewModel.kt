@@ -1,5 +1,7 @@
 package com.rideapp.passenger.feature.help
 
+import com.rideapp.core.util.toUserFriendlyMessage
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rideapp.core.domain.model.Trip
@@ -72,7 +74,7 @@ class HelpCenterViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isSubmitting = false,
-                            errorMessage = e.message ?: "No se pudo enviar el reporte",
+                            errorMessage = e.toUserFriendlyMessage("No se pudo enviar el reporte"),
                         )
                     }
                 },

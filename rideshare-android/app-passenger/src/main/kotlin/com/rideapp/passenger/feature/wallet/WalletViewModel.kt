@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rideapp.core.domain.repository.TopUpRepository
 import com.rideapp.core.domain.repository.WalletRepository
+import com.rideapp.core.util.toUserFriendlyMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,6 +46,10 @@ class WalletViewModel @Inject constructor(
             val recharges = rechargesResult.getOrDefault(emptyList())
             val notifications = notifResult.getOrDefault(emptyList())
 
+            val rawError = balanceResult.exceptionOrNull()
+                ?: txResult.exceptionOrNull()
+                ?: rechargesResult.exceptionOrNull()
+
             _uiState.update {
                 it.copy(
                     isLoading = false,
@@ -54,9 +59,7 @@ class WalletViewModel @Inject constructor(
                     notifications = notifications,
                     currentOffset = transactions.size,
                     hasMore = transactions.size == PAGE_SIZE,
-                    error = balanceResult.exceptionOrNull()?.message
-                        ?: txResult.exceptionOrNull()?.message
-                        ?: rechargesResult.exceptionOrNull()?.message,
+                    error = rawError?.toUserFriendlyMessage("No se pudo cargar tu billetera. Intenta de nuevo."),
                 )
             }
         }
@@ -89,7 +92,12 @@ class WalletViewModel @Inject constructor(
                         }
                     },
                     onFailure = { e ->
-                        _uiState.update { it.copy(isLoadingMore = false, error = e.message) }
+                        _uiState.update {
+                            it.copy(
+                                isLoadingMore = false,
+                                error = e.toUserFriendlyMessage("No se pudieron cargar más movimientos."),
+                            )
+                        }
                     }
                 )
         }

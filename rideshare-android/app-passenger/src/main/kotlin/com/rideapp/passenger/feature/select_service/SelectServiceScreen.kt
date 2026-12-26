@@ -182,7 +182,7 @@ fun SelectServiceScreen(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = viewModel.destName.ifBlank { "Destino en Loja" },
+                            text = viewModel.destName.ifBlank { "Destino en Tena" },
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = PassengerDarkColors.TextPrimary,

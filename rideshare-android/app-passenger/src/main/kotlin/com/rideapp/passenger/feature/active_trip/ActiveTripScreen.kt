@@ -120,7 +120,7 @@ fun ActiveTripScreen(
         }
     }
 
-    val defaultLocation = LatLng(-3.9931, -79.2042)
+    val defaultLocation = LatLng(-0.9949, -77.8128)
     val driverLatLng = uiState.driverLocation
     val targetLatLng = if (uiState.tripStatus == "in_progress") {
         uiState.destinationLocation ?: uiState.originLocation

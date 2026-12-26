@@ -8,7 +8,7 @@ data class SearchingDriverUiState(
     val vehicleType: String = "taxi",
     val originAddress: String = "",
     val destinationAddress: String = "",
-    val originLat: Double = -3.9985,
-    val originLng: Double = -79.2047,
+    val originLat: Double = -0.9938,
+    val originLng: Double = -77.8129,
     val error: String? = null,
 )

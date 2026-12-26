@@ -28,9 +28,9 @@ import javax.inject.Inject
 import kotlin.coroutines.resume
 
 data class PickLocationUiState(
-    val selectedLat: Double = -3.9985,
-    val selectedLng: Double = -79.2047,
-    val address: String = "Parque Central, Loja",
+    val selectedLat: Double = -0.9938,
+    val selectedLng: Double = -77.8129,
+    val address: String = "Parque Central, Tena",
     val isLoadingAddress: Boolean = false,
     val userLat: Double? = null,
     val userLng: Double? = null,
@@ -106,7 +106,7 @@ class PickLocationViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 address = resolved?.takeIf { s -> s.isNotBlank() }
-                    ?: String.format(Locale.US, "Punto en Loja (%.4f, %.4f)", lat, lng),
+                    ?: String.format(Locale.US, "Punto en Tena (%.4f, %.4f)", lat, lng),
                 isLoadingAddress = false,
             )
         }

@@ -86,7 +86,7 @@ class SearchDestinationViewModel @Inject constructor(
                         it.copy(
                             pickupLat = loc.latitude,
                             pickupLng = loc.longitude,
-                            pickupAddress = address ?: "Ubicación actual · Loja",
+                            pickupAddress = address ?: "Ubicación actual · Tena",
                         )
                     }
                 }

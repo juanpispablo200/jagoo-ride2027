@@ -1,5 +1,7 @@
 package com.rideapp.driver.feature.trip_request
 
+import com.rideapp.core.util.toUserFriendlyMessage
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rideapp.core.data.remote.SupabaseClientProvider
@@ -24,8 +26,8 @@ import javax.inject.Inject
 
 data class TripRequestUiState(
     val tripRequest: TripRequest? = null,
-    val originLat: Double = -3.9985,
-    val originLng: Double = -79.2047,
+    val originLat: Double = -0.9938,
+    val originLng: Double = -77.8129,
     val timerProgress: Float = 1f,
     val timerSeconds: Int = 15,
     val isAccepting: Boolean = false,
@@ -136,7 +138,7 @@ class TripRequestViewModel @Inject constructor(
 
                 _events.value = TripRequestEvent.Accepted(tripId)
             }.onFailure { e ->
-                _uiState.update { it.copy(isAccepting = false, error = e.message) }
+                _uiState.update { it.copy(isAccepting = false, error = e.toUserFriendlyMessage()) }
             }
         }
     }

@@ -25,21 +25,28 @@ class WalletRepositoryImpl @Inject constructor(
     private val supabase: SupabaseClient
 ) : WalletRepository {
 
+    private suspend fun requireCurrentUserId(): String {
+        supabase.auth.awaitInitialization()
+        return supabase.auth.currentUserOrNull()?.id
+            ?: throw IllegalStateException("Tu sesión expiró. Vuelve a iniciar sesión.")
+    }
+
+    private suspend fun getMyWalletOrNull(): WalletDto? {
+        val uid = requireCurrentUserId()
+        return supabase.postgrest
+            .from("wallets")
+            .select { filter { eq("profile_id", uid) } }
+            .decodeSingleOrNull<WalletDto>()
+    }
+
     override suspend fun getWalletBalance(): Result<Double> =
         runCatching {
-            val wallet = supabase.postgrest
-                .from("wallets")
-                .select()
-                .decodeSingle<WalletDto>()
-            wallet.balance
+            getMyWalletOrNull()?.balance ?: 0.0
         }
 
     override suspend fun getTransactions(limit: Int, offset: Int): Result<List<WalletTransaction>> =
         runCatching {
-            val wallet = supabase.postgrest
-                .from("wallets")
-                .select()
-                .decodeSingle<WalletDto>()
+            val wallet = getMyWalletOrNull() ?: return@runCatching emptyList()
 
             supabase.postgrest
                 .from("wallet_transactions")
@@ -54,10 +61,7 @@ class WalletRepositoryImpl @Inject constructor(
 
     override suspend fun getEarningsBetween(from: String, to: String): Result<Double> =
         runCatching {
-            val wallet = supabase.postgrest
-                .from("wallets")
-                .select()
-                .decodeSingle<WalletDto>()
+            val wallet = getMyWalletOrNull() ?: return@runCatching 0.0
 
             supabase.postgrest
                 .from("wallet_transactions")
@@ -74,7 +78,7 @@ class WalletRepositoryImpl @Inject constructor(
         }
 
     override suspend fun getSavedBankDetails(): Result<SavedBankDetails> = runCatching {
-        val uid = supabase.auth.currentUserOrNull()?.id ?: error("Usuario no autenticado")
+        val uid = requireCurrentUserId()
         supabase.postgrest
             .from("profiles")
             .select { filter { eq("id", uid) } }
@@ -84,7 +88,7 @@ class WalletRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getMyWithdrawals(): Result<List<WithdrawalRequest>> = runCatching {
-        val uid = supabase.auth.currentUserOrNull()?.id ?: error("Usuario no autenticado")
+        val uid = requireCurrentUserId()
         supabase.postgrest
             .from("withdrawal_requests")
             .select {

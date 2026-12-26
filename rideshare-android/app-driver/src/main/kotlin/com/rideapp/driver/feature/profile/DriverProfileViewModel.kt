@@ -1,5 +1,7 @@
 package com.rideapp.driver.feature.profile
 
+import com.rideapp.core.util.toUserFriendlyMessage
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rideapp.core.domain.model.AuthResult
@@ -111,7 +113,7 @@ class DriverProfileViewModel @Inject constructor(
             }.onSuccess {
                 _uiState.update { it.copy(isSaving = false, message = "Perfil actualizado") }
             }.onFailure { e ->
-                _uiState.update { it.copy(isSaving = false, error = e.message ?: "Error al guardar") }
+                _uiState.update { it.copy(isSaving = false, error = e.toUserFriendlyMessage("Error al guardar")) }
             }
         }
     }
@@ -127,7 +129,7 @@ class DriverProfileViewModel @Inject constructor(
                 }
                 .onFailure { e ->
                     _uiState.update {
-                        it.copy(isSubmittingReport = false, error = e.message ?: "No se pudo enviar el reporte")
+                        it.copy(isSubmittingReport = false, error = e.toUserFriendlyMessage("No se pudo enviar el reporte"))
                     }
                 }
         }

@@ -1,5 +1,7 @@
 package com.rideapp.driver.feature.active_trip
 
+import com.rideapp.core.util.toUserFriendlyMessage
+
 import android.content.Context
 import android.content.Intent
 import androidx.lifecycle.ViewModel
@@ -142,7 +144,7 @@ class DriverActiveTripViewModel @Inject constructor(
 
                 subscribeToTripChanges(tripId)
             }.onFailure { e ->
-                _uiState.update { it.copy(isLoading = false, error = e.message) }
+                _uiState.update { it.copy(isLoading = false, error = e.toUserFriendlyMessage()) }
             }
         }
     }
@@ -213,7 +215,7 @@ class DriverActiveTripViewModel @Inject constructor(
                 _uiState.update { it.copy(isLoading = false, tripStatus = "cancelled") }
                 _events.value = DriverActiveTripEvent.TripCancelled
             }.onFailure { e ->
-                _uiState.update { it.copy(isLoading = false, error = e.message ?: "No se pudo cancelar el viaje") }
+                _uiState.update { it.copy(isLoading = false, error = e.toUserFriendlyMessage("No se pudo cancelar el viaje")) }
             }
         }
     }
@@ -274,7 +276,7 @@ class DriverActiveTripViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            pinError = e.message ?: "PIN incorrecto. Pídele nuevamente su código al pasajero.",
+                            pinError = e.toUserFriendlyMessage("PIN incorrecto. Pídele nuevamente su código al pasajero."),
                             enteredPin = "",
                         )
                     }
@@ -310,7 +312,7 @@ class DriverActiveTripViewModel @Inject constructor(
                 _uiState.update { it.copy(isLoading = false) }
                 _events.value = DriverActiveTripEvent.TripCompleted
             }.onFailure { e ->
-                _uiState.update { it.copy(isLoading = false, error = e.message) }
+                _uiState.update { it.copy(isLoading = false, error = e.toUserFriendlyMessage()) }
             }
         }
     }
@@ -355,7 +357,7 @@ class DriverActiveTripViewModel @Inject constructor(
                     )
                 }
             }.onFailure { e ->
-                _uiState.update { it.copy(error = e.message) }
+                _uiState.update { it.copy(error = e.toUserFriendlyMessage()) }
             }
         }
     }

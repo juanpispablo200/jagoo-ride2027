@@ -1,5 +1,7 @@
 package com.rideapp.driver.feature.history
 
+import com.rideapp.core.util.toUserFriendlyMessage
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rideapp.core.data.remote.SupabaseClientProvider
@@ -84,7 +86,7 @@ class DriverTripHistoryViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        error = e.message ?: "No se pudo cargar el historial de viajes",
+                        error = e.toUserFriendlyMessage("No se pudo cargar el historial de viajes"),
                     )
                 }
             }

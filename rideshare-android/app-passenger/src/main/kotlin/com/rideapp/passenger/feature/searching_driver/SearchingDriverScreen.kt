@@ -119,7 +119,7 @@ fun SearchingDriverScreen(
             type = "text/plain"
             putExtra(
                 Intent.EXTRA_TEXT,
-                "Solicité un viaje de $vehicleLabel en Jagoo Ride (Loja) hacia ${uiState.destinationAddress.ifBlank { "mi destino" }}. Tarifa: $fareFormatted.",
+                "Solicité un viaje de $vehicleLabel en Jagoo Ride (Tena) hacia ${uiState.destinationAddress.ifBlank { "mi destino" }}. Tarifa: $fareFormatted.",
             )
         }
         context.startActivity(Intent.createChooser(intent, "Compartir viaje"))
@@ -242,7 +242,7 @@ fun SearchingDriverScreen(
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Text(
-                            text = "No encontramos un conductor de $vehicleLabel disponible en este momento en Loja.",
+                            text = "No encontramos un conductor de $vehicleLabel disponible en este momento en Tena.",
                             fontSize = 14.sp,
                             color = PassengerDarkColors.TextMuted,
                             textAlign = TextAlign.Center,

@@ -69,7 +69,7 @@ fun pickLocationMapRoute(
     pickupLng: Double,
     pickupAddress: String,
     preferredVehicle: String = "taxi",
-): String = "pick_location_map/$pickupLat/$pickupLng/${Uri.encode(pickupAddress.ifBlank { "Ubicación actual · Loja" })}/${Uri.encode(preferredVehicle)}"
+): String = "pick_location_map/$pickupLat/$pickupLng/${Uri.encode(pickupAddress.ifBlank { "Ubicación actual · Tena" })}/${Uri.encode(preferredVehicle)}"
 
 fun selectServiceRoute(
     pickupLat: Double,
@@ -79,7 +79,7 @@ fun selectServiceRoute(
     destLng: Double,
     destName: String,
     preferredVehicle: String = "taxi",
-): String = "select_service/$pickupLat/$pickupLng/${Uri.encode(pickupAddress.ifBlank { "Ubicación actual · Loja" })}/$destLat/$destLng/${Uri.encode(destName.ifBlank { "Destino en Loja" })}?preferredVehicle=${Uri.encode(preferredVehicle)}"
+): String = "select_service/$pickupLat/$pickupLng/${Uri.encode(pickupAddress.ifBlank { "Ubicación actual · Tena" })}/$destLat/$destLng/${Uri.encode(destName.ifBlank { "Destino en Tena" })}?preferredVehicle=${Uri.encode(preferredVehicle)}"
 
 fun searchingDriverRoute(tripId: String): String = "searching_driver/$tripId"
 fun activeTripRoute(tripId: String): String = "active_trip/$tripId"
@@ -275,8 +275,8 @@ fun PassengerNavGraph(
                 navArgument("preferredVehicle") { type = NavType.StringType },
             ),
         ) { backStackEntry ->
-            val pickupLat = backStackEntry.arguments?.getFloat("pickupLat")?.toDouble() ?: -3.9985
-            val pickupLng = backStackEntry.arguments?.getFloat("pickupLng")?.toDouble() ?: -79.2047
+            val pickupLat = backStackEntry.arguments?.getFloat("pickupLat")?.toDouble() ?: -0.9938
+            val pickupLng = backStackEntry.arguments?.getFloat("pickupLng")?.toDouble() ?: -77.8129
             val pickupAddress = Uri.decode(backStackEntry.arguments?.getString("pickupAddress") ?: "")
             val preferredVehicle = Uri.decode(backStackEntry.arguments?.getString("preferredVehicle") ?: "taxi")
 

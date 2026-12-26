@@ -1,4 +1,4 @@
-﻿package com.rideapp.passenger.feature.search_destination
+package com.rideapp.passenger.feature.search_destination
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -83,16 +83,16 @@ private data class LojaPlace(
     val lng: Double,
 )
 
-// Solo se usa al escribir para acelerar búsqueda local en Loja si Places demora
+// Solo se usa al escribir para acelerar búsqueda local en Tena si Places demora
 private val LOJA_SEARCH_FALLBACK = listOf(
-    LojaPlace("tebaida", "Parque Lineal La Tebaida", "Gardenias, Loja", -4.0176, -79.2059),
-    LojaPlace("uide", "Universidad Internacional del Ecuador (UIDE)", "C. Agustín Carrión Palacios, Loja", -4.0063, -79.2116),
-    LojaPlace("supermaxi", "Supermaxi La Pradera", "18 de Noviembre, Loja", -4.0088, -79.2032),
-    LojaPlace("utpl", "Universidad Técnica Particular de Loja (UTPL)", "San Cayetano Alto, Loja", -3.9869, -79.1993),
-    LojaPlace("terminal", "Terminal Terrestre de Loja", "Av. Isidro Ayora, Loja", -3.9817, -79.2044),
-    LojaPlace("parque_central", "Parque Central de Loja", "Bolívar y José Antonio Eguiguren, Loja", -3.9931, -79.2042),
-    LojaPlace("jipiro", "Parque Recreacional Jipiro", "Av. Salvador Bustamante Celi, Loja", -3.9722, -79.2036),
-    LojaPlace("hospital", "Hospital Isidro Ayora", "Av. Iberoamérica, Loja", -3.9999, -79.2089),
+    LojaPlace("parque_lineal", "Parque Lineal de Tena", "Av. 15 de Noviembre, Tena", -0.9936, -77.8139),
+    LojaPlace("gad_tena", "GAD Municipal de Tena", "Calle Juan Montalvo y Abdón Calderón, Tena", -0.9951, -77.8130),
+    LojaPlace("terminal", "Terminal Terrestre de Tena", "Av. Muyuna, Tena", -0.9862, -77.8186),
+    LojaPlace("hospital", "Hospital José María Velasco Ibarra", "Av. 15 de Noviembre, Tena", -0.9896, -77.8147),
+    LojaPlace("malecon", "Malecón Escénico de Tena", "Río Tena y Río Pano, Tena", -0.9963, -77.8122),
+    LojaPlace("ikiam", "Universidad Regional Amazónica Ikiam", "Vía a Muyuna Km 7, Tena", -0.9517, -77.8617),
+    LojaPlace("parque_central", "Parque Central de Tena", "Centro Histórico, Tena", -0.9949, -77.8128),
+    LojaPlace("misahualli", "Puerto Misahuallí", "Parroquia Misahuallí, Tena", -1.0358, -77.6694),
 )
 
 @Composable
@@ -349,7 +349,7 @@ fun SearchDestinationScreen(
                             val km = formatDistanceKm(uiState.pickupLat, uiState.pickupLng, dest.lat, dest.lng)
                             DarkDestinationRow(
                                 title = dest.name,
-                                subtitle = dest.address.ifBlank { "Loja" },
+                                subtitle = dest.address.ifBlank { "Tena" },
                                 distanceLabel = km,
                                 isRecent = true,
                                 isFavorite = dest.name in uiState.favoriteNames,
@@ -424,7 +424,7 @@ fun SearchDestinationScreen(
                     if (trimmedQuery.isEmpty() && matchingRecents.isEmpty()) {
                         item(key = "empty_recents_hint") {
                             Text(
-                                text = "Escribe una calle o lugar en Loja, o fija tu destino directamente en el mapa.",
+                                text = "Escribe una calle o lugar en Tena, o fija tu destino directamente en el mapa.",
                                 fontSize = 13.sp,
                                 color = PassengerDarkColors.TextMuted,
                                 modifier = Modifier.padding(horizontal = horizontalMargin, vertical = 14.dp),

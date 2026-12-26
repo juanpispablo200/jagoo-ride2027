@@ -82,7 +82,7 @@ private val HELP_TOPICS = listOf(
         id = "payments",
         title = "Pagos y saldo",
         reportType = "payment",
-        guidance = "Aceptamos efectivo y Saldo RideApp. Las recargas se acreditan una vez aprobadas por el administrador en Loja.",
+        guidance = "Aceptamos efectivo y Saldo RideApp. Las recargas se acreditan una vez aprobadas por el administrador en Tena.",
     ),
     HelpTopic(
         id = "map",
@@ -321,7 +321,7 @@ fun HelpCenterScreen(
             ) {
                 Text("Ayuda con este viaje", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = PassengerDarkColors.TextPrimary)
                 Text(
-                    text = trip.destinationAddress.ifBlank { "Viaje en Loja" },
+                    text = trip.destinationAddress.ifBlank { "Viaje en Tena" },
                     fontSize = 14.sp,
                     color = PassengerDarkColors.TextMuted,
                     maxLines = 2,

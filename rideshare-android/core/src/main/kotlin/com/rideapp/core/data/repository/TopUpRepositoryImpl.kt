@@ -20,7 +20,14 @@ class TopUpRepositoryImpl @Inject constructor(
     private val supabase: SupabaseClient,
 ) : TopUpRepository {
 
+    private suspend fun requireUserId(): String {
+        supabase.auth.awaitInitialization()
+        return supabase.auth.currentUserOrNull()?.id
+            ?: throw IllegalStateException("Tu sesión expiró. Vuelve a iniciar sesión.")
+    }
+
     override suspend fun getWalletSettings(): Result<WalletSettings> = runCatching {
+        supabase.auth.awaitInitialization()
         supabase.postgrest
             .from("wallet_settings")
             .select()
@@ -30,8 +37,7 @@ class TopUpRepositoryImpl @Inject constructor(
 
     override suspend fun uploadReceipt(bytes: ByteArray, fileExtension: String): Result<String> =
         runCatching {
-            val userId = supabase.auth.currentUserOrNull()?.id
-                ?: error("Usuario no autenticado")
+            val userId = requireUserId()
             val ext = fileExtension.lowercase().ifBlank { "jpg" }
             val path = "$userId/recharge_${System.currentTimeMillis()}.$ext"
             val bucket = supabase.storage.from("receipts")
@@ -45,8 +51,7 @@ class TopUpRepositoryImpl @Inject constructor(
         reference: String?,
         receiptUrl: String?,
     ): Result<Unit> = runCatching {
-        val userId = supabase.auth.currentUserOrNull()?.id
-            ?: error("Usuario no autenticado")
+        val userId = requireUserId()
 
         supabase.postgrest
             .from("top_up_requests")
@@ -63,8 +68,7 @@ class TopUpRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getMyTopUpRequests(): Result<List<RechargeRequest>> = runCatching {
-        val userId = supabase.auth.currentUserOrNull()?.id
-            ?: error("Usuario no autenticado")
+        val userId = requireUserId()
         supabase.postgrest
             .from("top_up_requests")
             .select {
@@ -77,6 +81,7 @@ class TopUpRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getUnreadWalletNotifications(): Result<List<AppNotification>> = runCatching {
+        supabase.auth.awaitInitialization()
         val userId = supabase.auth.currentUserOrNull()?.id ?: return@runCatching emptyList()
         supabase.postgrest
             .from("notifications")

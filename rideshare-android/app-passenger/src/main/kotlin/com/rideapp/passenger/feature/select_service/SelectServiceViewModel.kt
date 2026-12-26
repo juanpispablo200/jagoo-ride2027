@@ -1,5 +1,7 @@
 package com.rideapp.passenger.feature.select_service
 
+import com.rideapp.core.util.toUserFriendlyMessage
+
 import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -47,11 +49,11 @@ class SelectServiceViewModel @Inject constructor(
     private val directionsApiService: DirectionsApiService,
 ) : ViewModel() {
 
-    val pickupLat: Double = savedStateHandle.get<Float>("pickupLat")?.toDouble() ?: -3.9985
-    val pickupLng: Double = savedStateHandle.get<Float>("pickupLng")?.toDouble() ?: -79.2047
+    val pickupLat: Double = savedStateHandle.get<Float>("pickupLat")?.toDouble() ?: -0.9938
+    val pickupLng: Double = savedStateHandle.get<Float>("pickupLng")?.toDouble() ?: -77.8129
     val pickupAddress: String = Uri.decode(savedStateHandle.get<String>("pickupAddress") ?: "")
-    val destLat: Double = savedStateHandle.get<Float>("destinationLat")?.toDouble() ?: -4.0176
-    val destLng: Double = savedStateHandle.get<Float>("destinationLng")?.toDouble() ?: -79.2059
+    val destLat: Double = savedStateHandle.get<Float>("destinationLat")?.toDouble() ?: -0.9862
+    val destLng: Double = savedStateHandle.get<Float>("destinationLng")?.toDouble() ?: -77.8186
     val destName: String = Uri.decode(savedStateHandle.get<String>("destinationName") ?: "")
     private val preferredVehicle: String = savedStateHandle.get<String>("preferredVehicle") ?: "taxi"
 
@@ -153,10 +155,10 @@ class SelectServiceViewModel @Inject constructor(
                 vehicleType = state.selectedVehicleType,
                 originLat = pickupLat,
                 originLng = pickupLng,
-                originAddress = pickupAddress.ifBlank { "Ubicación actual · Loja" },
+                originAddress = pickupAddress.ifBlank { "Ubicación actual · Tena" },
                 destinationLat = destLat,
                 destinationLng = destLng,
-                destinationAddress = destName.ifBlank { "Destino en Loja" },
+                destinationAddress = destName.ifBlank { "Destino en Tena" },
                 estimatedDistanceKm = state.distanceKm,
                 estimatedDurationMin = state.durationMin,
                 calculatedFare = fare,
@@ -171,7 +173,7 @@ class SelectServiceViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isCreatingTrip = false,
-                            error = "No se pudo solicitar el viaje: ${e.message ?: "intenta nuevamente"}",
+                            error = "No se pudo solicitar el viaje: ${e.toUserFriendlyMessage("intenta nuevamente")}",
                         )
                     }
                 }

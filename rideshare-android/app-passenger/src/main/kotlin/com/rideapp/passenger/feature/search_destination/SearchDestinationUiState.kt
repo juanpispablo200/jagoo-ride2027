@@ -8,9 +8,9 @@ data class SearchDestinationUiState(
     val suggestions: List<AutocompletePrediction> = emptyList(),
     val recentDestinations: List<RecentDestination> = emptyList(),
     val favoriteNames: Set<String> = emptySet(),
-    val pickupLat: Double = -3.9985,
-    val pickupLng: Double = -79.2047,
-    val pickupAddress: String = "Ubicación actual · Loja",
+    val pickupLat: Double = -0.9938,
+    val pickupLng: Double = -77.8129,
+    val pickupAddress: String = "Ubicación actual · Tena",
     val isLoading: Boolean = false,
     val error: String? = null,
 )

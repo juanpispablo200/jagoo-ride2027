@@ -111,7 +111,7 @@ fun DriverActiveTripScreen(
 
     val targetLat = if (uiState.tripStatus == "in_progress") uiState.destinationLat else uiState.originLat
     val targetLng = if (uiState.tripStatus == "in_progress") uiState.destinationLng else uiState.originLng
-    val targetLatLng = LatLng(targetLat ?: -3.9931, targetLng ?: -79.2042)
+    val targetLatLng = LatLng(targetLat ?: -0.9949, targetLng ?: -77.8128)
     val cameraState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(targetLatLng, 15f)
     }
@@ -125,7 +125,7 @@ fun DriverActiveTripScreen(
             Uri.parse("google.navigation:q=$targetLat,$targetLng")
         } else {
             val addr = if (uiState.tripStatus == "in_progress") uiState.destinationAddress else uiState.originAddress
-            Uri.parse("geo:-3.9931,-79.2042?q=${Uri.encode(addr)}")
+            Uri.parse("geo:-0.9949,-77.8128?q=${Uri.encode(addr)}")
         }
         runCatching {
             context.startActivity(Intent(Intent.ACTION_VIEW, navUri))

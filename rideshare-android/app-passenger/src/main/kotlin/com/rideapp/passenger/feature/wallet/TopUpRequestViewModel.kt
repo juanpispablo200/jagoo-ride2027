@@ -1,5 +1,7 @@
 package com.rideapp.passenger.feature.wallet
 
+import com.rideapp.core.util.toUserFriendlyMessage
+
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -113,7 +115,7 @@ class TopUpRequestViewModel @Inject constructor(
         viewModelScope.launch {
             val uploadResult = topUpRepository.uploadReceipt(receiptBytes, fileExtension)
             val receiptPath = uploadResult.getOrElse { e ->
-                _uiState.update { it.copy(isLoading = false, error = "No se pudo subir el comprobante: ${e.message}") }
+                _uiState.update { it.copy(isLoading = false, error = "No se pudo subir el comprobante: ${e.toUserFriendlyMessage()}") }
                 return@launch
             }
 
@@ -127,7 +129,7 @@ class TopUpRequestViewModel @Inject constructor(
                     _uiState.update { it.copy(isLoading = false, isSubmitted = true) }
                 },
                 onFailure = { e ->
-                    _uiState.update { it.copy(isLoading = false, error = e.message ?: "Error al enviar solicitud") }
+                    _uiState.update { it.copy(isLoading = false, error = e.toUserFriendlyMessage("Error al enviar solicitud")) }
                 }
             )
         }

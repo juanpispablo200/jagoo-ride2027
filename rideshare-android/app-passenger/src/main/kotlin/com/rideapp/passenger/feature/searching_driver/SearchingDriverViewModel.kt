@@ -75,8 +75,8 @@ class SearchingDriverViewModel @Inject constructor(
                         vehicleType = trip["vehicle_type"]?.jsonPrimitive?.contentOrNull ?: "taxi",
                         originAddress = trip["origin_address"]?.jsonPrimitive?.contentOrNull ?: "",
                         destinationAddress = trip["destination_address"]?.jsonPrimitive?.contentOrNull ?: "",
-                        originLat = trip["origin_lat"]?.jsonPrimitive?.doubleOrNull ?: -3.9985,
-                        originLng = trip["origin_lng"]?.jsonPrimitive?.doubleOrNull ?: -79.2047,
+                        originLat = trip["origin_lat"]?.jsonPrimitive?.doubleOrNull ?: -0.9938,
+                        originLng = trip["origin_lng"]?.jsonPrimitive?.doubleOrNull ?: -77.8129,
                     )
                 }
             }

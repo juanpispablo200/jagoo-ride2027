@@ -1,5 +1,7 @@
 package com.rideapp.passenger.feature.active_trip
 
+import com.rideapp.core.util.toUserFriendlyMessage
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.maps.model.LatLng
@@ -187,7 +189,7 @@ class ActiveTripViewModel @Inject constructor(
                 subscribeToDriverLocation(tripId)
                 startTripPolling(tripId, driverId)
             }.onFailure { e ->
-                _uiState.update { it.copy(isLoading = false, error = e.message) }
+                _uiState.update { it.copy(isLoading = false, error = e.toUserFriendlyMessage()) }
             }
         }
     }
@@ -344,7 +346,7 @@ class ActiveTripViewModel @Inject constructor(
                 }
                 .onFailure { e ->
                     _uiState.update {
-                        it.copy(isCancelling = false, error = e.message ?: "No se pudo cancelar el viaje")
+                        it.copy(isCancelling = false, error = e.toUserFriendlyMessage("No se pudo cancelar el viaje"))
                     }
                 }
         }

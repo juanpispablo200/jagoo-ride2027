@@ -1,5 +1,7 @@
 package com.rideapp.passenger.feature.rating
 
+import com.rideapp.core.util.toUserFriendlyMessage
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rideapp.core.domain.usecase.rating.SubmitRatingUseCase
@@ -41,7 +43,7 @@ class RatingViewModel @Inject constructor(
                     _uiState.update { it.copy(isLoading = false, isSubmitted = true) }
                 },
                 onFailure = { e ->
-                    _uiState.update { it.copy(isLoading = false, error = e.message) }
+                    _uiState.update { it.copy(isLoading = false, error = e.toUserFriendlyMessage()) }
                 }
             )
         }

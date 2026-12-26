@@ -382,7 +382,7 @@ fun SafetyCenterScreen(
             item(key = "safety_tips") {
                 SafetyPreferenceRow(
                     icon = Icons.Default.Shield,
-                    title = "Consejos de seguridad en Loja",
+                    title = "Consejos de seguridad en Tena",
                     subtitle = "Verifica la placa, confirma tu PIN y comparte tu viaje.",
                     badgeText = null,
                     horizontalMargin = horizontalMargin,

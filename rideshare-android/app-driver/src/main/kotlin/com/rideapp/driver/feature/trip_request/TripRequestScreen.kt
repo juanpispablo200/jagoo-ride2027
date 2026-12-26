@@ -53,7 +53,7 @@ import com.rideapp.core.ui.theme.PrimaryContainer
 import com.rideapp.core.ui.theme.TextSecondary
 
 private val SoftCardBg = Color(0xFFF5F6F3)
-private val LOJA_CENTER = LatLng(-3.9985, -79.2047)
+private val LOJA_CENTER = LatLng(-0.9938, -77.8129)
 
 @Composable
 fun TripRequestScreen(
@@ -252,7 +252,7 @@ fun TripRequestScreen(
                     ) {
                         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
                             Text(
-                                text = "Loja",
+                                text = "Tena",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = OnBackgroundLight,
@@ -311,7 +311,7 @@ fun TripRequestScreen(
                         Column {
                             Text("Destino", fontSize = 12.sp, color = TextSecondary)
                             Text(
-                                text = destinationAddress.ifBlank { "Destino en Loja" },
+                                text = destinationAddress.ifBlank { "Destino en Tena" },
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = OnBackgroundLight,

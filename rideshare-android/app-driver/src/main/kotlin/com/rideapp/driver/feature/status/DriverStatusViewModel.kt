@@ -1,5 +1,7 @@
 package com.rideapp.driver.feature.status
 
+import com.rideapp.core.util.toUserFriendlyMessage
+
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -174,8 +176,8 @@ class DriverStatusViewModel @Inject constructor(
                 val driverId = driver["id"]?.jsonPrimitive?.contentOrNull ?: ""
                 val isOnline = driver["is_online"]?.jsonPrimitive?.booleanOrNull ?: false
                 val vehicleType = driver["vehicle_type"]?.jsonPrimitive?.contentOrNull ?: "taxi"
-                val currentLat = driver["current_lat"]?.jsonPrimitive?.doubleOrNull ?: -3.9985
-                val currentLng = driver["current_lng"]?.jsonPrimitive?.doubleOrNull ?: -79.2047
+                val currentLat = driver["current_lat"]?.jsonPrimitive?.doubleOrNull ?: -0.9938
+                val currentLng = driver["current_lng"]?.jsonPrimitive?.doubleOrNull ?: -77.8129
                 val driverName = profile["full_name"]?.jsonPrimitive?.contentOrNull ?: ""
 
                 val today = java.time.LocalDate.now().toString()
@@ -253,7 +255,7 @@ class DriverStatusViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        error = e.message ?: "No se pudieron cargar los datos del conductor",
+                        error = e.toUserFriendlyMessage("No se pudieron cargar los datos del conductor"),
                     )
                 }
             }
@@ -297,7 +299,7 @@ class DriverStatusViewModel @Inject constructor(
                     context.stopService(Intent(context, LocationBroadcastService::class.java))
                 }
             }.onFailure { e ->
-                _uiState.update { it.copy(error = e.message ?: "No se pudo cambiar el estado") }
+                _uiState.update { it.copy(error = e.toUserFriendlyMessage("No se pudo cambiar el estado")) }
             }
         }
     }

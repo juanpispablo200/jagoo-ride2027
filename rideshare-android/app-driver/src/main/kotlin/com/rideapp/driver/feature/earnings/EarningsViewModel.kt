@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rideapp.core.domain.repository.TopUpRepository
 import com.rideapp.core.domain.repository.WalletRepository
+import com.rideapp.core.util.toUserFriendlyMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,10 +62,15 @@ class EarningsViewModel @Inject constructor(
             val settingsDeferred = async { topUpRepository.getWalletSettings() }
             val notifDeferred = async { topUpRepository.getUnreadWalletNotifications() }
 
-            val balance = balanceDeferred.await().getOrDefault(0.0)
-            val allTx = txDeferred.await().getOrDefault(emptyList())
-            val withdrawals = withdrawalsDeferred.await().getOrDefault(emptyList())
+            val balanceResult = balanceDeferred.await()
+            val txResult = txDeferred.await()
+            val withdrawalsResult = withdrawalsDeferred.await()
+
+            val balance = balanceResult.getOrDefault(0.0)
+            val allTx = txResult.getOrDefault(emptyList())
+            val withdrawals = withdrawalsResult.getOrDefault(emptyList())
             val pendingSum = withdrawals.filter { it.status == "pending" }.sumOf { it.amount }
+            val rawError = balanceResult.exceptionOrNull() ?: txResult.exceptionOrNull()
 
             _uiState.update {
                 it.copy(
@@ -82,6 +88,7 @@ class EarningsViewModel @Inject constructor(
                     notifications = notifDeferred.await().getOrDefault(emptyList()),
                     currentOffset = allTx.size,
                     hasMore = allTx.size == PAGE_SIZE,
+                    error = rawError?.toUserFriendlyMessage("No se pudieron cargar tus ganancias."),
                 )
             }
         }
@@ -111,7 +118,7 @@ class EarningsViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isSubmittingWithdrawal = false,
-                            error = e.message ?: "No se pudo solicitar el retiro",
+                            error = e.toUserFriendlyMessage("No se pudo solicitar el retiro"),
                         )
                     }
                 }
@@ -123,7 +130,7 @@ class EarningsViewModel @Inject constructor(
         viewModelScope.launch {
             walletRepository.getReceiptSignedUrl(storagePath)
                 .onSuccess { url -> _uiState.update { it.copy(receiptViewerUrl = url) } }
-                .onFailure { e -> _uiState.update { it.copy(error = e.message ?: "No se pudo abrir el comprobante") } }
+                .onFailure { e -> _uiState.update { it.copy(error = e.toUserFriendlyMessage("No se pudo abrir el comprobante")) } }
         }
     }
 
@@ -158,7 +165,12 @@ class EarningsViewModel @Inject constructor(
                         }
                     },
                     onFailure = { e ->
-                        _uiState.update { it.copy(isLoadingMore = false, error = e.message) }
+                        _uiState.update {
+                            it.copy(
+                                isLoadingMore = false,
+                                error = e.toUserFriendlyMessage("No se pudieron cargar más movimientos."),
+                            )
+                        }
                     }
                 )
         }
