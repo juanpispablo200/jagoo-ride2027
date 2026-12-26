@@ -38,15 +38,22 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleTripRequestIntent(intent: Intent?) {
-        if (intent?.action == "com.rideapp.driver.TRIP_REQUEST") {
-            val tripId = intent.getStringExtra("trip_id") ?: return
-            pendingTripRequest = IncomingTripPayload(
-                tripId = tripId,
-                originAddress = intent.getStringExtra("origin_address") ?: "",
-                destinationAddress = intent.getStringExtra("destination_address") ?: "",
-                estimatedFare = intent.getDoubleExtra("estimated_fare", 0.0),
-                vehicleType = intent.getStringExtra("vehicle_type") ?: "taxi",
-            )
-        }
+        val extras = intent?.extras ?: return
+        val isTripAction = intent.action == "com.rideapp.driver.TRIP_REQUEST"
+        val msgType = extras.getString("type")
+        val tripId = extras.getString("trip_id")?.takeIf { it.isNotBlank() } ?: return
+        if (!isTripAction && msgType != null && msgType != "trip_request") return
+
+        val fare = extras.getString("estimated_fare")?.toDoubleOrNull()
+            ?: extras.getDouble("estimated_fare", 0.0)
+
+        pendingTripRequest = IncomingTripPayload(
+            tripId = tripId,
+            originAddress = extras.getString("origin_address") ?: "",
+            destinationAddress = extras.getString("destination_address") ?: "",
+            estimatedFare = fare,
+            vehicleType = extras.getString("vehicle_type") ?: "taxi",
+        )
+        intent.removeExtra("trip_id")
     }
 }

@@ -148,6 +148,7 @@ fun DriverStatusScreen(
                     Manifest.permission.ACCESS_FINE_LOCATION,
                 ) == PackageManager.PERMISSION_GRANTED
                 refreshBanner(granted, requested = false)
+                viewModel.checkPendingTripAssignment()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

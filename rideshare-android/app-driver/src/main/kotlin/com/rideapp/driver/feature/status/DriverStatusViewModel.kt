@@ -304,6 +304,53 @@ class DriverStatusViewModel @Inject constructor(
         }
     }
 
+    private var lastEmittedTripId: String? = null
+
+    fun checkPendingTripAssignment() {
+        val state = _uiState.value
+        val driverId = state.driverId
+        if (!state.isOnline || driverId.isBlank()) return
+        viewModelScope.launch {
+            runCatching {
+                val client = supabaseClientProvider.client
+                val pending = client.postgrest["trip_assignments"]
+                    .select {
+                        filter {
+                            eq("driver_id", driverId)
+                            exact("response", null)
+                        }
+                        order("notified_at", io.github.jan.supabase.postgrest.query.Order.DESCENDING)
+                        limit(1)
+                    }
+                    .decodeList<JsonObject>()
+                    .firstOrNull() ?: return@runCatching
+
+                val tripId = pending["trip_id"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
+                if (tripId == lastEmittedTripId) return@runCatching
+
+                val trip = client.postgrest["trips"]
+                    .select { filter { eq("id", tripId) } }
+                    .decodeSingleOrNull<JsonObject>() ?: return@runCatching
+                if (trip["status"]?.jsonPrimitive?.contentOrNull != "requested") return@runCatching
+
+                lastEmittedTripId = tripId
+                runCatching {
+                    ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90)
+                        .startTone(ToneGenerator.TONE_PROP_BEEP2, 350)
+                }
+                _incomingTrip.emit(
+                    IncomingTripPayload(
+                        tripId = tripId,
+                        originAddress = trip["origin_address"]?.jsonPrimitive?.contentOrNull ?: "",
+                        destinationAddress = trip["destination_address"]?.jsonPrimitive?.contentOrNull ?: "",
+                        estimatedFare = trip["calculated_fare"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
+                        vehicleType = trip["vehicle_type"]?.jsonPrimitive?.contentOrNull ?: "taxi",
+                    )
+                )
+            }
+        }
+    }
+
     private fun observeTripAssignments(driverId: String) {
         if (assignmentsChannel != null) return
         viewModelScope.launch {
@@ -321,11 +368,13 @@ class DriverStatusViewModel @Inject constructor(
                     val response = insert.record["response"]?.jsonPrimitive?.contentOrNull
                     if (response != null) return@collect
                     val tripId = insert.record["trip_id"]?.jsonPrimitive?.contentOrNull ?: return@collect
+                    if (tripId == lastEmittedTripId) return@collect
                     runCatching {
                         val trip = client.postgrest["trips"]
                             .select { filter { eq("id", tripId) } }
                             .decodeSingle<JsonObject>()
                         if (trip["status"]?.jsonPrimitive?.contentOrNull != "requested") return@runCatching
+                        lastEmittedTripId = tripId
                         runCatching {
                             ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90)
                                 .startTone(ToneGenerator.TONE_PROP_BEEP2, 350)
