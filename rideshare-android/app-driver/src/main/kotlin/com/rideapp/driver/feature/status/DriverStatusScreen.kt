@@ -169,7 +169,7 @@ fun DriverStatusScreen(
     val onlineTimeLabel = if (onlineHours > 0) "${onlineHours} h ${onlineMins} min" else "${onlineMins} min"
 
     Column(modifier = Modifier.fillMaxSize().background(Color.White)) {
-        // ── Mapa en vivo + píldora "Buscando viajes..." + panel inferior ─────
+        // ── Mapa a pantalla completa estilo Uber Driver ──────────────────────
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -187,9 +187,9 @@ fun DriverStatusScreen(
                 if (uiState.isOnline) {
                     Circle(
                         center = driverLatLng,
-                        radius = 280.0,
-                        fillColor = Primary.copy(alpha = 0.14f),
-                        strokeColor = Primary.copy(alpha = 0.35f),
+                        radius = 300.0,
+                        fillColor = Color(0xFF019E2B).copy(alpha = 0.14f),
+                        strokeColor = Color(0xFF019E2B).copy(alpha = 0.45f),
                         strokeWidth = 3f,
                     )
                 }
@@ -199,35 +199,87 @@ fun DriverStatusScreen(
                 )
             }
 
-            // Píldora flotante superior "● Buscando viajes..." cuando está en servicio
+            // ── Barra superior flotante estilo Uber Driver (Cuenta | $Ganancias | Viajes) ──
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 14.dp)
-                    .align(Alignment.TopStart),
+                    .align(Alignment.TopCenter),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                if (uiState.isOnline) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    // Botón circular flotante: Cuenta
                     Surface(
-                        shape = RoundedCornerShape(24.dp),
+                        onClick = onNavigateToProfile,
+                        shape = CircleShape,
                         color = Color.White,
-                        shadowElevation = 4.dp,
+                        shadowElevation = 6.dp,
+                        border = BorderStroke(1.dp, BorderSubtle),
+                        modifier = Modifier.size(46.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = cleanName.take(1).uppercase(),
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Primary,
+                            )
+                        }
+                    }
+
+                    // Cápsula central flotante con ganancias del día (firma visual Uber Driver)
+                    Surface(
+                        onClick = onNavigateToEarnings,
+                        shape = RoundedCornerShape(999.dp),
+                        color = Color(0xFF141824),
+                        shadowElevation = 8.dp,
+                        border = BorderStroke(
+                            width = 1.dp,
+                            color = if (uiState.isOnline) Color(0xFF00D084).copy(alpha = 0.55f)
+                            else Color(0xFFFFD000).copy(alpha = 0.45f),
+                        ),
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 11.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(9.dp)
-                                    .background(Primary, CircleShape),
+                                    .size(8.dp)
+                                    .background(
+                                        if (uiState.isOnline) Color(0xFF00D084) else Color(0xFFFFD000),
+                                        CircleShape,
+                                    ),
                             )
                             Text(
-                                text = "Buscando viajes...",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
+                                text = "\$%.2f".format(uiState.earningsToday),
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White,
+                            )
+                        }
+                    }
+
+                    // Botón circular flotante: Carreras de hoy
+                    Surface(
+                        onClick = onNavigateToHistory,
+                        shape = CircleShape,
+                        color = Color.White,
+                        shadowElevation = 6.dp,
+                        border = BorderStroke(1.dp, BorderSubtle),
+                        modifier = Modifier.size(46.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = "${uiState.tripsToday}",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.ExtraBold,
                                 color = Primary,
                             )
                         }
@@ -242,150 +294,161 @@ fun DriverStatusScreen(
                 )
             }
 
-            // Hoja inferior blanca minimalista (Fuera de servicio / En servicio)
-            Surface(
+            // ── Contenedor inferior: Botón circular flotante "IR" + Hoja minimalista ──
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .align(Alignment.BottomCenter),
-                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-                color = Color.White,
-                shadowElevation = 10.dp,
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 18.dp, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                // Botón circular icónico "IR" / "PARAR" flotando sobre la hoja (estilo Uber Driver)
+                Box(
+                    modifier = Modifier.padding(bottom = 16.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .width(38.dp)
-                            .height(4.dp)
-                            .background(BorderSubtle, RoundedCornerShape(2.dp))
-                            .align(Alignment.CenterHorizontally),
-                    )
-
-                    // Banner de estado con Switch
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (uiState.isOnline) PrimaryContainer else SoftCardBg,
-                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { if (!uiState.isLoading) viewModel.toggleOnlineStatus() },
+                        shape = CircleShape,
+                        color = if (uiState.isOnline) Color(0xFFB3261E) else Color(0xFF141824),
+                        shadowElevation = 12.dp,
+                        border = BorderStroke(
+                            width = 4.dp,
+                            color = if (uiState.isOnline) Color(0xFFFCEEEE) else Color(0xFFFFD000),
+                        ),
+                        modifier = Modifier.size(84.dp),
                     ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            if (uiState.isLoading) {
+                                CircularProgressIndicator(
+                                    color = Color.White,
+                                    strokeWidth = 2.5.dp,
+                                    modifier = Modifier.size(26.dp),
+                                )
+                            } else {
+                                Text(
+                                    text = if (uiState.isOnline) "PARAR" else "IR",
+                                    fontSize = if (uiState.isOnline) 14.sp else 23.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    letterSpacing = 0.8.sp,
+                                    color = if (uiState.isOnline) Color.White else Color(0xFFFFD000),
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Hoja inferior minimalista (sin controles duplicados)
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                    color = Color.White,
+                    shadowElevation = 12.dp,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 14.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .width(36.dp)
+                                .height(4.dp)
+                                .background(BorderSubtle, RoundedCornerShape(2.dp)),
+                        )
+
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                if (uiState.isOnline) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(9.dp)
+                                            .background(Color(0xFF00D084), CircleShape),
+                                    )
+                                }
+                                Text(
+                                    text = if (uiState.isOnline) "Buscando carreras..." else "Estás desconectado",
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = if (uiState.isOnline) Color(0xFF018A26) else OnBackgroundLight,
+                                )
+                            }
+                            Text(
+                                text = if (uiState.isOnline) {
+                                    "En servicio · Taxi Oficial Tena"
+                                } else {
+                                    "Toca IR para recibir solicitudes de taxi en Tena"
+                                },
+                                fontSize = 12.5.sp,
+                                color = TextSecondary,
+                            )
+                        }
+
+                        // Franja métrica compacta estilo suizo (3 columnas separadas por líneas finas)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                                .background(Color(0xFFF7F7F7), RoundedCornerShape(14.dp))
+                                .padding(vertical = 12.dp, horizontal = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = if (uiState.isOnline) "En servicio" else "Fuera de servicio",
-                                    fontSize = 17.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (uiState.isOnline) Primary else OnBackgroundLight,
-                                )
-                                Text(
-                                    text = if (uiState.isOnline) "Recibiendo solicitudes" else "No recibes solicitudes",
-                                    fontSize = 13.sp,
-                                    color = TextSecondary,
-                                )
-                            }
-
-                            Switch(
-                                checked = uiState.isOnline,
-                                onCheckedChange = { viewModel.toggleOnlineStatus() },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = Color.White,
-                                    checkedTrackColor = Primary,
-                                    uncheckedThumbColor = Color.White,
-                                    uncheckedTrackColor = Color(0xFFB5BCB8),
-                                ),
+                            DriverMiniStat(
+                                label = "Hoy",
+                                value = "\$%.2f".format(uiState.earningsToday),
+                                accent = true,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .width(1.dp)
+                                    .height(28.dp)
+                                    .background(BorderSubtle),
+                            )
+                            DriverMiniStat(
+                                label = "Carreras",
+                                value = "${uiState.tripsToday}",
+                                accent = false,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .width(1.dp)
+                                    .height(28.dp)
+                                    .background(BorderSubtle),
+                            )
+                            DriverMiniStat(
+                                label = "En línea",
+                                value = onlineTimeLabel,
+                                accent = false,
+                                modifier = Modifier.weight(1f),
                             )
                         }
-                    }
 
-                    // 2 tarjetas métricas lado a lado: Hoy + Viajes / Tiempo en línea
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        DriverKpiCard(
-                            label = "Hoy",
-                            value = "\$%.2f".format(uiState.earningsToday),
-                            highlight = true,
-                            modifier = Modifier.weight(1f),
-                        )
-                        DriverKpiCard(
-                            label = if (uiState.isOnline) "Tiempo en línea" else "Viajes",
-                            value = if (uiState.isOnline) onlineTimeLabel else "${uiState.tripsToday}",
-                            highlight = false,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-
-                    // Anuncios institucionales / locales solo cuando el conductor está desconectado
-                    if (!uiState.isOnline && uiState.ads.isNotEmpty()) {
-                        com.rideapp.core.ui.components.AdBannerCarousel(
-                            campaigns = uiState.ads,
-                            onImpression = { viewModel.trackAdImpression(it) },
-                            onClick = { viewModel.trackAdClick(it.id) },
-                        )
-                    }
-
-                    // Botón principal: Conectarme / Desconectarme
-                    if (uiState.isOnline) {
-                        OutlinedButton(
-                            onClick = { viewModel.toggleOnlineStatus() },
-                            enabled = !uiState.isLoading,
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, BorderSubtle),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .defaultMinSize(minHeight = 52.dp),
-                        ) {
-                            Text(
-                                text = "Desconectarme",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = OnBackgroundLight,
-                            )
-                        }
-                    } else {
-                        Button(
-                            onClick = { viewModel.toggleOnlineStatus() },
-                            enabled = !uiState.isLoading,
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Primary,
-                                contentColor = Color.White,
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .defaultMinSize(minHeight = 52.dp),
-                        ) {
-                            Text(
-                                text = "Conectarme",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
+                        // Anuncios institucionales / locales solo cuando el conductor está desconectado
+                        if (!uiState.isOnline && uiState.ads.isNotEmpty()) {
+                            com.rideapp.core.ui.components.AdBannerCarousel(
+                                campaigns = uiState.ads,
+                                onImpression = { viewModel.trackAdImpression(it) },
+                                onClick = { viewModel.trackAdClick(it.id) },
                             )
                         }
                     }
                 }
             }
 
-            if (uiState.isLoading) {
-                CircularProgressIndicator(
-                    color = Primary,
-                    modifier = Modifier.align(Alignment.Center),
-                )
-            }
-
             uiState.error?.let { error ->
                 Snackbar(
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(16.dp),
+                        .align(Alignment.TopCenter)
+                        .statusBarsPadding()
+                        .padding(top = 72.dp, start = 16.dp, end = 16.dp),
                     action = {
                         TextButton(onClick = { viewModel.clearError() }) {
                             Text("Cerrar")
@@ -395,7 +458,7 @@ fun DriverStatusScreen(
             }
         }
 
-        // Barra inferior de 4 pestañas
+        // Barra inferior minimalista estilo Uber Driver
         DriverBottomBar(
             selectedTab = DriverTab.HOME,
             onSelectTab = { tab ->
@@ -411,36 +474,30 @@ fun DriverStatusScreen(
 }
 
 @Composable
-private fun DriverKpiCard(
+private fun DriverMiniStat(
     label: String,
     value: String,
-    highlight: Boolean = false,
+    accent: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        modifier = modifier.defaultMinSize(minHeight = 82.dp),
-        shape = RoundedCornerShape(16.dp),
-        color = if (highlight) PrimaryContainer else Color(0xFFF7F7F7),
-        border = BorderStroke(1.dp, if (highlight) Color(0xFFCDEBD7) else BorderSubtle),
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Text(
-                text = label,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                color = TextSecondary,
-                maxLines = 1,
-            )
-            Text(
-                text = value,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = if (highlight) Primary else OnBackgroundLight,
-                maxLines = 1,
-            )
-        }
+        Text(
+            text = value,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = if (accent) Color(0xFF018A26) else OnBackgroundLight,
+            maxLines = 1,
+        )
+        Text(
+            text = label,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+            color = TextSecondary,
+            maxLines = 1,
+        )
     }
 }

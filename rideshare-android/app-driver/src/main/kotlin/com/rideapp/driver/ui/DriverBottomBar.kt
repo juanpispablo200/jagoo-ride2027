@@ -60,44 +60,46 @@ fun DriverBottomBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                .padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             DriverTab.entries.forEach { tab ->
                 val selected = tab == selectedTab
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = if (selected) PrimaryContainer else Color.Transparent,
+                Column(
                     modifier = Modifier
                         .weight(1f)
-                        .defaultMinSize(minHeight = 50.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable(role = Role.Tab) { onSelectTab(tab) },
+                        .defaultMinSize(minHeight = 56.dp)
+                        .clickable(role = Role.Tab) { onSelectTab(tab) }
+                        .padding(bottom = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 7.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(3.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = tab.icon,
-                                contentDescription = tab.label,
-                                tint = if (selected) Primary else TextSecondary,
-                                modifier = Modifier.size(22.dp),
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.45f)
+                            .padding(bottom = 4.dp)
+                            .background(
+                                color = if (selected) Primary else Color.Transparent,
+                                shape = RoundedCornerShape(bottomStart = 2.dp, bottomEnd = 2.dp),
                             )
-                        }
-                        Text(
-                            text = tab.label,
-                            fontSize = 11.sp,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (selected) Primary else TextSecondary,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                            .size(height = 2.5.dp, width = 28.dp),
+                    )
+                    Icon(
+                        imageVector = tab.icon,
+                        contentDescription = tab.label,
+                        tint = if (selected) Primary else Color(0xFF8A929E),
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Text(
+                        text = tab.label,
+                        fontSize = 11.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (selected) Primary else Color(0xFF8A929E),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }

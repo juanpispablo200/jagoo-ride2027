@@ -94,55 +94,51 @@ fun DriverLoginScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 24.dp)
                 .verticalScroll(rememberScrollState())
                 .imePadding(),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.jagoo_logo_full),
-                contentDescription = "Jagoo Ride Conductor",
-                contentScale = ContentScale.Crop,
+            // Cabecera institucional limpia (GAD Municipal de Tena)
+            Column(
                 modifier = Modifier
-                    .size(96.dp)
-                    .clip(RoundedCornerShape(24.dp)),
-            )
-
-            Spacer(Modifier.height(14.dp))
-
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = PrimaryContainer,
+                    .fillMaxWidth()
+                    .background(Color(0xFF141824))
+                    .statusBarsPadding()
+                    .padding(horizontal = 24.dp, vertical = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                Image(
+                    painter = painterResource(id = R.drawable.tena_escudo),
+                    contentDescription = "Escudo GAD Municipal de Tena",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(64.dp),
+                )
                 Text(
-                    text = "CONDUCTOR",
+                    text = "JAGOO CONDUCTOR · TENA",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Primary,
-                    letterSpacing = 1.sp,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                    color = Color(0xFFFFD000),
+                    letterSpacing = 1.2.sp,
+                )
+                Text(
+                    text = "Bienvenido, conductor",
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color.White,
+                )
+                Text(
+                    text = "Acceso exclusivo para taxistas habilitados · GAD Municipal de Tena",
+                    fontSize = 13.sp,
+                    color = Color.White.copy(alpha = 0.72f),
                 )
             }
 
-            Spacer(Modifier.height(12.dp))
-
-            Text(
-                text = "Iniciar sesión",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = OnBackgroundLight,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = "Ingresa a tu cuenta de conductor Jagoo Ride",
-                fontSize = 14.sp,
-                color = TextSecondary,
-            )
-
-            Spacer(Modifier.height(28.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 26.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
 
             RideAppTextField(
                 value = email,
@@ -209,6 +205,7 @@ fun DriverLoginScreen(
                     color = Primary,
                     fontWeight = FontWeight.SemiBold,
                 )
+            }
             }
         }
 
