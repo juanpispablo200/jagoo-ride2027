@@ -313,23 +313,41 @@ serve(async (req) => {
 
   const deadlineMs = Date.now() + MAX_DISPATCH_MS
   const notifiedDriverIds = new Set<string>()
+  const retryUntilMs = Math.min(deadlineMs, Date.now() + 20_000)
 
-  // Intentar con radio de 5 km
-  const res5km = await findAndAssignDriver(supabase, trip_id, 5.0, notifiedDriverIds, deadlineMs)
-  if (res5km === 'accepted') {
-    return jsonResponse({ success: true }, 200)
-  }
-  if (res5km === 'cancelled') {
-    return jsonResponse({ success: false, reason: 'Viaje cancelado por el pasajero' }, 200)
-  }
+  // Reintentar búsqueda hasta 20s para tolerar latencia de GPS o reconexión del conductor
+  while (Date.now() < deadlineMs) {
+    // Intentar con radio de 5 km
+    const res5km = await findAndAssignDriver(supabase, trip_id, 5.0, notifiedDriverIds, deadlineMs)
+    if (res5km === 'accepted') {
+      return jsonResponse({ success: true }, 200)
+    }
+    if (res5km === 'cancelled') {
+      return jsonResponse({ success: false, reason: 'Viaje cancelado por el pasajero' }, 200)
+    }
 
-  // Reintentar con radio de 10 km (excluyendo los ya notificados en 5 km)
-  const res10km = await findAndAssignDriver(supabase, trip_id, 10.0, notifiedDriverIds, deadlineMs)
-  if (res10km === 'accepted') {
-    return jsonResponse({ success: true }, 200)
-  }
-  if (res10km === 'cancelled') {
-    return jsonResponse({ success: false, reason: 'Viaje cancelado por el pasajero' }, 200)
+    // Reintentar con radio de 10 km (excluyendo los ya notificados en 5 km)
+    const res10km = await findAndAssignDriver(supabase, trip_id, 10.0, notifiedDriverIds, deadlineMs)
+    if (res10km === 'accepted') {
+      return jsonResponse({ success: true }, 200)
+    }
+    if (res10km === 'cancelled') {
+      return jsonResponse({ success: false, reason: 'Viaje cancelado por el pasajero' }, 200)
+    }
+
+    // Si aún estamos dentro de la ventana de espera de 20s y no hemos encontrado ningún conductor, esperar 3s y reintentar
+    if (Date.now() < retryUntilMs) {
+      await new Promise(resolve => setTimeout(resolve, 3_000))
+      const { data: checkTrip } = await supabase.from('trips').select('status').eq('id', trip_id).single()
+      if (checkTrip?.status === 'cancelled') {
+        return jsonResponse({ success: false, reason: 'Viaje cancelado por el pasajero' }, 200)
+      }
+      if (checkTrip?.status && checkTrip.status !== 'requested') {
+        return jsonResponse({ success: true }, 200)
+      }
+      continue
+    }
+    break
   }
 
   // Ningún conductor disponible (solo si sigue en estado requested)
