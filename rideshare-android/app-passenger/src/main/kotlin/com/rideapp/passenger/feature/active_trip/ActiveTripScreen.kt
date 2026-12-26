@@ -2,6 +2,8 @@ package com.rideapp.passenger.feature.active_trip
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -25,22 +28,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.LocalTaxi
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.TwoWheeler
 import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,7 +49,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -75,18 +71,17 @@ import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 
-private val JagooEmerald = Color(0xFF0B5D2E)
-private val JagooIndigo = Color(0xFF3949AB)
-private val JagooEmergencyRed = Color(0xFFC62828)
-private val RouteBlueCore = Color(0xFF0EA5E9)
-private val RouteBlueGlow = Color(0x4D38BDF8)
-private val RouteBlueStart = Color(0xFF2563EB)
-private val PinGoldStart = Color(0xFFFDE68A)
-private val PinGoldEnd = Color(0xFFF3C646)
-private val PinTextDark = Color(0xFF3D2E05)
-private val SurfaceSoft = Color(0xFFF1F5F3)
-private val TextPrimary = Color(0xFF141E17)
-private val TextMuted = Color(0xFF5A6B60)
+// Paleta institucional Uber + GAD Municipal de Tena
+private val InstitutionalNavy = Color(0xFF141824)
+private val TaxiGold = Color(0xFFFFD000)
+private val ArrivedEmerald = Color(0xFF0F766E)
+private val EmergencyRed = Color(0xFFB3261E)
+private val RouteStrokeCore = Color(0xFF1D4ED8)
+private val RouteStrokeHalo = Color(0x3D2563EB)
+private val SurfaceNeutral = Color(0xFFF3F5F7)
+private val DividerSoft = Color(0xFFEAECEF)
+private val TextPrimary = Color(0xFF111827)
+private val TextSecondary = Color(0xFF6B7280)
 
 @Composable
 fun ActiveTripScreen(
@@ -120,7 +115,7 @@ fun ActiveTripScreen(
         }
     }
 
-    val defaultLocation = LatLng(-0.9949, -77.8128)
+    val defaultLocation = LatLng(-0.9938, -77.8129) // Tena, Napo
     val driverLatLng = uiState.driverLocation
     val targetLatLng = if (uiState.tripStatus == "in_progress") {
         uiState.destinationLocation ?: uiState.originLocation
@@ -132,7 +127,7 @@ fun ActiveTripScreen(
         position = CameraPosition.fromLatLngZoom(initialCenter, 15.5f)
     }
 
-    // Encuadrar conductor + punto de abordaje/destino + ruta azul
+    // Encuadrar conductor + punto de abordaje/destino + ruta
     LaunchedEffect(driverLatLng, targetLatLng, uiState.routePoints.size) {
         val pts = buildList {
             driverLatLng?.let { add(it) }
@@ -146,7 +141,7 @@ fun ActiveTripScreen(
             runCatching {
                 val boundsBuilder = LatLngBounds.Builder()
                 pts.forEach { boundsBuilder.include(it) }
-                cameraState.animate(CameraUpdateFactory.newLatLngBounds(boundsBuilder.build(), 160))
+                cameraState.animate(CameraUpdateFactory.newLatLngBounds(boundsBuilder.build(), 150))
             }.onFailure {
                 driverLatLng?.let { cameraState.position = CameraPosition.fromLatLngZoom(it, 15.5f) }
             }
@@ -155,39 +150,46 @@ fun ActiveTripScreen(
         }
     }
 
-    val isMoto = false
-    val vehicleLabel = "Taxi"
-    val vehicleIcon = Icons.Default.LocalTaxi
-
-    val etaMinutes = uiState.etaMinutes ?: if (uiState.tripStatus == "driver_arrived") 0 else 2
+    val isArrived = uiState.tripStatus == "driver_arrived"
+    val isInProgress = uiState.tripStatus == "in_progress"
+    val etaMinutes = uiState.etaMinutes ?: if (isArrived) 0 else 3
     val distanceLabel = uiState.distanceMeters?.let { m ->
         if (m < 1000) "$m m" else "${"%.1f".format(m / 1000.0)} km"
-    } ?: ""
+    }.orEmpty()
 
-    val progressFraction = when (uiState.tripStatus) {
+    val rawProgress = when (uiState.tripStatus) {
         "driver_arrived" -> 1f
         "in_progress" -> {
             val init = (uiState.initialDistanceMeters ?: 1000).coerceAtLeast(100)
             val cur = (uiState.distanceMeters ?: init).coerceIn(0, init)
-            (1f - cur.toFloat() / init.toFloat()).coerceIn(0.2f, 0.96f)
+            (1f - cur.toFloat() / init.toFloat()).coerceIn(0.18f, 0.96f)
         }
         else -> {
             val init = (uiState.initialDistanceMeters ?: 1000).coerceAtLeast(100)
             val cur = (uiState.distanceMeters ?: init).coerceIn(0, init)
-            (1f - cur.toFloat() / init.toFloat()).coerceIn(0.25f, 0.92f)
+            (1f - cur.toFloat() / init.toFloat()).coerceIn(0.22f, 0.92f)
         }
     }
+    val animatedProgress by animateFloatAsState(
+        targetValue = rawProgress,
+        animationSpec = tween(durationMillis = 550),
+        label = "trip_progress",
+    )
 
     val statusTitle = when (uiState.tripStatus) {
-        "driver_arrived" -> "¡Tu conductor llegó!"
-        "in_progress" -> "Viaje en curso"
-        else -> "Conductor en camino"
+        "driver_arrived" -> "Tu taxi llegó"
+        "in_progress" -> "En viaje al destino"
+        else -> "Tu taxi está en camino"
     }
     val statusSubtitle = when (uiState.tripStatus) {
         "driver_arrived" -> "Te espera en el punto de abordaje"
         "in_progress" -> buildString {
-            append("Llegas en $etaMinutes min")
-            if (distanceLabel.isNotBlank()) append(" · $distanceLabel")
+            if (uiState.destinationAddress.isNotBlank()) {
+                append(uiState.destinationAddress)
+            } else {
+                append("Llegada estimada en $etaMinutes min")
+                if (distanceLabel.isNotBlank()) append(" · $distanceLabel")
+            }
         }
         else -> buildString {
             append("Llega en $etaMinutes min")
@@ -195,13 +197,41 @@ fun ActiveTripScreen(
         }
     }
 
+    val vehicleDescription = listOf(uiState.driverInfo.vehicleModel, uiState.driverInfo.vehicleColor)
+        .filter { it.isNotBlank() }
+        .joinToString(" · ")
+        .ifBlank { "Taxi Regulado · GAD Tena" }
+
+    val showPin = uiState.pinCode.isNotBlank() && (uiState.tripStatus == "accepted" || isArrived)
+
     fun dialPhone(phone: String) {
         if (phone.isBlank()) return
         context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")))
     }
 
+    fun shareTrip() {
+        val loc = uiState.driverLocation ?: uiState.originLocation ?: defaultLocation
+        val mapsLink = "https://maps.google.com/?q=${loc.latitude},${loc.longitude}"
+        val shareText = buildString {
+            append("Estoy en un viaje con Jagoo Ride Tena.\n")
+            if (uiState.driverInfo.name.isNotBlank()) {
+                append("Conductor: ${uiState.driverInfo.name}")
+                if (uiState.driverInfo.licensePlate.isNotBlank()) {
+                    append(" · Placa: ${uiState.driverInfo.licensePlate}")
+                }
+                append("\n")
+            }
+            append("Ubicación en vivo: $mapsLink")
+        }
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, shareText)
+        }
+        context.startActivity(Intent.createChooser(shareIntent, "Compartir viaje"))
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
-        // Mapa con ruta azul y marcadores personalizados (Moto/Taxi + Punto de abordaje)
+        // Mapa a pantalla completa con espacio generoso visible
         GoogleMap(
             modifier = Modifier.fillMaxSize(),
             cameraPositionState = cameraState,
@@ -211,14 +241,17 @@ fun ActiveTripScreen(
                 compassEnabled = false,
                 mapToolbarEnabled = false,
             ),
-            contentPadding = PaddingValues(top = 132.dp, bottom = 370.dp),
+            contentPadding = PaddingValues(
+                top = 104.dp,
+                bottom = if (showPin) 300.dp else 235.dp,
+            ),
         ) {
-            // Línea azul luminosa de navegación
+            // Ruta limpia estilo Uber
             if (uiState.routePoints.size >= 2) {
                 Polyline(
                     points = uiState.routePoints,
-                    color = RouteBlueGlow,
-                    width = 24f,
+                    color = RouteStrokeHalo,
+                    width = 20f,
                     jointType = JointType.ROUND,
                     startCap = RoundCap(),
                     endCap = RoundCap(),
@@ -226,8 +259,8 @@ fun ActiveTripScreen(
                 )
                 Polyline(
                     points = uiState.routePoints,
-                    color = RouteBlueCore,
-                    width = 11f,
+                    color = RouteStrokeCore,
+                    width = 10f,
                     jointType = JointType.ROUND,
                     startCap = RoundCap(),
                     endCap = RoundCap(),
@@ -235,7 +268,7 @@ fun ActiveTripScreen(
                 )
             }
 
-            // Marcador de Punto de abordaje o Destino
+            // Pin de abordaje / destino estilo Uber
             targetLatLng?.let { target ->
                 MarkerComposable(
                     keys = arrayOf(uiState.tripStatus, target.latitude, target.longitude),
@@ -244,64 +277,58 @@ fun ActiveTripScreen(
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = Color.White,
-                            shadowElevation = 4.dp,
+                            shape = RoundedCornerShape(8.dp),
+                            color = InstitutionalNavy,
+                            shadowElevation = 6.dp,
                         ) {
                             Text(
-                                text = if (uiState.tripStatus == "in_progress") "Destino" else "Punto de abordaje",
+                                text = if (isInProgress) "Destino" else "Punto de abordaje",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = TextPrimary,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
                             )
                         }
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Box(contentAlignment = Alignment.Center) {
-                            Box(
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0x33EF4444)),
-                            )
-                            Icon(
-                                imageVector = Icons.Default.LocationOn,
-                                contentDescription = "Punto de abordaje",
-                                tint = Color(0xFFDC2626),
-                                modifier = Modifier.size(32.dp),
-                            )
-                        }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(18.dp)
+                                .shadow(4.dp, CircleShape)
+                                .clip(CircleShape)
+                                .background(Color.White)
+                                .border(5.dp, if (isInProgress) ArrivedEmerald else InstitutionalNavy, CircleShape),
+                        )
                     }
                 }
             }
 
-            // Marcador en vivo del conductor (Moto o Taxi)
+            // Marcador en vivo del Taxi
             driverLatLng?.let { loc ->
                 MarkerComposable(
-                    keys = arrayOf(isMoto, loc.latitude, loc.longitude),
+                    keys = arrayOf(loc.latitude, loc.longitude),
                     state = MarkerState(position = loc),
                     zIndex = 4f,
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Box(
                             modifier = Modifier
-                                .size(48.dp)
+                                .size(46.dp)
                                 .clip(CircleShape)
-                                .background(Color(0x330EA5E9)),
+                                .background(TaxiGold.copy(alpha = 0.28f)),
                         )
                         Surface(
                             shape = CircleShape,
-                            color = if (isMoto) Color(0xFF1E3A8A) else Color(0xFFFACC15),
-                            border = BorderStroke(2.5.dp, Color.White),
+                            color = TaxiGold,
+                            border = BorderStroke(2.5.dp, InstitutionalNavy),
                             shadowElevation = 6.dp,
-                            modifier = Modifier.size(38.dp),
+                            modifier = Modifier.size(36.dp),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = vehicleIcon,
-                                    contentDescription = vehicleLabel,
-                                    tint = if (isMoto) Color.White else TextPrimary,
-                                    modifier = Modifier.size(22.dp),
+                                    imageVector = Icons.Default.LocalTaxi,
+                                    contentDescription = "Taxi en camino",
+                                    tint = InstitutionalNavy,
+                                    modifier = Modifier.size(20.dp),
                                 )
                             }
                         }
@@ -310,477 +337,456 @@ fun ActiveTripScreen(
             }
         }
 
-        // ── Tarjeta superior flotante: Estado + ETA + Barra azul con Moto/Taxi ──
+        // ── Cabecera superior compacta estilo Uber: Estado + ETA + línea de progreso sutil ──
         Surface(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(horizontal = 14.dp, vertical = 10.dp)
+                .padding(horizontal = 16.dp, vertical = 10.dp)
                 .fillMaxWidth()
-                .shadow(10.dp, RoundedCornerShape(22.dp)),
-            shape = RoundedCornerShape(22.dp),
-            color = Color.White.copy(alpha = 0.96f),
-            border = BorderStroke(1.dp, Color(0xFFE5ECE8)),
+                .shadow(10.dp, RoundedCornerShape(18.dp)),
+            shape = RoundedCornerShape(18.dp),
+            color = Color.White,
+            border = BorderStroke(1.dp, DividerSoft),
         ) {
-            Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 13.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 13.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = statusTitle,
-                            fontSize = 17.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (uiState.tripStatus == "driver_arrived") JagooEmerald else TextPrimary,
+                            color = if (isArrived) ArrivedEmerald else TextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = statusSubtitle,
                             fontSize = 13.sp,
-                            color = TextMuted,
+                            color = TextSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
+                    Spacer(modifier = Modifier.width(12.dp))
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = Color(0xFFEFF6FF),
-                        border = BorderStroke(1.dp, Color(0xFFBFDBFE)),
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (isArrived) ArrivedEmerald else InstitutionalNavy,
                     ) {
-                        Text(
-                            text = if (uiState.tripStatus == "driver_arrived") "Aquí" else "$etaMinutes min",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = RouteBlueStart,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        )
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                text = if (isArrived) "AQUÍ" else "$etaMinutes",
+                                fontSize = if (isArrived) 12.sp else 16.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = if (isArrived) Color.White else TaxiGold,
+                                lineHeight = 16.sp,
+                            )
+                            if (!isArrived) {
+                                Text(
+                                    text = "min",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = Color.White.copy(alpha = 0.85f),
+                                    lineHeight = 11.sp,
+                                )
+                            }
+                        }
                     }
                 }
 
-                // Barra de progreso azul con ícono de Moto o Taxi
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                // Barra de progreso minimalista integrada al borde inferior
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(3.5.dp)
+                        .background(SurfaceNeutral),
                 ) {
                     Box(
                         modifier = Modifier
-                            .weight(1f)
-                            .height(7.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(Color(0xFFE2E8F0)),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(progressFraction)
-                                .fillMaxHeight()
-                                .clip(RoundedCornerShape(50))
-                                .background(
-                                    Brush.horizontalGradient(
-                                        colors = listOf(RouteBlueStart, RouteBlueCore)
-                                    )
-                                ),
-                        )
-                    }
-                    Surface(
-                        shape = CircleShape,
-                        color = if (isMoto) Color(0xFFE0F2FE) else Color(0xFFFEF9C3),
-                        border = BorderStroke(1.dp, if (isMoto) Color(0xFF7DD3FC) else Color(0xFFFDE047)),
-                        modifier = Modifier.size(30.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = vehicleIcon,
-                                contentDescription = vehicleLabel,
-                                tint = if (isMoto) Color(0xFF0369A1) else Color(0xFF854D0E),
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    }
+                            .fillMaxWidth(animatedProgress)
+                            .fillMaxHeight()
+                            .background(if (isArrived) ArrivedEmerald else InstitutionalNavy),
+                    )
                 }
             }
         }
 
-        // ── Tarjeta inferior flotante: Conductor + PIN dorado + Mensajes + Acciones ──
-        Surface(
+        // ── Contenedor inferior: botón flotante SOS 911 + hoja inferior estilo Uber ──
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 10.dp)
-                .fillMaxWidth()
-                .shadow(16.dp, RoundedCornerShape(28.dp)),
-            shape = RoundedCornerShape(28.dp),
-            color = Color.White.copy(alpha = 0.98f),
-            border = BorderStroke(1.dp, Color(0xFFE6ECE8)),
+                .fillMaxWidth(),
         ) {
-            Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+            // Botón flotante de seguridad (SOS 911) sobre el mapa, esquina derecha
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.End,
             ) {
-                // Drag handle
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .width(40.dp)
-                        .height(4.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(Color(0xFFD5DFD9)),
-                )
-
-                // Fila del conductor: Foto + Nombre + Rating 10/10 + Pill de Placa
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                Surface(
+                    onClick = { dialPhone("911") },
+                    shape = RoundedCornerShape(50),
+                    color = Color.White,
+                    border = BorderStroke(1.dp, DividerSoft),
+                    shadowElevation = 6.dp,
                 ) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(11.dp),
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Box(modifier = Modifier.size(54.dp)) {
-                            AsyncImage(
-                                model = uiState.driverInfo.avatarUrl
-                                    ?: "https://ui-avatars.com/api/?name=${Uri.encode(uiState.driverInfo.name.ifBlank { "Conductor" })}&background=0B5D2E&color=fff&bold=true",
-                                contentDescription = "Foto del conductor",
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .size(52.dp)
-                                    .clip(CircleShape)
-                                    .border(2.dp, Color(0xFFE2E8F0), CircleShape),
-                            )
-                            Icon(
-                                imageVector = Icons.Default.Verified,
-                                contentDescription = "Verificado",
-                                tint = RouteBlueStart,
-                                modifier = Modifier
-                                    .size(19.dp)
-                                    .align(Alignment.BottomEnd)
-                                    .clip(CircleShape)
-                                    .background(Color.White),
-                            )
-                        }
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = uiState.driverInfo.name.ifBlank { "Conductor asignado" },
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Star,
-                                    contentDescription = null,
-                                    tint = Color(0xFFF59E0B),
-                                    modifier = Modifier.size(15.dp),
-                                )
-                                Text(
-                                    text = "${"%.1f".format(uiState.driverInfo.avgRating)} / 10 · $vehicleLabel",
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = TextMuted,
-                                )
-                            }
-                        }
-                    }
-
-                    // Pill de placa con ícono de Moto o Taxi
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = SurfaceSoft,
-                        border = BorderStroke(1.dp, Color(0xFFDDE5E0)),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        ) {
-                            Icon(
-                                imageVector = vehicleIcon,
-                                contentDescription = vehicleLabel,
-                                tint = TextPrimary,
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Text(
-                                text = uiState.driverInfo.licensePlate.ifBlank { vehicleLabel.uppercase() },
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimary,
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Default.Shield,
+                            contentDescription = "Emergencia 911",
+                            tint = EmergencyRed,
+                            modifier = Modifier.size(17.dp),
+                        )
+                        Text(
+                            text = "SOS 911",
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary,
+                        )
                     }
                 }
+            }
 
-                // Banner dorado de PIN DE ABORDAJE
-                if (uiState.pinCode.isNotBlank() && (uiState.tripStatus == "accepted" || uiState.tripStatus == "driver_arrived")) {
+            // Hoja inferior profesional edge-to-edge
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .shadow(20.dp, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
+                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                color = Color.White,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    // Indicador superior sutil
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(
-                                Brush.horizontalGradient(
-                                    colors = listOf(PinGoldStart, PinGoldEnd)
-                                )
-                            )
-                            .border(1.dp, Color(0xFFEAB308), RoundedCornerShape(16.dp))
-                            .padding(horizontal = 14.dp, vertical = 11.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "PIN DE ABORDAJE",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    letterSpacing = 0.6.sp,
-                                    color = PinTextDark,
-                                )
-                                Text(
-                                    text = "Dile este código al conductor al subir",
-                                    fontSize = 11.5.sp,
-                                    color = PinTextDark.copy(alpha = 0.82f),
-                                )
-                            }
-                            Text(
-                                text = uiState.pinCode,
-                                fontSize = 26.sp,
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = 2.sp,
-                                color = PinTextDark,
-                            )
-                        }
-                    }
-                }
+                            .align(Alignment.CenterHorizontally)
+                            .width(38.dp)
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color(0xFFD1D5DB)),
+                    )
 
-                // Barra de mensaje rápido + chips + botón circular verde de llamada
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Surface(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clickable { onNavigateToChat(tripId) },
-                        shape = RoundedCornerShape(18.dp),
-                        color = SurfaceSoft,
-                        border = BorderStroke(1.dp, Color(0xFFE0E7E3)),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                    // Franja elegante de PIN de seguridad (solo antes de iniciar el viaje)
+                    if (showPin) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            color = InstitutionalNavy,
                         ) {
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 11.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.Chat,
-                                        contentDescription = null,
-                                        tint = TextMuted,
-                                        modifier = Modifier.size(16.dp),
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "PIN DE ABORDAJE",
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = 0.8.sp,
+                                        color = TaxiGold,
                                     )
                                     Text(
-                                        text = "Enviar mensaje a ${uiState.driverInfo.name.substringBefore(" ").ifBlank { "conductor" }}...",
-                                        fontSize = 12.5.sp,
-                                        color = TextMuted,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
+                                        text = "Compártelo al subir al taxi",
+                                        fontSize = 12.sp,
+                                        color = Color.White.copy(alpha = 0.78f),
                                     )
                                 }
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.Send,
-                                    contentDescription = "Abrir chat",
-                                    tint = JagooEmerald,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            ) {
-                                listOf("Ya voy", "Estoy aquí", "¿Por dónde?").forEach { chip ->
-                                    Surface(
-                                        shape = RoundedCornerShape(50),
-                                        color = Color.White,
-                                        border = BorderStroke(1.dp, Color(0xFFD7E0DB)),
-                                        modifier = Modifier.clickable { onNavigateToChat(tripId) },
-                                    ) {
-                                        Text(
-                                            text = chip,
-                                            fontSize = 10.5.sp,
-                                            fontWeight = FontWeight.Medium,
-                                            color = TextPrimary,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                        )
+                                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    uiState.pinCode.forEach { digit ->
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = Color.White.copy(alpha = 0.14f),
+                                            border = BorderStroke(1.dp, TaxiGold.copy(alpha = 0.55f)),
+                                            modifier = Modifier.size(width = 30.dp, height = 34.dp),
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text(
+                                                    text = digit.toString(),
+                                                    fontSize = 17.sp,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    color = Color.White,
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
                         }
                     }
 
-                    Surface(
-                        onClick = { dialPhone(uiState.driverInfo.phone) },
-                        shape = CircleShape,
-                        color = Color(0xFF16A34A),
-                        shadowElevation = 4.dp,
-                        modifier = Modifier.size(44.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.Call,
-                                contentDescription = "Llamar",
-                                tint = Color.White,
-                                modifier = Modifier.size(21.dp),
-                            )
-                        }
-                    }
-                }
-
-                // Error con Reintentar
-                uiState.error?.let { err ->
+                    // Identidad del conductor y vehículo (diseño limpio tipo Uber)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = err,
-                            color = JagooEmergencyRed,
-                            fontSize = 12.sp,
+                        Row(
                             modifier = Modifier.weight(1f),
-                        )
-                        TextButton(onClick = { viewModel.loadTrip(tripId) }) {
-                            Text("Reintentar", fontWeight = FontWeight.Bold, color = JagooEmerald)
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            // Avatar con pill de calificación superpuesto
+                            Box(
+                                contentAlignment = Alignment.TopCenter,
+                                modifier = Modifier.width(58.dp),
+                            ) {
+                                Box(modifier = Modifier.size(54.dp)) {
+                                    AsyncImage(
+                                        model = uiState.driverInfo.avatarUrl
+                                            ?: "https://ui-avatars.com/api/?name=${Uri.encode(uiState.driverInfo.name.ifBlank { "Conductor" })}&background=141824&color=FFD000&bold=true",
+                                        contentDescription = "Foto del conductor",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .size(54.dp)
+                                            .clip(CircleShape)
+                                            .border(1.5.dp, DividerSoft, CircleShape),
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Default.Verified,
+                                        contentDescription = "Conductor verificado",
+                                        tint = RouteStrokeCore,
+                                        modifier = Modifier
+                                            .size(18.dp)
+                                            .align(Alignment.TopEnd)
+                                            .clip(CircleShape)
+                                            .background(Color.White),
+                                    )
+                                }
+
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = Color.White,
+                                    border = BorderStroke(1.dp, DividerSoft),
+                                    shadowElevation = 2.dp,
+                                    modifier = Modifier
+                                        .align(Alignment.BottomCenter)
+                                        .offset(y = 8.dp),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                    ) {
+                                        Text(
+                                            text = "%.1f".format(uiState.driverInfo.avgRating),
+                                            fontSize = 10.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = TextPrimary,
+                                        )
+                                        Icon(
+                                            imageVector = Icons.Default.Star,
+                                            contentDescription = null,
+                                            tint = Color(0xFFF59E0B),
+                                            modifier = Modifier.size(11.dp),
+                                        )
+                                    }
+                                }
+                            }
+
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = uiState.driverInfo.name.ifBlank { "Conductor asignado" },
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TextPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = vehicleDescription,
+                                    fontSize = 13.sp,
+                                    color = TextSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.width(10.dp))
+
+                        // Placa vehicular oficial estilizada
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = SurfaceNeutral,
+                            border = BorderStroke(1.dp, Color(0xFFDDE2E8)),
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(82.dp)
+                                        .height(4.dp)
+                                        .background(TaxiGold),
+                                )
+                                Text(
+                                    text = uiState.driverInfo.licensePlate
+                                        .ifBlank { "TAXI" }
+                                        .uppercase(),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    letterSpacing = 1.sp,
+                                    color = InstitutionalNavy,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                )
+                            }
                         }
                     }
-                }
 
-                // 3 botones principales tipo píldora: Chatear · Llamar · SOS 911
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Button(
-                        onClick = { onNavigateToChat(tripId) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(42.dp),
-                        shape = RoundedCornerShape(50),
-                        contentPadding = PaddingValues(horizontal = 8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = JagooIndigo),
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(5.dp))
-                        Text("Chatear", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                    }
-
-                    Button(
-                        onClick = { dialPhone(uiState.driverInfo.phone) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(42.dp),
-                        shape = RoundedCornerShape(50),
-                        contentPadding = PaddingValues(horizontal = 8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = JagooEmerald),
-                    ) {
-                        Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(5.dp))
-                        Text("Llamar", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                    }
-
-                    Button(
-                        onClick = { dialPhone("911") },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(42.dp),
-                        shape = RoundedCornerShape(50),
-                        contentPadding = PaddingValues(horizontal = 8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = JagooEmergencyRed),
-                    ) {
-                        Icon(Icons.Default.Shield, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("SOS · 911", fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                    }
-                }
-
-                // 2 botones inferiores: Compartir viaje · Cancelar viaje
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    OutlinedButton(
-                        onClick = {
-                            val loc = uiState.driverLocation ?: uiState.originLocation ?: defaultLocation
-                            val mapsLink = "https://maps.google.com/?q=${loc.latitude},${loc.longitude}"
-                            val shareText = buildString {
-                                append("Estoy en un viaje con Jagoo Ride.\n")
-                                if (uiState.driverInfo.name.isNotBlank()) {
-                                    append("Conductor: ${uiState.driverInfo.name}")
-                                    if (uiState.driverInfo.licensePlate.isNotBlank()) {
-                                        append(" · Placa: ${uiState.driverInfo.licensePlate}")
-                                    }
-                                    append("\n")
-                                }
-                                append("Ubicación en vivo: $mapsLink")
+                    // Error amigable con reintentar (si aplica)
+                    uiState.error?.let { err ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFFFEF2F2))
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = err,
+                                color = EmergencyRed,
+                                fontSize = 12.sp,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(onClick = { viewModel.loadTrip(tripId) }) {
+                                Text("Reintentar", fontWeight = FontWeight.Bold, color = InstitutionalNavy)
                             }
-                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, shareText)
-                            }
-                            context.startActivity(Intent.createChooser(shareIntent, "Compartir viaje"))
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(40.dp),
-                        shape = RoundedCornerShape(50),
-                        border = BorderStroke(1.dp, Color(0xFFD0DBD4)),
-                        contentPadding = PaddingValues(horizontal = 10.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary),
-                    ) {
-                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(15.dp))
-                        Spacer(modifier = Modifier.width(5.dp))
-                        Text("Compartir viaje", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        }
                     }
 
-                    if (uiState.tripStatus == "accepted" || uiState.tripStatus == "driver_arrived") {
-                        OutlinedButton(
-                            onClick = { viewModel.cancelActiveTrip("Cancelado por el pasajero en viaje activo") },
-                            enabled = !uiState.isCancelling,
+                    // Barra única de acciones sin duplicados: Mensaje · Llamar · Compartir
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Surface(
                             modifier = Modifier
                                 .weight(1f)
-                                .height(40.dp),
+                                .height(46.dp)
+                                .clickable { onNavigateToChat(tripId) },
                             shape = RoundedCornerShape(50),
-                            border = BorderStroke(1.dp, Color(0xFFD0DBD4)),
-                            contentPadding = PaddingValues(horizontal = 10.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary),
+                            color = SurfaceNeutral,
                         ) {
-                            Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(15.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.Chat,
+                                    contentDescription = "Enviar mensaje",
+                                    tint = InstitutionalNavy,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    text = "Enviar mensaje a ${uiState.driverInfo.name.substringBefore(" ").ifBlank { "tu conductor" }}",
+                                    fontSize = 13.5.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = TextSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+
+                        Surface(
+                            onClick = { dialPhone(uiState.driverInfo.phone) },
+                            shape = CircleShape,
+                            color = SurfaceNeutral,
+                            modifier = Modifier.size(46.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.Call,
+                                    contentDescription = "Llamar al conductor",
+                                    tint = InstitutionalNavy,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                        }
+
+                        Surface(
+                            onClick = { shareTrip() },
+                            shape = CircleShape,
+                            color = SurfaceNeutral,
+                            modifier = Modifier.size(46.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.Share,
+                                    contentDescription = "Compartir viaje",
+                                    tint = InstitutionalNavy,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                        }
+                    }
+
+                    // Pie sutil: Cancelar viaje (solo antes de iniciar el recorrido)
+                    if (uiState.tripStatus == "accepted" || isArrived) {
+                        HorizontalDivider(color = DividerSoft, thickness = 1.dp)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             Text(
-                                text = if (uiState.isCancelling) "Cancelando..." else "Cancelar viaje",
+                                text = uiState.destinationAddress.ifBlank { "Taxi oficial · GAD Tena" },
                                 fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
+                                color = TextSecondary,
                                 maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
                             )
+                            TextButton(
+                                onClick = { viewModel.cancelActiveTrip("Cancelado por el pasajero en viaje activo") },
+                                enabled = !uiState.isCancelling,
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = null,
+                                    tint = EmergencyRed,
+                                    modifier = Modifier.size(15.dp),
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = if (uiState.isCancelling) "Cancelando..." else "Cancelar viaje",
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = EmergencyRed,
+                                )
+                            }
                         }
                     }
                 }
@@ -789,7 +795,7 @@ fun ActiveTripScreen(
 
         if (uiState.isLoading) {
             CircularProgressIndicator(
-                color = JagooEmerald,
+                color = InstitutionalNavy,
                 modifier = Modifier.align(Alignment.Center),
             )
         }
