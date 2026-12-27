@@ -2,21 +2,8 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import {
-  LayoutGrid,
-  CarFront,
-  MapPin,
-  DollarSign,
-  Users,
-  BarChart2,
-  CreditCard,
-  Landmark,
-  Wallet,
-  Settings,
-  ShieldCheck,
-  Megaphone,
-  X,
-} from 'lucide-react'
+import { X } from 'lucide-react'
+import { TenaIcon, type TenaIconName } from '@/components/ui/TenaIcon'
 import { cn } from '@/lib/utils'
 import {
   ADMIN_ROLE_LABELS,
@@ -35,7 +22,7 @@ interface SidebarProps {
 type NavItem = {
   label: string
   href: string
-  icon: React.ComponentType<{ className?: string }>
+  icon: TenaIconName
   badgeKey: 'recharges' | 'withdrawals' | null
   allowedRoles: AdminSubrole[]
 }
@@ -51,7 +38,7 @@ const ROLE_BADGE_STYLES: Record<AdminSubrole, string> = {
 const topItem: NavItem = {
   label: 'Resumen general',
   href: '/dashboard',
-  icon: LayoutGrid,
+  icon: 'inicio',
   badgeKey: null,
   allowedRoles: ['super_admin', 'moderator', 'auditor'],
 }
@@ -63,28 +50,28 @@ const navGroups: { title: string; items: NavItem[] }[] = [
       {
         label: 'Publicidad',
         href: '/dashboard/ads',
-        icon: Megaphone,
+        icon: 'notificacion',
         badgeKey: null,
         allowedRoles: ['super_admin', 'ads_manager', 'auditor'],
       },
       {
         label: 'Usuarios',
         href: '/dashboard/users',
-        icon: Users,
+        icon: 'perfil',
         badgeKey: null,
         allowedRoles: ['super_admin', 'moderator', 'auditor'],
       },
       {
         label: 'Conductores',
         href: '/dashboard/drivers',
-        icon: CarFront,
+        icon: 'conductor',
         badgeKey: null,
         allowedRoles: ['super_admin', 'moderator', 'auditor'],
       },
       {
         label: 'Viajes',
         href: '/dashboard/trips',
-        icon: MapPin,
+        icon: 'pedir-taxi',
         badgeKey: null,
         allowedRoles: ['super_admin', 'moderator', 'auditor'],
       },
@@ -96,21 +83,21 @@ const navGroups: { title: string; items: NavItem[] }[] = [
       {
         label: 'Recargas billetera',
         href: '/dashboard/top-ups',
-        icon: Landmark,
+        icon: 'pago',
         badgeKey: 'recharges',
         allowedRoles: ['super_admin', 'finance', 'auditor'],
       },
       {
         label: 'Retiros conductores',
         href: '/dashboard/withdrawals',
-        icon: Wallet,
+        icon: 'ganancias',
         badgeKey: 'withdrawals',
         allowedRoles: ['super_admin', 'finance', 'auditor'],
       },
       {
         label: 'Pagos pasajeros',
         href: '/dashboard/payments',
-        icon: CreditCard,
+        icon: 'pago',
         badgeKey: null,
         allowedRoles: ['super_admin', 'finance', 'auditor'],
       },
@@ -122,28 +109,28 @@ const navGroups: { title: string; items: NavItem[] }[] = [
       {
         label: 'Tarifas',
         href: '/dashboard/fare-config',
-        icon: DollarSign,
+        icon: 'calificar',
         badgeKey: null,
         allowedRoles: ['super_admin'],
       },
       {
         label: 'Reportes',
         href: '/dashboard/reports',
-        icon: BarChart2,
+        icon: 'historial',
         badgeKey: null,
         allowedRoles: ['super_admin', 'moderator', 'finance', 'auditor'],
       },
       {
         label: 'Auditoría',
         href: '/dashboard/audit',
-        icon: ShieldCheck,
+        icon: 'emergencia',
         badgeKey: null,
         allowedRoles: ['super_admin', 'auditor'],
       },
       {
         label: 'Ajustes',
         href: '/dashboard/settings',
-        icon: Settings,
+        icon: 'ajustes',
         badgeKey: null,
         allowedRoles: ['super_admin', 'finance'],
       },
@@ -160,7 +147,6 @@ export default function Sidebar({
   const pathname = usePathname()
 
   const renderLink = (item: NavItem) => {
-    const Icon = item.icon
     const isActive =
       item.href === '/dashboard'
         ? pathname === '/dashboard'
@@ -195,10 +181,10 @@ export default function Sidebar({
               'flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg transition-colors',
               isActive
                 ? 'bg-[#0B5D2E] text-white shadow-xs'
-                : 'bg-slate-100 text-slate-500 group-hover:bg-white group-hover:text-slate-800'
+                : 'bg-slate-100 text-[#0B6B4F] group-hover:bg-white group-hover:text-[#0B5D2E]'
             )}
           >
-            <Icon className="h-[15px] w-[15px]" />
+            <TenaIcon name={item.icon} className="h-[16px] w-[16px]" />
           </span>
           <span className="truncate">{item.label}</span>
         </span>

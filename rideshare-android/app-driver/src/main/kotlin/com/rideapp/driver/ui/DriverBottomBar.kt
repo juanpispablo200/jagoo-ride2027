@@ -12,36 +12,29 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
+import androidx.annotation.DrawableRes
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.rideapp.core.R as CoreR
 import com.rideapp.core.ui.theme.BorderSubtle
 import com.rideapp.core.ui.theme.Primary
-import com.rideapp.core.ui.theme.PrimaryContainer
-import com.rideapp.core.ui.theme.TextSecondary
 
-enum class DriverTab(val label: String, val icon: ImageVector) {
-    HOME("Inicio", Icons.Default.Home),
-    EARNINGS("Ganancias", Icons.AutoMirrored.Filled.TrendingUp),
-    ACTIVITY("Viajes", Icons.AutoMirrored.Filled.ReceiptLong),
-    PROFILE("Cuenta", Icons.Default.Person),
+enum class DriverTab(val label: String, @DrawableRes val iconRes: Int) {
+    HOME("Inicio", CoreR.drawable.ic_tena_inicio),
+    EARNINGS("Ganancias", CoreR.drawable.ic_tena_ganancias),
+    ACTIVITY("Viajes", CoreR.drawable.ic_tena_historial),
+    PROFILE("Cuenta", CoreR.drawable.ic_tena_perfil),
 }
 
 @Composable
@@ -86,7 +79,7 @@ fun DriverBottomBar(
                             .size(height = 2.5.dp, width = 28.dp),
                     )
                     Icon(
-                        imageVector = tab.icon,
+                        painter = painterResource(id = tab.iconRes),
                         contentDescription = tab.label,
                         tint = if (selected) Primary else Color(0xFF8A929E),
                         modifier = Modifier.size(22.dp),

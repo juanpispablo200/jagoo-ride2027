@@ -14,31 +14,27 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
+import androidx.annotation.DrawableRes
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.rideapp.core.R as CoreR
 
-enum class PassengerTab(val label: String, val icon: ImageVector) {
-    HOME("Inicio", Icons.Default.Home),
-    OPTIONS("Opciones", Icons.Default.GridView),
-    ACTIVITY("Actividad", Icons.AutoMirrored.Filled.ReceiptLong),
-    ACCOUNT("Cuenta", Icons.Default.Person),
+enum class PassengerTab(val label: String, @DrawableRes val iconRes: Int) {
+    HOME("Inicio", CoreR.drawable.ic_tena_inicio),
+    OPTIONS("Opciones", CoreR.drawable.ic_tena_pedir_taxi),
+    ACTIVITY("Actividad", CoreR.drawable.ic_tena_historial),
+    ACCOUNT("Cuenta", CoreR.drawable.ic_tena_perfil),
 }
 
 @Composable
@@ -63,7 +59,7 @@ fun RideAppBottomBar(
         ) {
             PassengerTab.entries.forEach { tab ->
                 val selected = tab == selectedTab
-                val contentColor = if (selected) Color(0xFF181B2A) else Color(0xFF8A929E)
+                val contentColor = if (selected) Color(0xFF0B6B4F) else Color(0xFF8A929E)
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -81,13 +77,13 @@ fun RideAppBottomBar(
                             .fillMaxWidth(0.42f)
                             .height(2.5.dp)
                             .background(
-                                color = if (selected) Color(0xFF181B2A) else Color.Transparent,
+                                color = if (selected) Color(0xFF0B6B4F) else Color.Transparent,
                                 shape = RoundedCornerShape(bottomStart = 2.dp, bottomEnd = 2.dp),
                             ),
                     )
                     Spacer(Modifier.height(2.dp))
                     Icon(
-                        imageVector = tab.icon,
+                        painter = painterResource(id = tab.iconRes),
                         contentDescription = tab.label,
                         tint = contentColor,
                         modifier = Modifier.size(22.dp),
