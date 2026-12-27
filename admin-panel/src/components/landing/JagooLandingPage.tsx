@@ -80,10 +80,8 @@ const PHONE_MODES = {
 export default function JagooLandingPage({ isAdmin }: { isAdmin: boolean }) {
   const [routeIndex, setRouteIndex] = useState<number>(0)
   const [phoneMode, setPhoneMode] = useState<'passenger' | 'driver'>('passenger')
-  const [tripsPerDay, setTripsPerDay] = useState<number>(16)
 
   const activeRoute = TENA_ROUTES[routeIndex] ?? TENA_ROUTES[0]
-  const weeklyNet = Math.round(tripsPerDay * 2.6 * 6 * 0.88)
 
   return (
     <div className="min-h-screen bg-white text-[#0F131A] selection:bg-[#FFD000] selection:text-[#141824]">
@@ -565,59 +563,101 @@ export default function JagooLandingPage({ isAdmin }: { isAdmin: boolean }) {
           <div>
             <div className="mb-3 inline-flex items-center gap-2 text-[11.5px] font-extrabold uppercase tracking-[0.1em] text-[#0B5D2E]">
               <span className="inline-block h-0.5 w-5 bg-[#0B5D2E]" />
-              Cooperativas de Taxis · Tena
+              Conductores y Cooperativas · Tena
             </div>
             <h2 className="text-3xl font-extrabold leading-tight tracking-[-0.03em] text-slate-900 sm:text-4xl">
-              Tecnología propia para fortalecer al taxismo formal
+              Conduce con respaldo y gana más en cada carrera
             </h2>
             <p className="mt-4 text-[15.5px] leading-relaxed text-slate-600">
-              Comisiones reguladas localmente, retiros rápidos a tu cuenta de
-              ahorros o corriente y soporte técnico dedicado en el cantón.
+              Recibe solicitudes cercanas al instante, cobra en efectivo o
+              billetera y retira tus ganancias directo a tu cuenta bancaria con
+              total transparencia.
             </p>
 
-            <div className="mt-7 rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_8px_28px_rgba(15,23,42,0.05)]">
-              <div className="flex items-center justify-between text-xs font-bold">
-                <span className="text-slate-700">
-                  Proyección de carreras diarias
-                </span>
-                <span className="tabular-nums text-[#0B5D2E]">
-                  {tripsPerDay} carreras / día
-                </span>
+            <div className="mt-7 grid gap-3">
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-bold text-slate-900">
+                    Comisión clara del 15%
+                  </span>
+                  <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-[#0B5D2E]">
+                    85% neto para ti
+                  </span>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                  Visualiza en tiempo real tus ingresos del día, tu total
+                  acumulado y el detalle exacto de cada viaje.
+                </p>
               </div>
-              <input
-                type="range"
-                min={6}
-                max={30}
-                value={tripsPerDay}
-                onChange={(e) => setTripsPerDay(Number(e.target.value))}
-                className="my-4 w-full cursor-pointer accent-[#0B5D2E]"
-              />
-              <div className="flex items-baseline justify-between">
-                <span className="text-xs text-slate-500">
-                  Ingreso neto semanal estimado (6 días)
-                </span>
-                <span className="text-3xl font-extrabold tabular-nums text-[#0B5D2E]">
-                  ${weeklyNet} USD
-                </span>
+
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-bold text-slate-900">
+                    Despacho inteligente por cercanía
+                  </span>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                    Menos km vacíos
+                  </span>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                  La plataforma asigna las carreras primero al taxi disponible
+                  más cercano al pasajero en todo el cantón.
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-bold text-slate-900">
+                    Retiros directos a tu banco
+                  </span>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                    Desde $5.00
+                  </span>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                  Solicita el pago de tus viajes con billetera desde la app y
+                  recibe tu comprobante oficial de Tesorería.
+                </p>
               </div>
             </div>
 
-            <div className="mt-6">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
                 href={DRIVER_APK_URL}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#0B5D2E] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#084924]"
               >
-                Descargar App Conductor Taxi (APK)
+                <Download className="h-4 w-4" />
+                Descargar App Conductor (APK)
               </a>
+              <Link
+                href="/login"
+                className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                Acceso administrativo
+              </Link>
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-[20px] border border-slate-200/90 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.18)]">
+          <div className="relative overflow-hidden rounded-[22px] border border-slate-200/90 bg-white shadow-[0_20px_50px_-20px_rgba(15,23,42,0.16)]">
             <img
               src="/images/tena-amazon-bridge.jpg"
               alt="Panorámica de la ciudad de Tena y el Río Tena, Napo"
-              className="h-[440px] w-full object-cover"
+              className="h-[460px] w-full object-cover"
             />
+            <div className="absolute bottom-4 left-4 right-4 grid grid-cols-3 gap-2 rounded-2xl border border-white/80 bg-white/95 p-3.5 shadow-lg backdrop-blur-md">
+              <div>
+                <p className="text-[11px] font-semibold text-slate-500">Flota</p>
+                <p className="text-sm font-extrabold text-slate-900">100% Taxis</p>
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold text-slate-500">Ganancia</p>
+                <p className="text-sm font-extrabold text-[#0B5D2E]">85% neto</p>
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold text-slate-500">Retiros</p>
+                <p className="text-sm font-extrabold text-slate-900">Desde $5</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
