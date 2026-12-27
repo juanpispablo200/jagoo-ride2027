@@ -23,6 +23,7 @@ type NavItem = {
   label: string
   href: string
   icon: TenaIconName
+  illustratedSvg?: string
   badgeKey: 'recharges' | 'withdrawals' | null
   allowedRoles: AdminSubrole[]
 }
@@ -51,6 +52,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
         label: 'Publicidad',
         href: '/dashboard/ads',
         icon: 'notificacion',
+        illustratedSvg: '/icons/conductor/solicitud.svg',
         badgeKey: null,
         allowedRoles: ['super_admin', 'ads_manager', 'auditor'],
       },
@@ -65,6 +67,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
         label: 'Conductores',
         href: '/dashboard/drivers',
         icon: 'conductor',
+        illustratedSvg: '/icons/conductor/mi-taxi.svg',
         badgeKey: null,
         allowedRoles: ['super_admin', 'moderator', 'auditor'],
       },
@@ -72,6 +75,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
         label: 'Viajes',
         href: '/dashboard/trips',
         icon: 'pedir-taxi',
+        illustratedSvg: '/icons/conductor/ruta.svg',
         badgeKey: null,
         allowedRoles: ['super_admin', 'moderator', 'auditor'],
       },
@@ -84,6 +88,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
         label: 'Recargas billetera',
         href: '/dashboard/top-ups',
         icon: 'pago',
+        illustratedSvg: '/icons/conductor/ganancias.svg',
         badgeKey: 'recharges',
         allowedRoles: ['super_admin', 'finance', 'auditor'],
       },
@@ -91,6 +96,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
         label: 'Retiros conductores',
         href: '/dashboard/withdrawals',
         icon: 'ganancias',
+        illustratedSvg: '/icons/conductor/ganancias.svg',
         badgeKey: 'withdrawals',
         allowedRoles: ['super_admin', 'finance', 'auditor'],
       },
@@ -98,6 +104,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
         label: 'Pagos pasajeros',
         href: '/dashboard/payments',
         icon: 'pago',
+        illustratedSvg: '/icons/conductor/disponible.svg',
         badgeKey: null,
         allowedRoles: ['super_admin', 'finance', 'auditor'],
       },
@@ -110,6 +117,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
         label: 'Tarifas',
         href: '/dashboard/fare-config',
         icon: 'calificar',
+        illustratedSvg: '/icons/conductor/favoritos.svg',
         badgeKey: null,
         allowedRoles: ['super_admin'],
       },
@@ -117,6 +125,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
         label: 'Reportes',
         href: '/dashboard/reports',
         icon: 'historial',
+        illustratedSvg: '/icons/conductor/historial.svg',
         badgeKey: null,
         allowedRoles: ['super_admin', 'moderator', 'finance', 'auditor'],
       },
@@ -124,6 +133,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
         label: 'Auditoría',
         href: '/dashboard/audit',
         icon: 'emergencia',
+        illustratedSvg: '/icons/conductor/ayuda.svg',
         badgeKey: null,
         allowedRoles: ['super_admin', 'auditor'],
       },
@@ -179,12 +189,24 @@ export default function Sidebar({
           <span
             className={cn(
               'flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg transition-colors',
-              isActive
+              item.illustratedSvg
+                ? isActive
+                  ? 'bg-white ring-1 ring-[#0B5D2E]/30 shadow-xs'
+                  : 'bg-white/90 ring-1 ring-slate-200/70'
+                : isActive
                 ? 'bg-[#0B5D2E] text-white shadow-xs'
                 : 'bg-slate-100 text-[#0B6B4F] group-hover:bg-white group-hover:text-[#0B5D2E]'
             )}
           >
-            <TenaIcon name={item.icon} className="h-[16px] w-[16px]" />
+            {item.illustratedSvg ? (
+              <img
+                src={item.illustratedSvg}
+                alt=""
+                className={cn('h-[18px] w-[18px] object-contain', !isActive && 'opacity-85')}
+              />
+            ) : (
+              <TenaIcon name={item.icon} className="h-[16px] w-[16px]" />
+            )}
           </span>
           <span className="truncate">{item.label}</span>
         </span>

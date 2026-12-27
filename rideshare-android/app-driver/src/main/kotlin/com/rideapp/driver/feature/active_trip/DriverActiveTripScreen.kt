@@ -304,10 +304,10 @@ fun DriverActiveTripScreen(
                             horizontalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
                             Icon(
-                                painter = painterResource(id = R.drawable.ic_driver_ruta),
+                                painter = painterResource(id = CoreR.drawable.ic_driver_ruta),
                                 contentDescription = "Navegar",
-                                tint = Color.White,
-                                modifier = Modifier.size(15.dp),
+                                tint = Color.Unspecified,
+                                modifier = Modifier.size(18.dp),
                             )
                             Text(
                                 text = "Navegar",
@@ -674,10 +674,10 @@ fun DriverActiveTripScreen(
                                     .defaultMinSize(minHeight = 52.dp),
                             ) {
                                 Icon(
-                                    painter = painterResource(id = R.drawable.ic_driver_ruta),
+                                    painter = painterResource(id = CoreR.drawable.ic_driver_ruta),
                                     contentDescription = "Navegar",
-                                    tint = OnBackgroundLight,
-                                    modifier = Modifier.size(18.dp),
+                                    tint = Color.Unspecified,
+                                    modifier = Modifier.size(20.dp),
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 Text("Navegar", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = OnBackgroundLight)

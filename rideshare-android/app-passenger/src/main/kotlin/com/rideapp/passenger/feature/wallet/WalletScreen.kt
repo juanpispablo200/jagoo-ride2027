@@ -250,7 +250,7 @@ fun WalletScreen(
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
-                                            painter = painterResource(id = CoreR.drawable.ic_tena_pago),
+                                            painter = painterResource(id = CoreR.drawable.ic_driver_ganancias),
                                             contentDescription = null,
                                             tint = PassengerDarkColors.BrandYellow,
                                             modifier = Modifier.size(18.dp),

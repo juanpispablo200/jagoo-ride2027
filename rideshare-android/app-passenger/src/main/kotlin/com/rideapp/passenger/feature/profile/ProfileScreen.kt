@@ -343,7 +343,7 @@ fun ProfileScreen(
 
             item(key = "menu_wallet") {
                 UberStyleMenuRow(
-                    iconRes = CoreR.drawable.ic_tena_pago,
+                    iconRes = CoreR.drawable.ic_driver_ganancias,
                     title = "Billetera y recargas",
                     subtitle = "Consulta tu saldo y solicita recargas",
                     horizontalMargin = horizontalMargin,
@@ -353,7 +353,7 @@ fun ProfileScreen(
 
             item(key = "menu_history") {
                 UberStyleMenuRow(
-                    iconRes = CoreR.drawable.ic_tena_historial,
+                    iconRes = CoreR.drawable.ic_driver_historial,
                     title = "Historial de viajes",
                     subtitle = "Revisa tus recorridos en Taxi Oficial",
                     horizontalMargin = horizontalMargin,
@@ -363,7 +363,7 @@ fun ProfileScreen(
 
             item(key = "menu_help") {
                 UberStyleMenuRow(
-                    iconRes = CoreR.drawable.ic_tena_chat,
+                    iconRes = CoreR.drawable.ic_driver_ayuda,
                     title = "Centro de ayuda",
                     subtitle = "Reporta un problema con un viaje o tu cuenta",
                     horizontalMargin = horizontalMargin,
@@ -494,10 +494,11 @@ private fun UberStyleMenuRow(
         horizontalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         if (iconRes != null) {
+            val isDuotone = iconRes == CoreR.drawable.ic_driver_ganancias || iconRes == CoreR.drawable.ic_driver_historial || iconRes == CoreR.drawable.ic_driver_ayuda
             Icon(
                 painter = painterResource(id = iconRes),
                 contentDescription = null,
-                tint = iconTint,
+                tint = if (isDuotone) Color.Unspecified else iconTint,
                 modifier = Modifier.size(24.dp),
             )
         } else if (icon != null) {

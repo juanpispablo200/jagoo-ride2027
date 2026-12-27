@@ -498,7 +498,7 @@ fun HomeScreen(
                         )
                         ForYouIconCircle(
                             label = "Billetera",
-                            iconRes = CoreR.drawable.ic_tena_pago,
+                            iconRes = CoreR.drawable.ic_driver_ganancias,
                             onClick = onNavigateToWallet,
                             modifier = Modifier.weight(1f),
                         )
@@ -589,7 +589,7 @@ private fun ForYouIconCircle(
                 Icon(
                     painter = painterResource(id = iconRes),
                     contentDescription = label,
-                    tint = Color(0xFF0B6B4F),
+                    tint = if (iconRes == CoreR.drawable.ic_driver_ganancias) Color.Unspecified else Color(0xFF0B6B4F),
                     modifier = Modifier.size(28.dp),
                 )
             }

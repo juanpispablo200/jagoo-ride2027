@@ -195,10 +195,10 @@ fun DriverProfileScreen(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Icon(
-                                painter = painterResource(id = R.drawable.ic_driver_mi_taxi),
+                                painter = painterResource(id = CoreR.drawable.ic_driver_mi_taxi),
                                 contentDescription = null,
-                                tint = Primary,
-                                modifier = Modifier.size(13.dp),
+                                tint = Color.Unspecified,
+                                modifier = Modifier.size(16.dp),
                             )
                             Text(
                                 text = "Aprobado",
@@ -333,7 +333,7 @@ fun DriverProfileScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Icon(painter = painterResource(id = R.drawable.ic_driver_ayuda), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(24.dp))
+            Icon(painter = painterResource(id = CoreR.drawable.ic_driver_ayuda), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(24.dp))
             Column {
                 Text("Reportar un problema", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = OnBackgroundLight)
                 Text("Envía una incidencia al equipo de soporte", fontSize = 12.sp, color = TextSecondary)

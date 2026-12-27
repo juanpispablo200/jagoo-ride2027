@@ -30,12 +30,13 @@ import com.rideapp.core.R as CoreR
 import com.rideapp.core.ui.theme.BorderSubtle
 import com.rideapp.core.ui.theme.Primary
 import com.rideapp.driver.R
+import androidx.compose.ui.draw.alpha
 
 enum class DriverTab(val label: String, @DrawableRes val iconRes: Int) {
-    HOME("Inicio", R.drawable.ic_driver_mi_taxi),
-    EARNINGS("Ganancias", R.drawable.ic_driver_ganancias),
-    ACTIVITY("Viajes", R.drawable.ic_driver_historial),
-    PROFILE("Cuenta", R.drawable.ic_driver_disponible),
+    HOME("Inicio", CoreR.drawable.ic_driver_mi_taxi),
+    EARNINGS("Ganancias", CoreR.drawable.ic_driver_ganancias),
+    ACTIVITY("Viajes", CoreR.drawable.ic_driver_historial),
+    PROFILE("Cuenta", CoreR.drawable.ic_driver_disponible),
 }
 
 @Composable
@@ -82,8 +83,8 @@ fun DriverBottomBar(
                     Icon(
                         painter = painterResource(id = tab.iconRes),
                         contentDescription = tab.label,
-                        tint = if (selected) Color.Unspecified else Color(0xFF8A929E),
-                        modifier = Modifier.size(22.dp),
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(24.dp).alpha(if (selected) 1f else 0.55f),
                     )
                     Text(
                         text = tab.label,

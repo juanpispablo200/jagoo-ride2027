@@ -51,6 +51,9 @@ import com.rideapp.core.ui.theme.OnBackgroundLight
 import com.rideapp.core.ui.theme.Primary
 import com.rideapp.core.ui.theme.PrimaryContainer
 import com.rideapp.core.ui.theme.TextSecondary
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import com.rideapp.core.R as CoreR
 
 private val SoftCardBg = Color(0xFFF5F6F3)
 private val LOJA_CENTER = LatLng(-0.9938, -77.8129)
@@ -148,18 +151,29 @@ fun TripRequestScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = "Nueva solicitud",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = OnBackgroundLight,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(id = CoreR.drawable.ic_driver_solicitud),
+                        contentDescription = null,
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(26.dp),
+                    )
+                    Text(
+                        text = "Nueva solicitud",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = OnBackgroundLight,
+                    )
+                }
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = PrimaryContainer,
                 ) {
                     Text(
-                        text = if (isMoto) "Moto" else "Taxi",
+                        text = "Taxi",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = Primary,

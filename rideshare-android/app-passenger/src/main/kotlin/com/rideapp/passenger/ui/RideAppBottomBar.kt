@@ -29,11 +29,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rideapp.core.R as CoreR
+import androidx.compose.ui.draw.alpha
 
 enum class PassengerTab(val label: String, @DrawableRes val iconRes: Int) {
     HOME("Inicio", CoreR.drawable.ic_tena_inicio),
-    OPTIONS("Opciones", CoreR.drawable.ic_tena_pedir_taxi),
-    ACTIVITY("Actividad", CoreR.drawable.ic_tena_historial),
+    OPTIONS("Opciones", CoreR.drawable.ic_driver_mi_taxi),
+    ACTIVITY("Actividad", CoreR.drawable.ic_driver_historial),
     ACCOUNT("Cuenta", CoreR.drawable.ic_tena_perfil),
 }
 
@@ -82,11 +83,12 @@ fun RideAppBottomBar(
                             ),
                     )
                     Spacer(Modifier.height(2.dp))
+                    val isDuotone = tab == PassengerTab.OPTIONS || tab == PassengerTab.ACTIVITY
                     Icon(
                         painter = painterResource(id = tab.iconRes),
                         contentDescription = tab.label,
-                        tint = contentColor,
-                        modifier = Modifier.size(22.dp),
+                        tint = if (isDuotone) Color.Unspecified else contentColor,
+                        modifier = Modifier.size(if (isDuotone) 24.dp else 22.dp).alpha(if (selected) 1f else 0.55f),
                     )
                     Text(
                         text = tab.label,

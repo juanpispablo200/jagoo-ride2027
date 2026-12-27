@@ -578,7 +578,7 @@ private fun EmptyDriverCard(title: String, subtitle: String) {
                 modifier = Modifier.size(48.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(painter = painterResource(id = R.drawable.ic_driver_ganancias), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(26.dp))
+                    Icon(painter = painterResource(id = CoreR.drawable.ic_driver_ganancias), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(26.dp))
                 }
             }
             Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = OnBackgroundLight)
@@ -660,7 +660,7 @@ private fun WithdrawalHistoryItem(
                     shape = RoundedCornerShape(10.dp),
                     border = BorderStroke(1.dp, Primary.copy(alpha = 0.4f)),
                 ) {
-                    Icon(painter = painterResource(id = R.drawable.ic_driver_historial), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(18.dp))
+                    Icon(painter = painterResource(id = CoreR.drawable.ic_driver_historial), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Ver comprobante de pago", color = Primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
