@@ -53,6 +53,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.ui.res.painterResource
+import com.rideapp.core.R as CoreR
 
 private data class DriverFeedbackCard(
     val label: String,
@@ -140,7 +142,7 @@ fun DriverRatingScreen(
             modifier = Modifier.size(80.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.Person, contentDescription = null, tint = JagooWhite, modifier = Modifier.size(38.dp))
+                Icon(painter = painterResource(id = CoreR.drawable.ic_tena_perfil), contentDescription = null, tint = JagooWhite, modifier = Modifier.size(38.dp))
             }
         }
 

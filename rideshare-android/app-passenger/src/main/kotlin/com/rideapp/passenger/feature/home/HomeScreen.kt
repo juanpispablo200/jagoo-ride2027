@@ -79,6 +79,7 @@ import com.rideapp.passenger.ui.PassengerTab
 import com.rideapp.passenger.ui.RideAppBottomBar
 import com.rideapp.passenger.ui.rememberHorizontalMargin
 import com.rideapp.passenger.ui.responsiveMaxWidth
+import com.rideapp.core.R as CoreR
 
 @Composable
 fun HomeScreen(
@@ -403,7 +404,7 @@ fun HomeScreen(
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             Icon(
-                                                imageVector = Icons.Default.AccessTime,
+                                                painter = painterResource(id = CoreR.drawable.ic_tena_historial),
                                                 contentDescription = null,
                                                 tint = PassengerDarkColors.TextPrimary,
                                                 modifier = Modifier.size(20.dp),
@@ -497,13 +498,13 @@ fun HomeScreen(
                         )
                         ForYouIconCircle(
                             label = "Billetera",
-                            icon = Icons.Default.AccountBalanceWallet,
+                            iconRes = CoreR.drawable.ic_tena_pago,
                             onClick = onNavigateToWallet,
                             modifier = Modifier.weight(1f),
                         )
                         ForYouIconCircle(
                             label = "Seguridad",
-                            icon = Icons.Default.Security,
+                            iconRes = CoreR.drawable.ic_tena_emergencia,
                             onClick = onNavigateToSafety,
                             modifier = Modifier.weight(1f),
                         )
@@ -566,7 +567,7 @@ private fun ForYouVehicleCircle(
 @Composable
 private fun ForYouIconCircle(
     label: String,
-    icon: ImageVector,
+    @DrawableRes iconRes: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -586,9 +587,9 @@ private fun ForYouIconCircle(
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
-                    imageVector = icon,
+                    painter = painterResource(id = iconRes),
                     contentDescription = label,
-                    tint = PassengerDarkColors.TextPrimary,
+                    tint = Color(0xFF0B6B4F),
                     modifier = Modifier.size(28.dp),
                 )
             }

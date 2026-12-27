@@ -69,6 +69,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.rideapp.core.R as CoreR
 
 @Composable
 fun SelectServiceScreen(
@@ -378,7 +379,7 @@ fun SelectServiceScreen(
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             Icon(
-                                                imageVector = if (isCash) Icons.Default.Payments else Icons.Default.AccountBalanceWallet,
+                                                painter = painterResource(id = CoreR.drawable.ic_tena_pago),
                                                 contentDescription = null,
                                                 tint = PassengerDarkColors.CashBadgeTint,
                                                 modifier = Modifier.size(20.dp),
@@ -501,7 +502,7 @@ private fun DarkRideOptionRow(
                         color = PassengerDarkColors.TextPrimary,
                     )
                     Icon(
-                        imageVector = Icons.Default.Person,
+                        painter = painterResource(id = CoreR.drawable.ic_tena_perfil),
                         contentDescription = null,
                         tint = PassengerDarkColors.TextMuted,
                         modifier = Modifier.size(14.dp),

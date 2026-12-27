@@ -67,6 +67,8 @@ import com.rideapp.passenger.ui.rememberHorizontalMargin
 import com.rideapp.passenger.ui.responsiveMaxWidth
 import java.text.SimpleDateFormat
 import java.util.Locale
+import androidx.compose.ui.res.painterResource
+import com.rideapp.core.R as CoreR
 
 @Composable
 fun WalletScreen(
@@ -248,7 +250,7 @@ fun WalletScreen(
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
-                                            imageVector = Icons.Default.AccountBalanceWallet,
+                                            painter = painterResource(id = CoreR.drawable.ic_tena_pago),
                                             contentDescription = null,
                                             tint = PassengerDarkColors.BrandYellow,
                                             modifier = Modifier.size(18.dp),

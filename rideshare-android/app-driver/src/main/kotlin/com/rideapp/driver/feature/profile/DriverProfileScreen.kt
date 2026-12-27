@@ -60,6 +60,8 @@ import com.rideapp.core.ui.theme.OnBackgroundLight
 import com.rideapp.core.ui.theme.Primary
 import com.rideapp.core.ui.theme.PrimaryContainer
 import com.rideapp.core.ui.theme.TextSecondary
+import androidx.compose.ui.res.painterResource
+import com.rideapp.core.R as CoreR
 
 private val SoftSurface = Color(0xFFF6F8F7)
 private val JagooYellow = Color(0xFFFFD600)
@@ -169,7 +171,7 @@ fun DriverProfileScreen(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Star,
+                                painter = painterResource(id = CoreR.drawable.ic_tena_calificar),
                                 contentDescription = null,
                                 tint = JagooYellow,
                                 modifier = Modifier.size(15.dp),
@@ -192,7 +194,7 @@ fun DriverProfileScreen(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Icon(
-                                imageVector = Icons.Default.VerifiedUser,
+                                painter = painterResource(id = CoreR.drawable.ic_tena_conductor),
                                 contentDescription = null,
                                 tint = Primary,
                                 modifier = Modifier.size(13.dp),
@@ -218,7 +220,7 @@ fun DriverProfileScreen(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = Icons.Default.Person,
+                        painter = painterResource(id = CoreR.drawable.ic_tena_perfil),
                         contentDescription = null,
                         tint = Primary,
                         modifier = Modifier.size(32.dp),
@@ -330,7 +332,7 @@ fun DriverProfileScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Icon(Icons.Default.Flag, contentDescription = null, tint = Primary, modifier = Modifier.size(22.dp))
+            Icon(painter = painterResource(id = CoreR.drawable.ic_tena_emergencia), contentDescription = null, tint = Primary, modifier = Modifier.size(22.dp))
             Column {
                 Text("Reportar un problema", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = OnBackgroundLight)
                 Text("Envía una incidencia al equipo de soporte", fontSize = 12.sp, color = TextSecondary)

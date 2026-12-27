@@ -74,6 +74,8 @@ import com.rideapp.core.ui.theme.Primary
 import com.rideapp.core.ui.theme.PrimaryContainer
 import com.rideapp.core.ui.theme.TextSecondary
 import java.util.Locale
+import androidx.compose.ui.res.painterResource
+import com.rideapp.core.R as CoreR
 
 private val SoftBg = Color(0xFFF3F5F4)
 private val KeypadBg = Color(0xFFF1F3F2)
@@ -225,7 +227,7 @@ fun DriverActiveTripScreen(
                                 .background(Color(0x33EF4444)),
                         )
                         Icon(
-                            imageVector = Icons.Default.LocationOn,
+                            painter = painterResource(id = CoreR.drawable.ic_tena_ubicacion),
                             contentDescription = null,
                             tint = Color(0xFFDC2626),
                             modifier = Modifier.size(32.dp),
@@ -301,7 +303,7 @@ fun DriverActiveTripScreen(
                             horizontalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Navigation,
+                                painter = painterResource(id = CoreR.drawable.ic_tena_destino),
                                 contentDescription = "Navegar",
                                 tint = Color.White,
                                 modifier = Modifier.size(15.dp),
@@ -402,7 +404,7 @@ fun DriverActiveTripScreen(
                                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.Star,
+                                        painter = painterResource(id = CoreR.drawable.ic_tena_calificar),
                                         contentDescription = null,
                                         tint = Primary,
                                         modifier = Modifier.size(14.dp),
@@ -424,7 +426,7 @@ fun DriverActiveTripScreen(
                                     },
                                     modifier = Modifier.size(44.dp),
                                 ) {
-                                    Icon(Icons.Default.Call, contentDescription = "Llamar", tint = Primary)
+                                    Icon(painter = painterResource(id = CoreR.drawable.ic_tena_llamar), contentDescription = "Llamar", tint = Primary)
                                 }
                             }
 
@@ -432,7 +434,7 @@ fun DriverActiveTripScreen(
                                 onClick = { onNavigateToChat(tripId) },
                                 modifier = Modifier.size(44.dp),
                             ) {
-                                Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = "Chat", tint = Primary)
+                                Icon(painter = painterResource(id = CoreR.drawable.ic_tena_chat), contentDescription = "Chat", tint = Primary)
                             }
                         }
 
@@ -671,7 +673,7 @@ fun DriverActiveTripScreen(
                                     .defaultMinSize(minHeight = 52.dp),
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Navigation,
+                                    painter = painterResource(id = CoreR.drawable.ic_tena_destino),
                                     contentDescription = "Navegar",
                                     tint = OnBackgroundLight,
                                     modifier = Modifier.size(18.dp),

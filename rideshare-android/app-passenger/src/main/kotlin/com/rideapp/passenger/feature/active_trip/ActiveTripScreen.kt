@@ -70,6 +70,8 @@ import com.google.maps.android.compose.MarkerComposable
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
+import androidx.compose.ui.res.painterResource
+import com.rideapp.core.R as CoreR
 
 // Paleta institucional Uber + GAD Municipal de Tena
 private val InstitutionalNavy = Color(0xFF141824)
@@ -325,7 +327,7 @@ fun ActiveTripScreen(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Default.LocalTaxi,
+                                    painter = painterResource(id = CoreR.drawable.ic_tena_pedir_taxi),
                                     contentDescription = "Taxi en camino",
                                     tint = InstitutionalNavy,
                                     modifier = Modifier.size(20.dp),
@@ -447,7 +449,7 @@ fun ActiveTripScreen(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Shield,
+                            painter = painterResource(id = CoreR.drawable.ic_tena_emergencia),
                             contentDescription = "Emergencia 911",
                             tint = EmergencyRed,
                             modifier = Modifier.size(17.dp),
@@ -598,7 +600,7 @@ fun ActiveTripScreen(
                                             color = TextPrimary,
                                         )
                                         Icon(
-                                            imageVector = Icons.Default.Star,
+                                            painter = painterResource(id = CoreR.drawable.ic_tena_calificar),
                                             contentDescription = null,
                                             tint = Color(0xFFF59E0B),
                                             modifier = Modifier.size(11.dp),
@@ -703,7 +705,7 @@ fun ActiveTripScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.Chat,
+                                    painter = painterResource(id = CoreR.drawable.ic_tena_chat),
                                     contentDescription = "Enviar mensaje",
                                     tint = InstitutionalNavy,
                                     modifier = Modifier.size(18.dp),
@@ -727,7 +729,7 @@ fun ActiveTripScreen(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Default.Call,
+                                    painter = painterResource(id = CoreR.drawable.ic_tena_llamar),
                                     contentDescription = "Llamar al conductor",
                                     tint = InstitutionalNavy,
                                     modifier = Modifier.size(20.dp),
@@ -774,7 +776,7 @@ fun ActiveTripScreen(
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Close,
+                                    painter = painterResource(id = CoreR.drawable.ic_tena_cancelar),
                                     contentDescription = null,
                                     tint = EmergencyRed,
                                     modifier = Modifier.size(15.dp),

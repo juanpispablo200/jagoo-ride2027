@@ -73,6 +73,8 @@ import com.rideapp.core.ui.theme.PrimaryContainer
 import com.rideapp.core.ui.theme.TextSecondary
 import java.text.SimpleDateFormat
 import java.util.Locale
+import androidx.compose.ui.res.painterResource
+import com.rideapp.core.R as CoreR
 
 private val SoftSurface = Color(0xFFF7F7F7)
 private val JagooYellow = Color(0xFF181B2A)
@@ -334,7 +336,7 @@ fun EarningsScreen(
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = 50.dp),
                         ) {
-                            Icon(Icons.Default.AccountBalance, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(painter = painterResource(id = CoreR.drawable.ic_tena_pago), contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = when {
@@ -575,7 +577,7 @@ private fun EmptyDriverCard(title: String, subtitle: String) {
                 modifier = Modifier.size(48.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.AccountBalanceWallet, contentDescription = null, tint = Primary, modifier = Modifier.size(24.dp))
+                    Icon(painter = painterResource(id = CoreR.drawable.ic_tena_ganancias), contentDescription = null, tint = Primary, modifier = Modifier.size(24.dp))
                 }
             }
             Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = OnBackgroundLight)
@@ -657,7 +659,7 @@ private fun WithdrawalHistoryItem(
                     shape = RoundedCornerShape(10.dp),
                     border = BorderStroke(1.dp, Primary.copy(alpha = 0.4f)),
                 ) {
-                    Icon(Icons.Default.Receipt, contentDescription = null, tint = Primary, modifier = Modifier.size(16.dp))
+                    Icon(painter = painterResource(id = CoreR.drawable.ic_tena_historial), contentDescription = null, tint = Primary, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Ver comprobante de pago", color = Primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }

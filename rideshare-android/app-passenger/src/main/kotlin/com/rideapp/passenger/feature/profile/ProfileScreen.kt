@@ -64,6 +64,9 @@ import com.rideapp.passenger.ui.PassengerTab
 import com.rideapp.passenger.ui.RideAppBottomBar
 import com.rideapp.passenger.ui.rememberHorizontalMargin
 import com.rideapp.passenger.ui.responsiveMaxWidth
+import androidx.annotation.DrawableRes
+import androidx.compose.ui.res.painterResource
+import com.rideapp.core.R as CoreR
 
 @Composable
 fun ProfileScreen(
@@ -137,7 +140,7 @@ fun ProfileScreen(
                                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.Star,
+                                        painter = painterResource(id = CoreR.drawable.ic_tena_calificar),
                                         contentDescription = null,
                                         tint = PassengerDarkColors.BrandYellow,
                                         modifier = Modifier.size(14.dp),
@@ -193,7 +196,7 @@ fun ProfileScreen(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = Icons.Default.Person,
+                                painter = painterResource(id = CoreR.drawable.ic_tena_perfil),
                                 contentDescription = "Editar perfil",
                                 tint = PassengerDarkColors.TextPrimary,
                                 modifier = Modifier.size(32.dp),
@@ -233,7 +236,7 @@ fun ProfileScreen(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        imageVector = Icons.Default.AccountBalanceWallet,
+                                        painter = painterResource(id = CoreR.drawable.ic_tena_pago),
                                         contentDescription = null,
                                         tint = PassengerDarkColors.BrandYellow,
                                         modifier = Modifier.size(18.dp),
@@ -308,7 +311,7 @@ fun ProfileScreen(
             // Lista directa estilo Uber (sin cajas ni bordes alrededor)
             item(key = "menu_safety") {
                 UberStyleMenuRow(
-                    icon = Icons.Default.Shield,
+                    iconRes = CoreR.drawable.ic_tena_emergencia,
                     iconTint = PassengerDarkColors.BrandYellow,
                     title = "Centro de seguridad",
                     subtitle = "PIN de viaje, ubicación en vivo y ECU 911",
@@ -320,7 +323,7 @@ fun ProfileScreen(
 
             item(key = "menu_contacts") {
                 UberStyleMenuRow(
-                    icon = Icons.Default.PersonAddAlt1,
+                    iconRes = CoreR.drawable.ic_tena_llamar,
                     title = "Contactos de emergencia",
                     subtitle = "Administra tus contactos de confianza en Tena Se Mueve",
                     horizontalMargin = horizontalMargin,
@@ -330,7 +333,7 @@ fun ProfileScreen(
 
             item(key = "menu_settings") {
                 UberStyleMenuRow(
-                    icon = Icons.Default.Settings,
+                    iconRes = CoreR.drawable.ic_tena_ajustes,
                     title = "Configuración",
                     subtitle = null,
                     horizontalMargin = horizontalMargin,
@@ -340,7 +343,7 @@ fun ProfileScreen(
 
             item(key = "menu_wallet") {
                 UberStyleMenuRow(
-                    icon = Icons.Default.AccountBalanceWallet,
+                    iconRes = CoreR.drawable.ic_tena_pago,
                     title = "Billetera y recargas",
                     subtitle = "Consulta tu saldo y solicita recargas",
                     horizontalMargin = horizontalMargin,
@@ -350,9 +353,9 @@ fun ProfileScreen(
 
             item(key = "menu_history") {
                 UberStyleMenuRow(
-                    icon = Icons.Default.History,
+                    iconRes = CoreR.drawable.ic_tena_historial,
                     title = "Historial de viajes",
-                    subtitle = "Revisa tus recorridos en Taxi, Taxi Plus y Moto",
+                    subtitle = "Revisa tus recorridos en Taxi Oficial",
                     horizontalMargin = horizontalMargin,
                     onClick = onNavigateToHistory,
                 )
@@ -360,7 +363,7 @@ fun ProfileScreen(
 
             item(key = "menu_help") {
                 UberStyleMenuRow(
-                    icon = Icons.AutoMirrored.Filled.HelpOutline,
+                    iconRes = CoreR.drawable.ic_tena_chat,
                     title = "Centro de ayuda",
                     subtitle = "Reporta un problema con un viaje o tu cuenta",
                     horizontalMargin = horizontalMargin,
@@ -370,7 +373,7 @@ fun ProfileScreen(
 
             item(key = "menu_manage_account") {
                 UberStyleMenuRow(
-                    icon = Icons.Default.Person,
+                    iconRes = CoreR.drawable.ic_tena_perfil,
                     title = "Administra la cuenta Tena Se Mueve",
                     subtitle = uiState.email.ifBlank { "Edita tu nombre y teléfono" },
                     horizontalMargin = horizontalMargin,
@@ -470,7 +473,8 @@ fun ProfileScreen(
 
 @Composable
 private fun UberStyleMenuRow(
-    icon: ImageVector,
+    icon: ImageVector? = null,
+    @DrawableRes iconRes: Int? = null,
     title: String,
     subtitle: String? = null,
     badgeText: String? = null,
@@ -489,12 +493,21 @@ private fun UberStyleMenuRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = iconTint,
-            modifier = Modifier.size(24.dp),
-        )
+        if (iconRes != null) {
+            Icon(
+                painter = painterResource(id = iconRes),
+                contentDescription = null,
+                tint = iconTint,
+                modifier = Modifier.size(24.dp),
+            )
+        } else if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = iconTint,
+                modifier = Modifier.size(24.dp),
+            )
+        }
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(3.dp),
