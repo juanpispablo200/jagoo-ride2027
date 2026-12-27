@@ -8,7 +8,7 @@ import type L from 'leaflet'
 
 interface LiveMapWidgetProps {
   initialTaxisOnline: number
-  initialMotosOnline: number
+  initialMotosOnline?: number
 }
 
 interface ActiveTripSummary {
@@ -31,10 +31,9 @@ interface LiveDriverPoint {
   current_lng: number | null
 }
 
-type VehicleFilter = 'all' | 'taxi' | 'moto'
 type MapStyle = 'roadmap' | 'hybrid'
 
-const LOJA_CENTER: [number, number] = [-3.9931, -79.2042]
+const TENA_CENTER: [number, number] = [-0.9938, -77.8129]
 
 const GOOGLE_TILES: Record<MapStyle, string> = {
   roadmap: 'https://mt{s}.google.com/vt/lyrs=m&hl=es&x={x}&y={y}&z={z}',
@@ -43,13 +42,10 @@ const GOOGLE_TILES: Record<MapStyle, string> = {
 
 export default function LiveMapWidget({
   initialTaxisOnline,
-  initialMotosOnline,
 }: LiveMapWidgetProps) {
   const [taxisOnline, setTaxisOnline] = useState(initialTaxisOnline)
-  const [motosOnline, setMotosOnline] = useState(initialMotosOnline)
   const [drivers, setDrivers] = useState<LiveDriverPoint[]>([])
   const [activeTrips, setActiveTrips] = useState<ActiveTripSummary[]>([])
-  const [filter, setFilter] = useState<VehicleFilter>('all')
   const [mapStyle, setMapStyle] = useState<MapStyle>('roadmap')
   const [refreshing, setRefreshing] = useState(false)
 
@@ -58,6 +54,7 @@ export default function LiveMapWidget({
   const tileLayerRef = useRef<L.TileLayer | null>(null)
   const layerGroupRef = useRef<L.LayerGroup | null>(null)
   const leafletRef = useRef<typeof L | null>(null)
+  const hasAutoFittedRef = useRef(false)
 
   const fetchLive = useCallback(async () => {
     setRefreshing(true)
@@ -77,19 +74,18 @@ export default function LiveMapWidget({
           .eq('status', 'approved'),
       ])
 
-      const liveDrivers = (driversData as LiveDriverPoint[]) ?? []
+      const liveDrivers = ((driversData as LiveDriverPoint[]) ?? []).filter(
+        (d) => d.vehicle_type !== 'moto'
+      )
       setDrivers(liveDrivers)
       setActiveTrips((tripsData as ActiveTripSummary[]) ?? [])
-      setTaxisOnline(
-        liveDrivers.filter((d) => d.vehicle_type === 'taxi' || d.vehicle_type === 'taxi_plus').length
-      )
-      setMotosOnline(liveDrivers.filter((d) => d.vehicle_type === 'moto').length)
+      setTaxisOnline(liveDrivers.length)
     } finally {
       setRefreshing(false)
     }
   }, [])
 
-  // Inicializar mapa real Leaflet en Loja, Ecuador
+  // Inicializar mapa real Leaflet en Tena, Napo
   useEffect(() => {
     let cancelled = false
 
@@ -100,7 +96,7 @@ export default function LiveMapWidget({
 
       leafletRef.current = leaflet
       const map = leaflet.map(mapContainerRef.current, {
-        center: LOJA_CENTER,
+        center: TENA_CENTER,
         zoom: 14,
         zoomControl: true,
         attributionControl: false,
@@ -153,35 +149,35 @@ export default function LiveMapWidget({
     }
   }, [fetchLive])
 
-  // Renderizar marcadores de conductores y viajes activos en el mapa
+  // Renderizar marcadores de taxis y viajes activos en el mapa
   useEffect(() => {
     const leaflet = leafletRef.current
     const layer = layerGroupRef.current
-    if (!leaflet || !layer) return
+    const map = mapRef.current
+    if (!leaflet || !layer || !map) return
 
     layer.clearLayers()
+    const coords: [number, number][] = []
 
-    const visibleDrivers = drivers.filter((d) => {
-      if (filter === 'taxi') return d.vehicle_type === 'taxi' || d.vehicle_type === 'taxi_plus'
-      if (filter === 'moto') return d.vehicle_type === 'moto'
-      return true
-    })
-
-    for (const d of visibleDrivers) {
+    for (const d of drivers) {
       if (d.current_lat == null || d.current_lng == null) continue
-      const isMoto = d.vehicle_type === 'moto'
+      coords.push([d.current_lat, d.current_lng])
+      const plate = d.license_plate || 'TAXI'
       const markerIcon = leaflet.divIcon({
         className: 'jagoo-driver-pin',
-        html: `<div style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9999px;background:${isMoto ? '#0B5D2E' : '#FFD600'};color:${isMoto ? '#FFFFFF' : '#141C18'};border:2.5px solid #FFFFFF;box-shadow:0 2px 8px rgba(0,0,0,0.25);font-weight:800;font-size:11px;">${isMoto ? 'M' : 'T'}</div>`,
-        iconSize: [30, 30],
-        iconAnchor: [15, 15],
+        html: `<div style="display:flex;flex-direction:column;align-items:center;">
+          <div style="background:#141824;color:#FFFFFF;font-family:system-ui,sans-serif;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.22);margin-bottom:2px;">${plate}</div>
+          <div style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9999px;background:#FFD000;color:#141824;border:2.5px solid #FFFFFF;box-shadow:0 2px 8px rgba(0,0,0,0.28);font-weight:800;font-size:12px;">T</div>
+        </div>`,
+        iconSize: [64, 52],
+        iconAnchor: [32, 36],
       })
 
       leaflet
         .marker([d.current_lat, d.current_lng], { icon: markerIcon })
         .bindPopup(
           `<div style="font-family:system-ui,sans-serif;font-size:12px;">
-            <strong>${isMoto ? 'Moto' : 'Taxi'} · ${d.license_plate}</strong><br/>
+            <strong>Taxi · ${plate}</strong><br/>
             <span>${d.vehicle_brand} ${d.vehicle_model}</span><br/>
             <span style="color:#0B5D2E;font-weight:600;">En línea</span>
           </div>`
@@ -191,6 +187,7 @@ export default function LiveMapWidget({
 
     for (const trip of activeTrips) {
       if (trip.origin_lat == null || trip.origin_lng == null) continue
+      coords.push([trip.origin_lat, trip.origin_lng])
       const tripIcon = leaflet.divIcon({
         className: 'jagoo-trip-pin',
         html: `<div style="width:14px;height:14px;border-radius:9999px;background:#DC2626;border:2.5px solid #FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>`,
@@ -207,72 +204,58 @@ export default function LiveMapWidget({
         )
         .addTo(layer)
     }
-  }, [drivers, activeTrips, filter])
+
+    if (!hasAutoFittedRef.current && coords.length > 0) {
+      hasAutoFittedRef.current = true
+      if (coords.length === 1) {
+        map.setView(coords[0], 15, { animate: true })
+      } else {
+        map.fitBounds(coords, { padding: [48, 48], maxZoom: 16 })
+      }
+    }
+  }, [drivers, activeTrips])
 
   function handleRecenter() {
-    mapRef.current?.setView(LOJA_CENTER, 14, { animate: true })
+    const map = mapRef.current
+    if (!map) return
+    const pts = drivers
+      .filter((d) => d.current_lat != null && d.current_lng != null)
+      .map((d) => [d.current_lat!, d.current_lng!] as [number, number])
+    if (pts.length === 1) {
+      map.setView(pts[0], 15, { animate: true })
+    } else if (pts.length > 1) {
+      map.fitBounds(pts, { padding: [48, 48], maxZoom: 16 })
+    } else {
+      map.setView(TENA_CENTER, 14, { animate: true })
+    }
   }
 
   return (
-    <div className="flex flex-col rounded-2xl border border-[#E4EAE6] bg-white p-5 lg:col-span-2">
-      {/* Header con filtros y controles reales */}
+    <div className="flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] lg:col-span-2">
+      {/* Header con controles */}
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-[#111C18]">Mapa operativo · Loja</h2>
-          <p className="text-xs text-[#64746C]">
-            Ubicación en tiempo real de conductores conectados y viajes activos
+          <h2 className="text-base font-bold text-slate-900">Mapa operativo · Tena</h2>
+          <p className="text-xs text-slate-500">
+            Ubicación en tiempo real de taxis conectados y viajes activos
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Filtros interactivos */}
-          <div className="flex rounded-lg border border-[#E4EAE6] bg-[#F8FAF9] p-0.5 text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => setFilter('all')}
-              className={`rounded-md px-2.5 py-1 transition-colors ${
-                filter === 'all'
-                  ? 'bg-white text-[#111C18] shadow-xs'
-                  : 'text-[#64746C] hover:text-[#111C18]'
-              }`}
-            >
-              Todos ({taxisOnline + motosOnline})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter('taxi')}
-              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors ${
-                filter === 'taxi'
-                  ? 'bg-[#FFF8D6] text-[#141C18]'
-                  : 'text-[#64746C] hover:text-[#111C18]'
-              }`}
-            >
-              <span className="h-2 w-2 rounded-full bg-[#FFD600]" />
-              Taxis ({taxisOnline})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter('moto')}
-              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors ${
-                filter === 'moto'
-                  ? 'bg-[#EDF6F1] text-[#0B5D2E]'
-                  : 'text-[#64746C] hover:text-[#111C18]'
-              }`}
-            >
-              <span className="h-2 w-2 rounded-full bg-[#0B5D2E]" />
-              Motos ({motosOnline})
-            </button>
-          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200/80 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-[#0B5D2E]">
+            <span className="h-2 w-2 rounded-full bg-emerald-600" />
+            Taxis en línea: {taxisOnline}
+          </span>
 
           {/* Selector Mapa / Satélite de Google */}
-          <div className="flex rounded-lg border border-[#E4EAE6] bg-[#F8FAF9] p-0.5 text-xs font-semibold">
+          <div className="flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-semibold">
             <button
               type="button"
               onClick={() => setMapStyle('roadmap')}
               className={`rounded-md px-2.5 py-1 transition-colors ${
                 mapStyle === 'roadmap'
-                  ? 'bg-white text-[#111C18] shadow-xs'
-                  : 'text-[#64746C] hover:text-[#111C18]'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               Google Mapa
@@ -283,7 +266,7 @@ export default function LiveMapWidget({
               className={`rounded-md px-2.5 py-1 transition-colors ${
                 mapStyle === 'hybrid'
                   ? 'bg-[#0B5D2E] text-white'
-                  : 'text-[#64746C] hover:text-[#111C18]'
+                  : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               Satélite
@@ -293,8 +276,8 @@ export default function LiveMapWidget({
           <button
             type="button"
             onClick={handleRecenter}
-            title="Centrar mapa en Loja"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E4EAE6] bg-white text-[#4B5A53] transition-colors hover:bg-[#F4F7F5] hover:text-[#0B5D2E]"
+            title="Centrar en flota activa o Tena"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#0B5D2E]"
           >
             <Crosshair className="h-4 w-4" />
           </button>
@@ -304,19 +287,18 @@ export default function LiveMapWidget({
             onClick={fetchLive}
             disabled={refreshing}
             title="Actualizar mapa"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E4EAE6] bg-white text-[#4B5A53] transition-colors hover:bg-[#F4F7F5] hover:text-[#0B5D2E] disabled:opacity-50"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#0B5D2E] disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>
 
-      {/* Mapa real interactivo de Loja */}
-      <div className="relative h-[320px] w-full overflow-hidden rounded-xl border border-[#E4EAE6] bg-[#EDF2EF]">
-        <div ref={mapContainerRef} className="h-full w-full z-0" />
+      {/* Mapa real interactivo */}
+      <div className="relative h-[320px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+        <div ref={mapContainerRef} className="z-0 h-full w-full" />
 
-        {/* Badge flotante compacto en esquina inferior izquierda */}
-        <div className="pointer-events-none absolute bottom-3 left-3 z-[400] rounded-lg border border-[#E4EAE6] bg-white/95 px-3 py-1.5 text-xs font-medium text-[#111C18] shadow-xs backdrop-blur-xs">
+        <div className="pointer-events-none absolute bottom-3 left-3 z-[400] rounded-lg border border-slate-200 bg-white/95 px-3 py-1.5 text-xs font-medium text-slate-800 shadow-xs backdrop-blur-xs">
           {activeTrips.length === 0
             ? 'Sin viajes en curso · Haz zoom o mueve el mapa libremente'
             : `${activeTrips.length} viaje(s) activo(s) en seguimiento`}
@@ -330,18 +312,18 @@ export default function LiveMapWidget({
             <Link
               key={trip.id}
               href={`/dashboard/trips/${trip.id}`}
-              className="flex items-center justify-between gap-2.5 rounded-xl border border-[#E4EAE6] bg-[#F8FAF9] px-3.5 py-2.5 transition-colors hover:border-[#0B5D2E] hover:bg-white"
+              className="flex items-center justify-between gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 transition-colors hover:border-[#0B5D2E] hover:bg-white"
             >
               <div className="flex min-w-0 items-center gap-2.5">
-                <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-[#EDF6F1] text-[#0B5D2E]">
+                <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-[#0B5D2E]">
                   <MapPin className="h-3.5 w-3.5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-[#111C18]">
+                  <p className="truncate text-xs font-semibold text-slate-900">
                     {trip.origin_address || 'Origen'} → {trip.destination_address || 'Destino'}
                   </p>
-                  <p className="text-[11px] text-[#64746C]">
-                    {trip.vehicle_type === 'moto' ? 'Moto' : 'Taxi'} · {trip.status}
+                  <p className="text-[11px] text-slate-500">
+                    Taxi · {trip.status}
                   </p>
                 </div>
               </div>

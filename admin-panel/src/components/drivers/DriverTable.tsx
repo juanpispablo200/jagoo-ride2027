@@ -74,9 +74,7 @@ export default function DriverTable({
                     {driver.profiles?.full_name ?? '—'}
                   </TableCell>
                   <TableCell>{formatPhone(driver.profiles?.phone ?? null)}</TableCell>
-                  <TableCell>
-                    {driver.vehicle_type === 'moto' ? 'Moto' : 'Taxi'}
-                  </TableCell>
+                  <TableCell>Taxi</TableCell>
                   <TableCell>{driver.license_plate}</TableCell>
                   <TableCell>
                     <DriverStatusBadge status={driver.status} />
