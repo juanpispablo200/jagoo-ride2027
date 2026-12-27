@@ -9,39 +9,12 @@ const PASSENGER_APK_URL =
 const DRIVER_APK_URL =
   'https://github.com/juanpispablo200/jagoo-ride2027/raw/apk-builds/jagoo-ride-tena-driver.apk'
 
-const TENA_ROUTES = [
-  {
-    id: '0',
-    label: 'Parque Central de Tena → Malecón Escénico',
-    fare: '$1.75',
-    meta: '1.8 km · ~5 min · Taxi Oficial (4 pasajeros)',
-  },
-  {
-    id: '1',
-    label: 'Centro de Tena → Terminal Terrestre',
-    fare: '$2.40',
-    meta: '3.2 km · ~8 min · Taxi Oficial (4 pasajeros)',
-  },
-  {
-    id: '2',
-    label: 'Barrio Aeropuerto → Hospital José María Velasco Ibarra',
-    fare: '$2.10',
-    meta: '2.6 km · ~7 min · Taxi Oficial (4 pasajeros)',
-  },
-  {
-    id: '3',
-    label: 'Parque Lineal → Universidad Regional Amazónica Ikiam',
-    fare: '$4.50',
-    meta: '7.4 km · ~14 min · Taxi Oficial (4 pasajeros)',
-  },
-]
-
 const PHONE_MODES = {
   passenger: {
     features: [
       {
         idx: '01',
-        title: 'Tarifa oficial antes de viajar',
+        title: 'Tarifa clara antes de viajar',
         desc: 'Conoce el costo estimado de tu carrera en Tena antes de confirmar el taxi, sin cobros sorpresa.',
       },
       {
@@ -61,43 +34,27 @@ const PHONE_MODES = {
       {
         idx: '01',
         title: 'GPS en segundo plano optimizado',
-        desc: 'Mantén tu unidad visible en el mapa municipal y recibe solicitudes cercanas sin consumir datos en exceso.',
+        desc: 'Mantén tu unidad visible en el mapa y recibe solicitudes cercanas sin consumir datos en exceso.',
       },
       {
         idx: '02',
         title: 'Ganancias claras y retiros al banco',
-        desc: 'Consulta tus ingresos del día con cifras tabulares y solicita retiros desde $5.00 con comprobante de Tesorería.',
+        desc: 'Consulta tus ingresos del día con cifras claras y solicita retiros desde $5.00 con comprobante oficial.',
       },
       {
         idx: '03',
         title: 'Cero distracciones al conducir',
-        desc: 'Botones amplios de 52dp, alto contraste para sol directo y avisos institucionales solo cuando estás desconectado.',
+        desc: 'Botones amplios, alto contraste para sol directo y anuncios solo cuando estás desconectado.',
       },
     ],
   },
 }
 
 export default function JagooLandingPage({ isAdmin }: { isAdmin: boolean }) {
-  const [routeIndex, setRouteIndex] = useState<number>(0)
   const [phoneMode, setPhoneMode] = useState<'passenger' | 'driver'>('passenger')
-
-  const activeRoute = TENA_ROUTES[routeIndex] ?? TENA_ROUTES[0]
 
   return (
     <div className="min-h-screen bg-white text-[#0F131A] selection:bg-[#FFD000] selection:text-[#141824]">
-      {/* Franja Cívica Superior */}
-      <div className="border-b border-emerald-200/70 bg-[#F2F8F5] text-[11px] font-semibold tracking-wider text-[#0B5D2E]">
-        <div className="mx-auto flex h-9 max-w-[1200px] items-center justify-between px-6">
-          <div className="flex items-center gap-2">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-600" />
-            <span>SISTEMA DE MOVILIDAD URBANA · CANTÓN TENA, NAPO</span>
-          </div>
-          <span className="hidden sm:inline text-emerald-800/80">
-            EXCLUSIVO TAXIS OFICIALES AUTORIZADOS
-          </span>
-        </div>
-      </div>
-
       {/* Navegación Minimalista */}
       <header className="sticky top-0 z-50 border-b border-[#E6E7EB] bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-[76px] max-w-[1200px] items-center justify-between gap-6 px-6">
@@ -150,96 +107,76 @@ export default function JagooLandingPage({ isAdmin }: { isAdmin: boolean }) {
         </div>
       </header>
 
-      {/* Hero Editorial Asimétrico */}
-      <section id="inicio" className="border-b border-[#E6E7EB] py-14 lg:py-20">
+      {/* Hero Editorial Limpio */}
+      <section id="inicio" className="border-b border-slate-200/80 bg-white py-16 lg:py-24">
         <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-6 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <div className="mb-4 inline-flex items-center gap-2 text-[11.5px] font-extrabold uppercase tracking-[0.1em] text-[#018A26]">
-              <span className="inline-block h-0.5 w-5 bg-[#018A26]" />
-              Movilidad Pública Inteligente
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-[#0B5D2E] ring-1 ring-emerald-200/80">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+              Jagoo Ride · Tena, Napo
             </div>
 
-            <h1 className="text-4xl font-extrabold leading-[1.04] tracking-[-0.035em] text-[#0F131A] sm:text-[52px]">
-              El taxi oficial de Tena, ahora con trazabilidad y tarifa justa.
+            <h1 className="text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] text-slate-900 sm:text-[52px]">
+              Pide tu taxi seguro en Tena, en segundos.
             </h1>
 
-            <p className="mt-5 max-w-[500px] text-[16px] leading-relaxed text-[#3A4250]">
-              Conectamos a ciudadanos y visitantes con unidades de taxi
-              habilitadas en el cantón Tena. Verificación documental, código PIN
-              al abordar y supervisión en vivo desde la Consola Municipal.
+            <p className="mt-5 max-w-[500px] text-[16px] leading-relaxed text-slate-600">
+              Viaja con taxis autorizados y conductores verificados, sigue la
+              llegada de tu unidad en el mapa en tiempo real y confirma tu
+              recorrido con código PIN.
             </p>
 
-            {/* Selector de Ruta Minimalista */}
-            <div className="mt-8 max-w-[520px] rounded-[14px] border border-[#E6E7EB] bg-[#F7F7F5] p-4">
-              <div className="mb-2.5 flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.08em] text-[#6E7685]">
-                <span>Estimador de ruta · Tena</span>
-                <span className="text-[#018A26]">Tarifa oficial Taxi</span>
-              </div>
-              <select
-                value={routeIndex}
-                onChange={(e) => setRouteIndex(Number(e.target.value))}
-                aria-label="Seleccionar ruta en Tena"
-                className="w-full rounded-[10px] border border-[#E6E7EB] bg-white px-3.5 py-3 text-sm font-semibold text-[#0F131A] focus:border-[#141824] focus:outline-none"
-              >
-                {TENA_ROUTES.map((r, i) => (
-                  <option key={r.id} value={i}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
-              <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-[#E6E7EB] pt-3.5">
-                <div>
-                  <div className="text-[28px] font-extrabold leading-none tracking-tight tabular-nums text-[#0F131A]">
-                    {activeRoute.fare}
-                  </div>
-                  <div className="mt-1 text-xs text-[#6E7685] tabular-nums">
-                    {activeRoute.meta}
-                  </div>
-                </div>
-                <a
-                  href={PASSENGER_APK_URL}
-                  className="inline-flex rounded-[10px] bg-[#0B5D2E] px-4 py-2.5 text-[13px] font-bold text-white transition hover:bg-[#084924]"
-                >
-                  Pedir en la App
-                </a>
-              </div>
-            </div>
-
-            <div id="descargas" className="mt-6 flex flex-wrap items-center gap-3">
+            <div id="descargas" className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href={PASSENGER_APK_URL}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#FFD000] px-6 py-3.5 text-sm font-extrabold text-[#141824] transition hover:bg-[#E5BA00]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0B5D2E] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#084924]"
               >
                 <Download className="h-4 w-4" />
-                Descargar App Pasajero (APK)
+                Descargar App Pasajero
               </a>
               <a
                 href={DRIVER_APK_URL}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#E6E7EB] bg-white px-6 py-3.5 text-sm font-bold text-[#0F131A] transition hover:border-[#0F131A] hover:bg-[#F7F7F5]"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-bold text-slate-800 transition hover:border-slate-300 hover:bg-slate-50"
               >
-                App Conductor Taxi (APK)
+                <Download className="h-4 w-4 text-[#0B5D2E]" />
+                App Conductor Taxi
               </a>
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-100 pt-6 text-xs font-semibold text-slate-500">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#0B5D2E]" />
+                GPS en vivo
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#0B5D2E]" />
+                Código PIN de abordaje
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#0B5D2E]" />
+                Efectivo o billetera
+              </span>
             </div>
           </div>
 
           <div className="lg:col-span-6">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-[#141824] shadow-[0_30px_60px_-20px_rgba(15,19,26,0.22)]">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[22px] border border-slate-200/90 bg-slate-100 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.16)]">
               <img
                 src="/images/tena-hero-taxi.jpg"
                 alt="Taxi oficial circulando junto al Río Tena en Napo, Ecuador"
                 className="h-full w-full object-cover"
               />
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-4 rounded-xl border border-white/15 bg-[#141824]/85 px-4 py-3.5 text-white backdrop-blur-md">
+              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-4 rounded-2xl border border-white/80 bg-white/95 px-4 py-3.5 text-slate-900 shadow-lg backdrop-blur-md">
                 <div>
-                  <div className="text-[13px] font-bold">
-                    Red de Taxis Habilitados · Cantón Tena
+                  <div className="text-[13px] font-bold text-slate-900">
+                    Taxis verificados · Cantón Tena
                   </div>
-                  <div className="text-[11.5px] text-white/70">
-                    Monitoreo GPS continuo y control de calidad municipal
+                  <div className="text-[11.5px] text-slate-500">
+                    Seguimiento GPS en vivo y soporte local
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#00C875]/35 bg-[#00C875]/15 px-2.5 py-1 text-[11px] font-bold text-[#00C875]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#00C875]" />
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-[#0B5D2E] ring-1 ring-emerald-200/80">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
                   Operativo 24/7
                 </span>
               </div>
