@@ -20,7 +20,7 @@ const EMPTY_ACCOUNT: JagooBankAccount = {
   bank: '',
   account_type: 'Corriente',
   account_number: '',
-  holder_name: 'Jagoo Ride Ecuador',
+  holder_name: 'Tena Se Mueve',
   holder_id: '',
 }
 
@@ -217,7 +217,7 @@ export default function WalletSettingsForm() {
             <div className="space-y-4">
               <div>
                 <label className="mb-1.5 block text-[11.5px] font-bold uppercase tracking-wider text-[#5A6B60]">
-                  Comisión Jagoo Ride
+                  Comisión Tena Se Mueve
                 </label>
                 <div className="relative">
                   <input
@@ -297,7 +297,7 @@ export default function WalletSettingsForm() {
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <div className="rounded-lg bg-white p-2.5 ring-1 ring-[#E2EAE5]">
                   <span className="block text-[10.5px] font-semibold uppercase text-[#5A6B60]">
-                    Comisión Jagoo ({previewCommission.toFixed(1)}%)
+                    Comisión Tena Se Mueve ({previewCommission.toFixed(1)}%)
                   </span>
                   <span className="mt-0.5 block text-lg font-extrabold text-[#0B5D2E] tabular-nums">
                     ${sampleJagoo.toFixed(2)}
@@ -441,7 +441,7 @@ export default function WalletSettingsForm() {
                       </label>
                       <input
                         type="text"
-                        placeholder="Ej. Jagoo Ride S.A.S."
+                        placeholder="Ej. Tena Se Mueve"
                         value={acc.holder_name}
                         onChange={(e) => handleAccountChange(idx, 'holder_name', e.target.value)}
                         className="w-full rounded-xl border border-[#DCE5DF] bg-white px-3.5 py-2 text-sm font-medium text-[#101C15] focus:border-[#0B5D2E] focus:outline-none focus:ring-2 focus:ring-[#0B5D2E]/15"

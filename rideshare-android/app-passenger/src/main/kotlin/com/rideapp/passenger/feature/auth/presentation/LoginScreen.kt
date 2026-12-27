@@ -168,7 +168,7 @@ fun LoginScreen(
                                 color = Color(0xFFFFD000),
                             )
                             Text(
-                                text = "Jagoo Ride · Taxi Oficial",
+                                text = "Tena Se Mueve · Taxi Oficial",
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = Color.White,

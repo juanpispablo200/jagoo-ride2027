@@ -23,7 +23,7 @@ export default async function AdsPage() {
       <PageHero
         badge="Publicidad · GAD Municipal de Tena"
         title="Publicidad y Comunicados"
-        description="Publica banners y videos cortos que se muestran en vivo dentro de Jagoo Ride Tena (Pasajero y Conductor)."
+        description="Publica banners y videos cortos que se muestran en vivo dentro de Tena Se Mueve (Pasajero y Conductor)."
       />
 
       <AdsManagerClient initialCampaigns={campaigns} canEdit={canEdit} />

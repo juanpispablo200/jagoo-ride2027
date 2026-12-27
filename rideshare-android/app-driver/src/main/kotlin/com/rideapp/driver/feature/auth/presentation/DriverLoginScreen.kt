@@ -114,7 +114,7 @@ fun DriverLoginScreen(
                     modifier = Modifier.size(64.dp),
                 )
                 Text(
-                    text = "JAGOO CONDUCTOR · TENA",
+                    text = "TENA SE MUEVE · CONDUCTOR",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = Color(0xFFFFD000),

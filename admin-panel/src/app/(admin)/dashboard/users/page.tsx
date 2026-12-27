@@ -26,7 +26,7 @@ export default function UsersPage() {
       <PageHero
         badge="Directorio de Cuentas"
         title="Gestión de Usuarios"
-        description={`Administra pasajeros, conductores y administradores activos en Jagoo Ride (${totalCount} registrados).`}
+        description={`Administra pasajeros, conductores y administradores activos en Tena Se Mueve (${totalCount} registrados).`}
         actions={
           <button
             type="button"

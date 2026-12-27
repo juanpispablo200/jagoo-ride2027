@@ -138,7 +138,7 @@ fun WalletScreen(
                             color = PassengerDarkColors.TextPrimary,
                         )
                         Text(
-                            text = "Saldo y recargas Jagoo Ride",
+                            text = "Saldo y recargas Tena Se Mueve",
                             fontSize = 12.sp,
                             color = PassengerDarkColors.TextMuted,
                         )

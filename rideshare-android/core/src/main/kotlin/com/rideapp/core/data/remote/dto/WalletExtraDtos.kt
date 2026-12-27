@@ -13,7 +13,7 @@ data class JagooBankAccountDto(
     @SerialName("bank") val bank: String = "",
     @SerialName("account_type") val account_type: String = "Corriente",
     @SerialName("account_number") val account_number: String = "",
-    @SerialName("holder_name") val holder_name: String = "Jagoo Ride Ecuador",
+    @SerialName("holder_name") val holder_name: String = "Tena Se Mueve",
     @SerialName("holder_id") val holder_id: String = "",
 ) {
     fun toDomain(): JagooBankAccount = JagooBankAccount(

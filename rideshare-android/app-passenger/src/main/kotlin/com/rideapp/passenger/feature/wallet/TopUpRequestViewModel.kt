@@ -61,7 +61,7 @@ class TopUpRequestViewModel @Inject constructor(
                                     bank = "Banco Pichincha",
                                     accountType = "Corriente",
                                     accountNumber = "2200012345",
-                                    holderName = "Jagoo Ride Ecuador",
+                                    holderName = "Tena Se Mueve",
                                 )
                             ),
                         )

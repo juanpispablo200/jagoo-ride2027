@@ -213,7 +213,7 @@ fun ActiveTripScreen(
         val loc = uiState.driverLocation ?: uiState.originLocation ?: defaultLocation
         val mapsLink = "https://maps.google.com/?q=${loc.latitude},${loc.longitude}"
         val shareText = buildString {
-            append("Estoy en un viaje con Jagoo Ride Tena.\n")
+            append("Estoy en un viaje con Tena Se Mueve.\n")
             if (uiState.driverInfo.name.isNotBlank()) {
                 append("Conductor: ${uiState.driverInfo.name}")
                 if (uiState.driverInfo.licensePlate.isNotBlank()) {

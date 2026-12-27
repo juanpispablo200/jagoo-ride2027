@@ -390,7 +390,7 @@ export default function UsersTable({ users, onRefresh }: UsersTableProps) {
               <span className="font-semibold text-[#16211C]">
                 {pendingConfirm.full_name || pendingConfirm.email}
               </span>
-              ? No podrá usar Jagoo Ride hasta que la reactives.
+              ? No podrá usar Tena Se Mueve hasta que la reactives.
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <button

@@ -201,7 +201,7 @@ fun HomeScreen(
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                             Text(
-                                text = "Jagoo Ride",
+                                text = "Tena Se Mueve",
                                 fontSize = 19.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = PassengerDarkColors.TextPrimary,

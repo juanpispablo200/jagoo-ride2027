@@ -22,7 +22,7 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
             GAD Municipal de Tena
           </span>
           <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
-            Consola Jagoo Ride
+            Consola Tena Se Mueve
           </h1>
           <p className="mt-1 text-sm text-slate-500">
             Acceso institucional por rol · Movilidad segura

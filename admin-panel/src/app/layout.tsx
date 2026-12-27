@@ -10,7 +10,7 @@ const manrope = Manrope({
 })
 
 export const metadata: Metadata = {
-  title: 'Jagoo Ride · GAD Municipal de Tena — Alcaldía de la DIGNIDAD',
+  title: 'Tena Se Mueve · GAD Municipal de Tena',
   description: 'Consola oficial de operaciones y movilidad — Gobierno Autónomo Descentralizado Municipal de Tena, Napo, Ecuador',
 }
 

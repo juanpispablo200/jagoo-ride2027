@@ -169,7 +169,7 @@ class LocationBroadcastService : Service() {
 
     private fun buildNotification(): Notification {
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Jagoo Ride Conductor")
+            .setContentTitle("Tena Se Mueve Conductor")
             .setContentText("En línea — buscando viajes")
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -180,7 +180,7 @@ class LocationBroadcastService : Service() {
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Servicio de ubicación Jagoo Ride",
+            "Servicio de ubicación Tena Se Mueve",
             NotificationManager.IMPORTANCE_LOW
         ).apply { description = "Notificación persistente mientras el conductor está en línea" }
         val manager = getSystemService(NotificationManager::class.java)

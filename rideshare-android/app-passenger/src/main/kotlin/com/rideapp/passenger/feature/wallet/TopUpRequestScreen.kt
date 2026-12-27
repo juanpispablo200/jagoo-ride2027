@@ -330,7 +330,7 @@ fun TopUpRequestScreen(
 
                 // 3) Cuentas de Jagoo Ride configuradas desde Admin
                 Text(
-                    text = "3. Cuenta Jagoo Ride para transferir/depositar",
+                    text = "3. Cuenta Tena Se Mueve para transferir/depositar",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     color = PassengerDarkColors.TextPrimary,
@@ -386,7 +386,7 @@ fun TopUpRequestScreen(
                                 OutlinedButton(
                                     onClick = {
                                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                        cm.setPrimaryClip(ClipData.newPlainText("Cuenta Jagoo", acc.accountNumber))
+                                        cm.setPrimaryClip(ClipData.newPlainText("Cuenta Tena Se Mueve", acc.accountNumber))
                                         Toast.makeText(context, "Número de cuenta copiado", Toast.LENGTH_SHORT).show()
                                     },
                                     shape = RoundedCornerShape(10.dp),

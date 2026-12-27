@@ -140,7 +140,7 @@ fun DriverProfileScreen(
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = uiState.fullName.ifBlank { "Conductor Jagoo" },
+                    text = uiState.fullName.ifBlank { "Conductor Tena Se Mueve" },
                     fontSize = 28.sp,
                     lineHeight = 32.sp,
                     fontWeight = FontWeight.ExtraBold,

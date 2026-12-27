@@ -60,7 +60,7 @@ async function sendTripReceiptEmail(params: {
     const recipientEmail = authUser?.user?.email
     if (!recipientEmail) return false
 
-    let driverName = 'Conductor Jagoo Ride'
+    let driverName = 'Conductor Tena Se Mueve'
     if (driverRow?.profile_id) {
       const { data: driverProfile } = await params.supabase
         .from('profiles')
@@ -72,8 +72,8 @@ async function sendTripReceiptEmail(params: {
 
     const passengerName = passengerProfile?.full_name || 'Pasajero'
     const receiptNo = `JG-${params.tripId.slice(0, 8).toUpperCase()}`
-    const vehicleLabel = params.vehicleType === 'moto' ? 'Jagoo Moto' : 'Jagoo Taxi'
-    const paymentLabel = params.paymentMethod === 'cash' ? 'Efectivo' : 'Saldo Jagoo Ride'
+    const vehicleLabel = 'Taxi Oficial'
+    const paymentLabel = params.paymentMethod === 'cash' ? 'Efectivo' : 'Saldo Tena Se Mueve'
     const plate = driverRow?.license_plate || '—'
     const dateEc = new Date(params.completedAtIso).toLocaleString('es-EC', {
       timeZone: 'America/Guayaquil',
@@ -93,14 +93,14 @@ async function sendTripReceiptEmail(params: {
   <table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #E2EAE5;">
     <tr>
       <td style="background:#0B5D2E;padding:24px 28px;border-bottom:4px solid #FFD600;">
-        <div style="font-size:20px;font-weight:800;color:#FFFFFF;letter-spacing:0.3px;">JAGOO RIDE</div>
+        <div style="font-size:20px;font-weight:800;color:#FFFFFF;letter-spacing:0.3px;">TENA SE MUEVE</div>
         <div style="font-size:13px;color:#D8F3E3;margin-top:4px;">Comprobante de viaje · ${escapeHtml(receiptNo)}</div>
       </td>
     </tr>
     <tr>
       <td style="padding:24px 28px;">
         <p style="margin:0 0 6px;font-size:15px;">Hola <strong>${escapeHtml(passengerName)}</strong>,</p>
-        <p style="margin:0 0 18px;font-size:13px;color:#5A6B60;">Gracias por viajar con Jagoo Ride. Aquí tienes el resumen de tu trayecto del ${escapeHtml(dateEc)}.</p>
+        <p style="margin:0 0 18px;font-size:13px;color:#5A6B60;">Gracias por viajar con Tena Se Mueve. Aquí tienes el resumen de tu trayecto del ${escapeHtml(dateEc)}.</p>
 
         <div style="background:#EDF6F1;border-radius:12px;padding:16px 20px;margin-bottom:18px;text-align:center;">
           <div style="font-size:12px;color:#0B5D2E;font-weight:700;text-transform:uppercase;">Total pagado</div>
@@ -132,7 +132,7 @@ async function sendTripReceiptEmail(params: {
         </table>
 
         <p style="margin:20px 0 0;font-size:11px;color:#7B8C82;text-align:center;">
-          Este comprobante informativo fue generado automáticamente por Jagoo Ride Ecuador.
+          Este comprobante informativo fue generado automáticamente por Tena Se Mueve.
         </p>
       </td>
     </tr>
@@ -140,7 +140,7 @@ async function sendTripReceiptEmail(params: {
 </body>
 </html>`
 
-    const fromEmail = Deno.env.get('RECEIPT_FROM_EMAIL')?.trim() || 'Jagoo Ride <onboarding@resend.dev>'
+    const fromEmail = Deno.env.get('RECEIPT_FROM_EMAIL')?.trim() || 'Tena Se Mueve <onboarding@resend.dev>'
     const resp = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -150,7 +150,7 @@ async function sendTripReceiptEmail(params: {
       body: JSON.stringify({
         from: fromEmail,
         to: [recipientEmail],
-        subject: `Tu comprobante Jagoo Ride (${receiptNo}) · $${params.fare.toFixed(2)}`,
+        subject: `Tu comprobante Tena Se Mueve (${receiptNo}) · $${params.fare.toFixed(2)}`,
         html,
       }),
     })

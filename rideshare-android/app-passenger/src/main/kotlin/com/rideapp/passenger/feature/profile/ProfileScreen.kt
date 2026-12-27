@@ -242,7 +242,7 @@ fun ProfileScreen(
                             }
                             Column {
                                 Text(
-                                    text = "Saldo Jagoo Ride",
+                                    text = "Saldo Tena Se Mueve",
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = PassengerDarkColors.TextPrimary,
@@ -322,7 +322,7 @@ fun ProfileScreen(
                 UberStyleMenuRow(
                     icon = Icons.Default.PersonAddAlt1,
                     title = "Contactos de emergencia",
-                    subtitle = "Administra tus contactos de confianza en Jagoo Ride",
+                    subtitle = "Administra tus contactos de confianza en Tena Se Mueve",
                     horizontalMargin = horizontalMargin,
                     onClick = onNavigateToSafety,
                 )
@@ -371,7 +371,7 @@ fun ProfileScreen(
             item(key = "menu_manage_account") {
                 UberStyleMenuRow(
                     icon = Icons.Default.Person,
-                    title = "Administra la cuenta Jagoo Ride",
+                    title = "Administra la cuenta Tena Se Mueve",
                     subtitle = uiState.email.ifBlank { "Edita tu nombre y teléfono" },
                     horizontalMargin = horizontalMargin,
                     onClick = { showEditDialog = true },

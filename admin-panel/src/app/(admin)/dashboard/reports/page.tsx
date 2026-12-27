@@ -100,7 +100,7 @@ export default function ReportsPage() {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `jagoo-reportes-${new Date().toISOString().slice(0, 10)}.csv`
+    link.download = `tena-se-mueve-reportes-${new Date().toISOString().slice(0, 10)}.csv`
     link.click()
     URL.revokeObjectURL(url)
   }

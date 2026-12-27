@@ -105,7 +105,7 @@ fun SafetyCenterScreen(
             type = "text/plain"
             putExtra(
                 Intent.EXTRA_TEXT,
-                "Estoy viajando con Jagoo Ride.$mapsLink\nSi necesitas verificar mi ruta puedes escribirme o llamarme.",
+                "Estoy viajando con Tena Se Mueve.$mapsLink\nSi necesitas verificar mi ruta puedes escribirme o llamarme.",
             )
         }
         context.startActivity(Intent.createChooser(shareIntent, "Compartir ubicación del viaje"))

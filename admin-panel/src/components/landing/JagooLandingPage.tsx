@@ -67,7 +67,7 @@ export default function JagooLandingPage({ isAdmin }: { isAdmin: boolean }) {
             <div className="h-7 w-px bg-[#E6E7EB]" />
             <div className="leading-tight">
               <span className="block text-[15px] font-extrabold tracking-tight text-[#0F131A]">
-                Jagoo Ride · Tena
+                Tena Se Mueve
               </span>
               <span className="block text-[11px] font-semibold text-[#6E7685]">
                 GAD Municipal de Tena
@@ -113,7 +113,7 @@ export default function JagooLandingPage({ isAdmin }: { isAdmin: boolean }) {
           <div className="lg:col-span-6">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-[#0B5D2E] ring-1 ring-emerald-200/80">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-              Jagoo Ride · Tena, Napo
+              Tena Se Mueve · Napo
             </div>
 
             <h1 className="text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] text-slate-900 sm:text-[52px]">
@@ -369,7 +369,7 @@ export default function JagooLandingPage({ isAdmin }: { isAdmin: boolean }) {
                           ● CONECTADO · RECIBIENDO CARRERAS
                         </div>
                         <div className="mt-0.5 text-lg font-extrabold">
-                          Jagoo Conductor Tena
+                          Tena Se Mueve Conductor
                         </div>
                       </div>
                       <div className="flex flex-1 flex-col gap-3 p-4">
@@ -612,7 +612,7 @@ export default function JagooLandingPage({ isAdmin }: { isAdmin: boolean }) {
                 />
                 <div>
                   <div className="text-sm font-extrabold text-slate-900">
-                    Jagoo Ride · GAD Tena
+                    Tena Se Mueve · GAD Tena
                   </div>
                   <div className="text-[11px] font-semibold text-[#0B5D2E]">
                     Alcaldía de la DIGNIDAD
@@ -660,7 +660,7 @@ export default function JagooLandingPage({ isAdmin }: { isAdmin: boolean }) {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-6 text-xs text-slate-400">
-            <span>© 2026 Jagoo Ride · Edición Institucional GAD Municipal de Tena</span>
+            <span>© 2026 Tena Se Mueve · Edición Institucional GAD Municipal de Tena</span>
             <span>Cumplimiento LOPDP · Datos alojados en nube institucional</span>
           </div>
         </div>

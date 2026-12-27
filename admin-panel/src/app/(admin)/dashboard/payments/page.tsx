@@ -14,7 +14,7 @@ export default async function PassengerPaymentsPage({
   const filters = [
     { key: 'todos', label: 'Todos' },
     { key: 'cash', label: 'Efectivo' },
-    { key: 'balance', label: 'Saldo Jagoo' },
+    { key: 'balance', label: 'Saldo Tena Se Mueve' },
   ]
 
   return (
@@ -22,7 +22,7 @@ export default async function PassengerPaymentsPage({
       <PageHero
         badge="Ingresos de Viajes"
         title="Pagos de Pasajeros"
-        description="Historial consolidado de cobros de viajes completados en efectivo y billetera Jagoo Ride."
+        description="Historial consolidado de cobros de viajes completados en efectivo y billetera Tena Se Mueve."
         actions={
           <div className="flex items-center gap-1 rounded-xl bg-black/20 p-1 backdrop-blur-sm">
             {filters.map((f) => {
@@ -128,7 +128,7 @@ export default async function PassengerPaymentsPage({
                       </span>
                     </td>
                     <td className="px-4 py-3 text-xs font-medium text-[#141E17]">
-                      {p.payment_method === 'cash' ? 'Efectivo' : 'Saldo Jagoo'}
+                      {p.payment_method === 'cash' ? 'Efectivo' : 'Saldo Tena Se Mueve'}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-right font-bold text-[#0B5D2E]">
                       ${p.fare.toFixed(2)}

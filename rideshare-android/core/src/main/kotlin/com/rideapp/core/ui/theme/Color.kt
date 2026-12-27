@@ -18,7 +18,7 @@ val JagooOnline = Color(0xFF00D084)        // Verde Acento en vivo (tena.gob.ec 
  * Colores oficiales extraídos directamente de https://tena.gob.ec/
  */
 object BrandConfig {
-    const val APP_BRAND_NAME = "Jagoo Ride · Tena"
+    const val APP_BRAND_NAME = "Tena Se Mueve"
     const val INSTITUTIONAL_TAGLINE = "GAD Municipal de Tena · Alcaldía de la DIGNIDAD"
     val BrandPrimary: Color = JagooGreen
     val BrandPrimaryHover: Color = JagooGreenActive

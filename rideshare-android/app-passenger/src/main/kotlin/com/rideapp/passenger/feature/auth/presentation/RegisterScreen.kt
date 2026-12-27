@@ -170,14 +170,14 @@ fun RegisterScreen(
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.jagoo_logo_full),
-                        contentDescription = "Jagoo Ride",
+                        contentDescription = "Tena Se Mueve",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(40.dp)
                             .clip(RoundedCornerShape(12.dp)),
                     )
                     Text(
-                        text = "Jagoo Ride",
+                        text = "Tena Se Mueve",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = RegInk,
@@ -338,7 +338,7 @@ fun RegisterScreen(
                         ),
                     )
                     Text(
-                        text = "Acepto los documentos legales de Jagoo Ride:",
+                        text = "Acepto los documentos legales de Tena Se Mueve:",
                         fontSize = 13.sp,
                         color = RegMuted,
                         modifier = Modifier.clickable { acceptedTerms = !acceptedTerms },
@@ -374,9 +374,9 @@ fun RegisterScreen(
                     text = {
                         Text(
                             text = if (legalDialogTitle == "Términos y Condiciones") {
-                                "Al registrarte en Jagoo Ride aceptas proporcionar datos verídicos, respetar las normas de seguridad vial, verificar el PIN de 4 dígitos al abordar y abonar la tarifa correspondiente al finalizar cada viaje en efectivo o con saldo de billetera."
+                                "Al registrarte en Tena Se Mueve aceptas proporcionar datos verídicos, respetar las normas de seguridad vial, verificar el PIN de 4 dígitos al abordar y abonar la tarifa correspondiente al finalizar cada viaje en efectivo o con saldo de billetera."
                             } else {
-                                "Jagoo Ride recopila tu nombre, correo, teléfono y ubicación GPS únicamente durante el uso del servicio para conectarte con conductores cercanos, mostrar tu ruta en tiempo real y brindarte soporte de seguridad. Tus datos nunca se venden a terceros."
+                                "Tena Se Mueve recopila tu nombre, correo, teléfono y ubicación GPS únicamente durante el uso del servicio para conectarte con conductores cercanos, mostrar tu ruta en tiempo real y brindarte soporte de seguridad. Tus datos nunca se venden a terceros."
                             },
                             fontSize = 13.sp,
                             color = RegMuted,

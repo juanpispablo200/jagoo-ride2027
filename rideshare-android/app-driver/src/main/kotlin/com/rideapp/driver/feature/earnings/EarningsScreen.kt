@@ -142,7 +142,7 @@ fun EarningsScreen(
                         color = OnBackgroundLight,
                     )
                     Text(
-                        text = "Billetera y retiros Jagoo Ride",
+                        text = "Billetera y retiros Tena Se Mueve",
                         fontSize = 12.sp,
                         color = TextSecondary,
                     )

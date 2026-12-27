@@ -243,7 +243,7 @@ export default function Sidebar({
           </div>
           <div className="leading-tight">
             <span className="block text-[15px] font-bold tracking-tight text-slate-900">
-              Jagoo Ride
+              Tena Se Mueve
             </span>
             <span className="block text-[11px] font-semibold text-[#0B5D2E]">
               GAD Municipal de Tena

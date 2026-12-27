@@ -38,10 +38,10 @@ class PassengerFirebaseMessagingService : FirebaseMessagingService() {
             "trip_accepted" -> Pair("Taxi asignado", "Tu taxi está en camino")
             "driver_arrived" -> Pair("Tu taxi llegó", "El conductor te espera en el punto de abordaje")
             "trip_started" -> Pair("Viaje iniciado", "Estás en camino hacia tu destino")
-            "trip_completed" -> Pair("Viaje completado", "Gracias por viajar con Jagoo Ride Tena")
+            "trip_completed" -> Pair("Viaje completado", "Gracias por viajar con Tena Se Mueve")
             "trip_cancelled" -> Pair("Viaje cancelado", "La solicitud de viaje fue cancelada")
             else -> Pair(
-                remoteMessage.notification?.title ?: "Jagoo Ride Tena",
+                remoteMessage.notification?.title ?: "Tena Se Mueve",
                 remoteMessage.notification?.body ?: ""
             )
         }
@@ -71,7 +71,7 @@ class PassengerFirebaseMessagingService : FirebaseMessagingService() {
         val manager = getSystemService(NotificationManager::class.java)
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Notificaciones Jagoo Ride",
+            "Notificaciones Tena Se Mueve",
             NotificationManager.IMPORTANCE_HIGH
         )
         manager.createNotificationChannel(channel)

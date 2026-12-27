@@ -83,7 +83,7 @@ export default async function DashboardPage() {
             {formatSpanishDate(new Date())}
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#111C18]">
-            Operaciones · Jagoo Ride Tena
+            Operaciones · Tena Se Mueve
           </h1>
         </div>
 

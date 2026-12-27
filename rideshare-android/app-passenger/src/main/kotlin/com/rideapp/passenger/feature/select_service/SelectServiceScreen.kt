@@ -387,7 +387,7 @@ fun SelectServiceScreen(
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = if (isCash) "Efectivo" else "Saldo Jagoo Ride (\$%.2f)".format(uiState.walletBalance),
+                                            text = if (isCash) "Efectivo" else "Saldo Tena Se Mueve (\$%.2f)".format(uiState.walletBalance),
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = PassengerDarkColors.TextPrimary,
