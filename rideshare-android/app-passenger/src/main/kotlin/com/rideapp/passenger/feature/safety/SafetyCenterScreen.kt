@@ -73,6 +73,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.rideapp.passenger.ui.PassengerDarkColors
 import com.rideapp.passenger.ui.rememberHorizontalMargin
 import com.rideapp.passenger.ui.responsiveMaxWidth
+import androidx.annotation.DrawableRes
+import androidx.compose.ui.res.painterResource
+import com.rideapp.core.R as CoreR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -187,7 +190,7 @@ fun SafetyCenterScreen(
             // 1) Verificación con código PIN
             item(key = "safety_pin") {
                 SafetyPreferenceRow(
-                    icon = Icons.Default.Dialpad,
+                    iconRes = CoreR.drawable.ic_pax_pin,
                     title = "Verificación con código PIN",
                     subtitle = if (uiState.pinEnabled) "Tu código PIN: ${uiState.pinCode}" else "Desactivado — toca para activar",
                     badgeText = if (uiState.pinEnabled) "Todos los viajes" else null,
@@ -212,9 +215,9 @@ fun SafetyCenterScreen(
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Icon(
-                        imageVector = Icons.Default.ShareLocation,
+                        painter = painterResource(id = CoreR.drawable.ic_pax_ubicacion),
                         contentDescription = null,
-                        tint = PassengerDarkColors.TextPrimary,
+                        tint = Color.Unspecified,
                         modifier = Modifier.size(24.dp),
                     )
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -259,9 +262,9 @@ fun SafetyCenterScreen(
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         Icon(
-                            imageVector = Icons.Default.PersonAddAlt1,
+                            painter = painterResource(id = CoreR.drawable.ic_pax_agregar_contacto),
                             contentDescription = null,
-                            tint = PassengerDarkColors.TextPrimary,
+                            tint = Color.Unspecified,
                             modifier = Modifier.size(24.dp),
                         )
                         Column {
@@ -330,7 +333,7 @@ fun SafetyCenterScreen(
                                 },
                                 modifier = Modifier.size(48.dp),
                             ) {
-                                Icon(Icons.Default.Call, contentDescription = "Llamar a ${contact.name}", tint = PassengerDarkColors.EmeraldBright)
+                                Icon(painter = painterResource(id = CoreR.drawable.ic_pax_emergencia), contentDescription = "Llamar a ${contact.name}", tint = Color.Unspecified, modifier = Modifier.size(22.dp))
                             }
                             IconButton(
                                 onClick = { viewModel.removeContact(contact.id) },
@@ -372,7 +375,7 @@ fun SafetyCenterScreen(
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = 52.dp),
                     ) {
-                        Icon(Icons.Default.Emergency, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Icon(painter = painterResource(id = CoreR.drawable.ic_pax_ecu_911_white), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("Llamar al ECU 911", fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     }
@@ -381,7 +384,7 @@ fun SafetyCenterScreen(
 
             item(key = "safety_tips") {
                 SafetyPreferenceRow(
-                    icon = Icons.Default.Shield,
+                    iconRes = CoreR.drawable.ic_pax_consejos,
                     title = "Consejos de seguridad en Tena",
                     subtitle = "Verifica la placa, confirma tu PIN y comparte tu viaje.",
                     badgeText = null,
@@ -458,7 +461,7 @@ fun SafetyCenterScreen(
                             .weight(1f)
                             .defaultMinSize(minHeight = 50.dp),
                     ) {
-                        Icon(Icons.Default.Refresh, contentDescription = null, tint = PassengerDarkColors.TextPrimary, modifier = Modifier.size(18.dp))
+                        Icon(painter = painterResource(id = CoreR.drawable.ic_drv_actualizar), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("Generar", color = PassengerDarkColors.TextPrimary)
                     }
@@ -571,7 +574,7 @@ fun SafetyCenterScreen(
 
 @Composable
 private fun SafetyPreferenceRow(
-    icon: ImageVector,
+    @DrawableRes iconRes: Int,
     title: String,
     subtitle: String,
     badgeText: String?,
@@ -587,7 +590,7 @@ private fun SafetyPreferenceRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Icon(imageVector = icon, contentDescription = null, tint = PassengerDarkColors.TextPrimary, modifier = Modifier.size(24.dp))
+        Icon(painter = painterResource(id = iconRes), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(26.dp))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(text = title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = PassengerDarkColors.TextPrimary)
             Text(text = subtitle, fontSize = 13.sp, color = PassengerDarkColors.TextMuted)

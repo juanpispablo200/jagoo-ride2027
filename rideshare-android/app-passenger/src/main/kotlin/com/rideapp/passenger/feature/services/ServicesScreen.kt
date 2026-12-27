@@ -47,6 +47,7 @@ import com.rideapp.passenger.ui.PassengerTab
 import com.rideapp.passenger.ui.RideAppBottomBar
 import com.rideapp.passenger.ui.rememberHorizontalMargin
 import com.rideapp.passenger.ui.responsiveMaxWidth
+import com.rideapp.core.R as CoreR
 
 @Composable
 fun ServicesScreen(
@@ -116,19 +117,19 @@ fun ServicesScreen(
                 ) {
                     SmallDarkServiceCard(
                         title = "Reserva",
-                        icon = Icons.Default.Schedule,
+                        iconRes = CoreR.drawable.ic_pax_reserva,
                         onClick = onRequestTaxi,
                         modifier = Modifier.weight(1f),
                     )
                     SmallDarkServiceCard(
                         title = "Billetera",
-                        icon = Icons.Default.AccountBalanceWallet,
+                        iconRes = CoreR.drawable.ic_pax_billetera,
                         onClick = onNavigateToWallet,
                         modifier = Modifier.weight(1f),
                     )
                     SmallDarkServiceCard(
                         title = "Historial",
-                        icon = Icons.Default.History,
+                        iconRes = CoreR.drawable.ic_pax_actividad,
                         onClick = onNavigateToHistory,
                         modifier = Modifier.weight(1f),
                     )
@@ -209,7 +210,7 @@ private fun LargeDarkServiceCard(
 @Composable
 private fun SmallDarkServiceCard(
     title: String,
-    icon: ImageVector,
+    @DrawableRes iconRes: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -229,7 +230,7 @@ private fun SmallDarkServiceCard(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(icon, contentDescription = title, tint = PassengerDarkColors.TextPrimary, modifier = Modifier.size(24.dp))
+            Icon(painter = painterResource(id = iconRes), contentDescription = title, tint = Color.Unspecified, modifier = Modifier.size(28.dp))
             Spacer(Modifier.height(8.dp))
             Text(
                 text = title,
