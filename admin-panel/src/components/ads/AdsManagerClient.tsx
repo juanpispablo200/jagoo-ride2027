@@ -298,6 +298,11 @@ export default function AdsManagerClient({
                   />
                 </label>
               </div>
+              <p className="mt-1.5 text-[11px] text-slate-500">
+                {mediaType === 'video'
+                  ? 'Tamaño ideal: 1280 × 720 px (16:9 horizontal, MP4 de 5 a 15 s). Si subes otro formato, la app lo adapta sin recortar texto.'
+                  : 'Tamaño ideal: 1280 × 720 px (16:9 horizontal, PNG/JPG). Si subes otro tamaño, la app lo adapta completo sin recortar bordes.'}
+              </p>
             </div>
 
             <div>

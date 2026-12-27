@@ -185,10 +185,19 @@ fun AdBannerCarousel(
                                 .diskCachePolicy(CachePolicy.ENABLED)
                                 .build()
                         }
+                        // Fondo ambiental suave (evita franjas negras cuando la imagen es cuadrada o vertical)
+                        AsyncImage(
+                            model = imageRequest,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            alpha = 0.35f,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        // Imagen principal completa sin recortar textos, precios ni teléfonos
                         AsyncImage(
                             model = imageRequest,
                             contentDescription = ad.title,
-                            contentScale = ContentScale.Crop,
+                            contentScale = ContentScale.Fit,
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
@@ -497,14 +506,15 @@ private class AdVideoPlayerHolder {
         val viewH = textureView.height.toFloat()
         if (vw <= 0 || vh <= 0 || viewW <= 0f || viewH <= 0f) return
 
+        // Ajuste proporcional completo (fit-center): nunca deforma ni recorta textos/logos
         val videoRatio = vw.toFloat() / vh.toFloat()
         val viewRatio = viewW / viewH
         var scaleX = 1f
         var scaleY = 1f
         if (videoRatio > viewRatio) {
-            scaleX = videoRatio / viewRatio
-        } else {
             scaleY = viewRatio / videoRatio
+        } else {
+            scaleX = videoRatio / viewRatio
         }
         val matrix = Matrix().apply {
             setScale(scaleX, scaleY, viewW / 2f, viewH / 2f)
