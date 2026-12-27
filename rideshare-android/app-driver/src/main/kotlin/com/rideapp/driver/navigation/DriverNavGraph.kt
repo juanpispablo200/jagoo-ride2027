@@ -109,16 +109,20 @@ fun DriverNavGraph(
         val payload = pendingTripRequest ?: return@LaunchedEffect
         if (activeSessionUser != null) {
             onConsumePendingTripRequest()
-            navController.navigate(
-                tripRequestRoute(
-                    tripId = payload.tripId,
-                    originAddress = payload.originAddress.ifBlank { "Origen" },
-                    destinationAddress = payload.destinationAddress.ifBlank { "Destino" },
-                    estimatedFare = payload.estimatedFare,
-                    vehicleType = payload.vehicleType.ifBlank { "taxi" },
-                )
-            ) {
-                launchSingleTop = true
+            val alreadyInTrip = currentRoute?.startsWith("driver_active_trip") == true ||
+                currentRoute?.startsWith("trip_request") == true
+            if (!alreadyInTrip) {
+                navController.navigate(
+                    tripRequestRoute(
+                        tripId = payload.tripId,
+                        originAddress = payload.originAddress.ifBlank { "Origen" },
+                        destinationAddress = payload.destinationAddress.ifBlank { "Destino" },
+                        estimatedFare = payload.estimatedFare,
+                        vehicleType = payload.vehicleType.ifBlank { "taxi" },
+                    )
+                ) {
+                    launchSingleTop = true
+                }
             }
         }
     }

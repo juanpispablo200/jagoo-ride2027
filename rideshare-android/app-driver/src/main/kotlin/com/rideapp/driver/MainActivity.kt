@@ -1,5 +1,6 @@
 package com.rideapp.driver
 
+import android.app.NotificationManager
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -19,6 +20,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        clearDriverNotifications()
         handleTripRequestIntent(intent)
         enableEdgeToEdge()
         setContent {
@@ -31,14 +33,31 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Al abrir o volver a la app, eliminar automáticamente avisos viejos de la bandeja
+        clearDriverNotifications()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        clearDriverNotifications()
         handleTripRequestIntent(intent)
     }
 
+    private fun clearDriverNotifications() {
+        runCatching {
+            getSystemService(NotificationManager::class.java)?.cancelAll()
+        }
+    }
+
     private fun handleTripRequestIntent(intent: Intent?) {
-        val extras = intent?.extras ?: return
+        if (intent == null) return
+        // Evitar que reabrir la app desde "Recientes" vuelva a disparar una notificación vieja
+        if ((intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return
+
+        val extras = intent.extras ?: return
         val isTripAction = intent.action == "com.rideapp.driver.TRIP_REQUEST"
         val msgType = extras.getString("type")
         val tripId = extras.getString("trip_id")?.takeIf { it.isNotBlank() } ?: return
@@ -54,6 +73,14 @@ class MainActivity : ComponentActivity() {
             estimatedFare = fare,
             vehicleType = extras.getString("vehicle_type") ?: "taxi",
         )
+
+        // Limpiar extras y acción para que nunca se reprocese en bucle
+        intent.action = null
         intent.removeExtra("trip_id")
+        intent.removeExtra("type")
+        intent.removeExtra("origin_address")
+        intent.removeExtra("destination_address")
+        intent.removeExtra("estimated_fare")
+        intent.removeExtra("vehicle_type")
     }
 }

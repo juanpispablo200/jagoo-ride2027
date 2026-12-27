@@ -109,9 +109,18 @@ fun PassengerNavGraph(
             if (!pendingTripId.isNullOrBlank()) {
                 val target = pendingTripId
                 onConsumePendingTrip()
-                navController.navigate(activeTripRoute(target)) {
-                    popUpTo(0) { inclusive = true }
-                    launchSingleTop = true
+                val alreadyOnActiveTrip = currentRoute?.startsWith("active_trip") == true
+                if (!alreadyOnActiveTrip) {
+                    if (currentRoute == Routes.LOGIN) {
+                        navController.navigate(Routes.HOME) {
+                            popUpTo(0) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                    navController.navigate(activeTripRoute(target)) {
+                        popUpTo(Routes.HOME)
+                        launchSingleTop = true
+                    }
                 }
             } else if (currentRoute == Routes.LOGIN) {
                 navController.navigate(Routes.HOME) {

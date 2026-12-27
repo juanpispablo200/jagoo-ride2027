@@ -28,20 +28,30 @@ class PassengerFirebaseMessagingService : FirebaseMessagingService() {
 
     companion object {
         const val CHANNEL_ID = "passenger_notifications"
+        private const val TRIP_STATUS_NOTIFICATION_ID = 3001
     }
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         val data = remoteMessage.data
-        val (title, body) = when (data["type"]) {
-            "trip_accepted" -> Pair("Conductor asignado", "Tu conductor está en camino")
-            "driver_arrived" -> Pair("Conductor llegó", "Tu conductor está esperando")
-            "trip_completed" -> Pair("Viaje completado", "Tu viaje ha finalizado")
+        val type = data["type"]
+        val (title, body) = when (type) {
+            "trip_accepted" -> Pair("Taxi asignado", "Tu taxi está en camino")
+            "driver_arrived" -> Pair("Tu taxi llegó", "El conductor te espera en el punto de abordaje")
+            "trip_started" -> Pair("Viaje iniciado", "Estás en camino hacia tu destino")
+            "trip_completed" -> Pair("Viaje completado", "Gracias por viajar con Jagoo Ride Tena")
+            "trip_cancelled" -> Pair("Viaje cancelado", "La solicitud de viaje fue cancelada")
             else -> Pair(
-                remoteMessage.notification?.title ?: "RideApp",
+                remoteMessage.notification?.title ?: "Jagoo Ride Tena",
                 remoteMessage.notification?.body ?: ""
             )
         }
-        showNotification(title, body, data["trip_id"])
+        val shouldOpenTrip = type != "trip_completed" && type != "trip_cancelled"
+        showNotification(
+            title = title,
+            body = body,
+            tripId = if (shouldOpenTrip) data["trip_id"] else null,
+            type = type,
+        )
     }
 
     override fun onNewToken(token: String) {
@@ -57,22 +67,25 @@ class PassengerFirebaseMessagingService : FirebaseMessagingService() {
         }
     }
 
-    private fun showNotification(title: String, body: String, tripId: String?) {
+    private fun showNotification(title: String, body: String, tripId: String?, type: String?) {
         val manager = getSystemService(NotificationManager::class.java)
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Notificaciones RideApp",
+            "Notificaciones Jagoo Ride",
             NotificationManager.IMPORTANCE_HIGH
         )
         manager.createNotificationChannel(channel)
 
         val intent = Intent(this, MainActivity::class.java).apply {
-            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             tripId?.let { putExtra("trip_id", it) }
+            type?.let { putExtra("type", it) }
         }
         val pendingIntent = PendingIntent.getActivity(
-            this, 0, intent,
-            PendingIntent.FLAG_IMMUTABLE
+            this,
+            (tripId ?: type ?: "trip").hashCode(),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
@@ -80,10 +93,12 @@ class PassengerFirebaseMessagingService : FirebaseMessagingService() {
             .setContentText(body)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setAutoCancel(true)
+            .setTimeoutAfter(60_000L)
             .setContentIntent(pendingIntent)
             .build()
 
-        manager.notify(System.currentTimeMillis().toInt(), notification)
+        // Usar un ID único por viaje para reemplazar el aviso anterior en lugar de apilar avisos viejos
+        manager.notify(TRIP_STATUS_NOTIFICATION_ID, notification)
     }
 
     override fun onDestroy() {

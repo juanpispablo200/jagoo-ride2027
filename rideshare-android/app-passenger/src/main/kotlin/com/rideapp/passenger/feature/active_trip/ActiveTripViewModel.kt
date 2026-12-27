@@ -177,9 +177,15 @@ class ActiveTripViewModel @Inject constructor(
                 }
 
                 if (initialStatus == "completed") {
-                    _events.value = ActiveTripEvent.TripCompleted
+                    val alreadyRated = runCatching {
+                        client.postgrest["ratings"]
+                            .select { filter { eq("trip_id", tripId) } }
+                            .decodeList<JsonObject>()
+                            .isNotEmpty()
+                    }.getOrDefault(false)
+                    _events.value = if (alreadyRated) ActiveTripEvent.TripCancelled else ActiveTripEvent.TripCompleted
                     return@launch
-                } else if (initialStatus == "cancelled") {
+                } else if (initialStatus == "cancelled" || initialStatus == "no_driver_found") {
                     _events.value = ActiveTripEvent.TripCancelled
                     return@launch
                 }

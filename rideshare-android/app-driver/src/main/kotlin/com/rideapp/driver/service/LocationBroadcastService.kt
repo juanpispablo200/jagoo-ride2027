@@ -16,6 +16,7 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.rideapp.core.data.remote.SupabaseClientProvider
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.realtime.RealtimeChannel
 import io.github.jan.supabase.realtime.channel
@@ -63,15 +64,26 @@ class LocationBroadcastService : Service() {
             ACTION_UPDATE_TRIP -> activeTripId = intent.getStringExtra(EXTRA_TRIP_ID)
             ACTION_CLEAR_TRIP -> activeTripId = null
             else -> {
-                activeDriverId = intent?.getStringExtra(EXTRA_DRIVER_ID)
-                activeTripId = intent?.getStringExtra(EXTRA_TRIP_ID)
+                val driverId = intent?.getStringExtra(EXTRA_DRIVER_ID)
+                if (driverId.isNullOrBlank()) {
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
+                activeDriverId = driverId
+                activeTripId = intent.getStringExtra(EXTRA_TRIP_ID)
                 startLocationUpdates()
             }
         }
-        return START_STICKY
+        return START_NOT_STICKY
     }
 
     private fun startLocationUpdates() {
+        // Evitar callbacks duplicados si el servicio se inicia más de una vez
+        locationCallback?.let {
+            fusedLocationClient.removeLocationUpdates(it)
+            locationCallback = null
+        }
+
         val locationRequest = LocationRequest.Builder(
             Priority.PRIORITY_HIGH_ACCURACY, 3500L
         ).setMinUpdateIntervalMillis(3000L).build()
@@ -85,6 +97,10 @@ class LocationBroadcastService : Service() {
                 val tripId = activeTripId
 
                 serviceScope.launch {
+                    // Esperar sesión autenticada; nunca enviar PATCH sin JWT (evita 401 permission denied)
+                    runCatching { supabase.auth.awaitInitialization() }
+                    if (supabase.auth.currentSessionOrNull() == null) return@launch
+
                     if (tripId != null) {
                         // Viaje en curso: INSERT en trip_locations con JsonObject tipado
                         runCatching {

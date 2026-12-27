@@ -79,6 +79,13 @@ class TripRequestViewModel @Inject constructor(
                 val trip = supabaseClientProvider.client.postgrest["trips"]
                     .select { filter { eq("id", tripId) } }
                     .decodeSingle<JsonObject>()
+                val status = trip["status"]?.jsonPrimitive?.contentOrNull
+                if (status != null && status != "searching") {
+                    // El viaje ya fue aceptado, cancelado o expiró: cerrar pantalla sin bucle
+                    timerJob?.cancel()
+                    _events.value = TripRequestEvent.Timeout
+                    return@launch
+                }
                 val lat = trip["origin_lat"]?.jsonPrimitive?.doubleOrNull
                 val lng = trip["origin_lng"]?.jsonPrimitive?.doubleOrNull
                 if (lat != null && lng != null) {
@@ -92,11 +99,11 @@ class TripRequestViewModel @Inject constructor(
     private fun startTimer(tripId: String) {
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
-            var seconds = 15
+            var seconds = 20
             while (seconds > 0) {
                 delay(1000)
                 seconds--
-                _uiState.update { it.copy(timerSeconds = seconds, timerProgress = seconds / 15f) }
+                _uiState.update { it.copy(timerSeconds = seconds, timerProgress = seconds / 20f) }
             }
             rejectInternal(tripId, timeout = true)
         }
@@ -109,6 +116,17 @@ class TripRequestViewModel @Inject constructor(
             runCatching {
                 val client = supabaseClientProvider.client
                 val uid = client.auth.currentUserOrNull()?.id ?: error("Usuario no autenticado")
+
+                // Verificar que el viaje siga en búsqueda antes de aceptarlo
+                val currentTrip = client.postgrest["trips"]
+                    .select { filter { eq("id", tripId) } }
+                    .decodeSingle<JsonObject>()
+                val currentStatus = currentTrip["status"]?.jsonPrimitive?.contentOrNull
+                if (currentStatus != "searching") {
+                    _events.value = TripRequestEvent.Timeout
+                    return@launch
+                }
+
                 val driver = client.postgrest["drivers"]
                     .select { filter { eq("profile_id", uid) } }
                     .decodeSingle<JsonObject>()
@@ -122,7 +140,12 @@ class TripRequestViewModel @Inject constructor(
                         put("status", "accepted")
                         put("accepted_at", now)
                     }
-                ) { filter { eq("id", tripId) } }
+                ) {
+                    filter {
+                        eq("id", tripId)
+                        eq("status", "searching")
+                    }
+                }
 
                 client.postgrest["trip_assignments"].update(
                     buildJsonObject {

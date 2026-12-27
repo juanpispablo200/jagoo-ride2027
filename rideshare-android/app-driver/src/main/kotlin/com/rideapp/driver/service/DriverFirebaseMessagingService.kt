@@ -105,7 +105,7 @@ class DriverFirebaseMessagingService : FirebaseMessagingService() {
         )
 
         val fareText = if (estimatedFare > 0) " · \$%.2f".format(estimatedFare) else ""
-        val vehicleLabel = if (vehicleType.equals("moto", ignoreCase = true)) "Moto" else "Taxi"
+        val vehicleLabel = "Taxi"
         val bodyText = buildString {
             append(originAddress)
             if (destinationAddress.isNotBlank()) append(" → $destinationAddress")
@@ -123,7 +123,7 @@ class DriverFirebaseMessagingService : FirebaseMessagingService() {
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setContentIntent(pendingIntent)
             .setFullScreenIntent(pendingIntent, true)
-            .setTimeoutAfter(15_000L)
+            .setTimeoutAfter(25_000L)
             .build()
 
         manager.notify(TRIP_REQUEST_NOTIFICATION_ID, notification)
