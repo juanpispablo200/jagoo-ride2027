@@ -229,7 +229,7 @@ export default function AdsManagerClient({
 
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#1C1B1F]">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                 Título de la campaña *
               </label>
               <input
@@ -238,11 +238,11 @@ export default function AdsManagerClient({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Ej. Festival de la Guayusa — GAD Tena"
-                className="w-full rounded-xl border border-[#EAEAEA] bg-[#F7F7F7] px-3.5 py-2.5 text-sm text-[#1C1B1F] focus:border-[#181B2A] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0B5D2E] focus:bg-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#1C1B1F]">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                 Tipo de formato *
               </label>
               <div className="flex gap-2">
@@ -251,8 +251,8 @@ export default function AdsManagerClient({
                   onClick={() => setMediaType('banner')}
                   className={`flex flex-1 items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${
                     mediaType === 'banner'
-                      ? 'border-[#181B2A] bg-[#181B2A] text-white'
-                      : 'border-[#EAEAEA] bg-[#F7F7F7] text-[#40505D]'
+                      ? 'border-[#0B5D2E] bg-[#0B5D2E] text-white shadow-xs'
+                      : 'border-slate-200 bg-slate-50/70 text-slate-600 hover:bg-slate-100'
                   }`}
                 >
                   <ImageIcon className="h-4 w-4" /> Banner
@@ -262,8 +262,8 @@ export default function AdsManagerClient({
                   onClick={() => setMediaType('video')}
                   className={`flex flex-1 items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${
                     mediaType === 'video'
-                      ? 'border-[#181B2A] bg-[#181B2A] text-white'
-                      : 'border-[#EAEAEA] bg-[#F7F7F7] text-[#40505D]'
+                      ? 'border-[#0B5D2E] bg-[#0B5D2E] text-white shadow-xs'
+                      : 'border-slate-200 bg-slate-50/70 text-slate-600 hover:bg-slate-100'
                   }`}
                 >
                   <Video className="h-4 w-4" /> Video MP4
@@ -274,7 +274,7 @@ export default function AdsManagerClient({
 
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#1C1B1F]">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                 Archivo multimedia (Subir o pegar URL https://) *
               </label>
               <div className="flex gap-2">
@@ -284,9 +284,9 @@ export default function AdsManagerClient({
                   value={mediaUrl}
                   onChange={(e) => setMediaUrl(e.target.value)}
                   placeholder="https://... (imagen PNG/JPG o video MP4)"
-                  className="w-full rounded-xl border border-[#EAEAEA] bg-[#F7F7F7] px-3.5 py-2.5 text-sm text-[#1C1B1F] focus:border-[#181B2A] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0B5D2E] focus:bg-white focus:outline-none"
                 />
-                <label className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#181B2A] bg-white px-3.5 py-2.5 text-xs font-bold text-[#181B2A] hover:bg-[#F7F7F7]">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-bold text-[#0B5D2E] transition hover:bg-emerald-100">
                   <Upload className="h-4 w-4" />
                   {uploading ? 'Subiendo...' : 'Subir'}
                   <input
@@ -301,7 +301,7 @@ export default function AdsManagerClient({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#1C1B1F]">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                 Enlace al tocar el anuncio (Web / WhatsApp)
               </label>
               <input
@@ -309,14 +309,14 @@ export default function AdsManagerClient({
                 value={targetUrl}
                 onChange={(e) => setTargetUrl(e.target.value)}
                 placeholder="https://tena.gob.ec/ o https://wa.me/593..."
-                className="w-full rounded-xl border border-[#EAEAEA] bg-[#F7F7F7] px-3.5 py-2.5 text-sm text-[#1C1B1F] focus:border-[#181B2A] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0B5D2E] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#1C1B1F]">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                 Ubicación en la app
               </label>
               <select
@@ -324,7 +324,7 @@ export default function AdsManagerClient({
                 onChange={(e) =>
                   setPlacement(e.target.value as AdCampaign['placement'])
                 }
-                className="w-full rounded-xl border border-[#EAEAEA] bg-[#F7F7F7] px-3 py-2.5 text-sm text-[#1C1B1F]"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm text-slate-900 focus:border-[#0B5D2E] focus:bg-white focus:outline-none"
               >
                 {Object.entries(PLACEMENT_LABELS).map(([k, v]) => (
                   <option key={k} value={k}>
@@ -334,7 +334,7 @@ export default function AdsManagerClient({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#1C1B1F]">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                 Audiencia
               </label>
               <select
@@ -342,7 +342,7 @@ export default function AdsManagerClient({
                 onChange={(e) =>
                   setAudience(e.target.value as AdCampaign['audience'])
                 }
-                className="w-full rounded-xl border border-[#EAEAEA] bg-[#F7F7F7] px-3 py-2.5 text-sm text-[#1C1B1F]"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm text-slate-900 focus:border-[#0B5D2E] focus:bg-white focus:outline-none"
               >
                 {Object.entries(AUDIENCE_LABELS).map(([k, v]) => (
                   <option key={k} value={k}>
@@ -352,14 +352,14 @@ export default function AdsManagerClient({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#1C1B1F]">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                 Prioridad (mayor = sale primero)
               </label>
               <input
                 type="number"
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
-                className="w-full rounded-xl border border-[#EAEAEA] bg-[#F7F7F7] px-3.5 py-2.5 text-sm tabular-nums text-[#1C1B1F]"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm tabular-nums text-slate-900 focus:border-[#0B5D2E] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
@@ -368,7 +368,7 @@ export default function AdsManagerClient({
             <button
               type="submit"
               disabled={isPending || uploading}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#FFD000] px-5 py-2.5 text-sm font-bold text-[#181B2A] shadow-sm transition hover:bg-[#FCB900] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0B5D2E] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#084924] disabled:opacity-60"
             >
               <Plus className="h-4 w-4" />
               {isPending ? 'Publicando...' : 'Publicar anuncio'}
@@ -378,25 +378,25 @@ export default function AdsManagerClient({
       )}
 
       {/* Lista de campañas */}
-      <div className="rounded-2xl border border-[#EAEAEA] bg-white overflow-hidden">
-        <div className="border-b border-[#EAEAEA] px-6 py-4">
-          <h3 className="text-base font-bold text-[#181B2A]">
+      <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="border-b border-slate-100 px-6 py-4">
+          <h3 className="text-base font-bold text-slate-900">
             Campañas registradas ({campaigns.length})
           </h3>
         </div>
         {campaigns.length === 0 ? (
-          <div className="px-6 py-12 text-center text-sm text-[#7A7A7A]">
+          <div className="px-6 py-12 text-center text-sm text-slate-500">
             Aún no hay anuncios publicados. Crea tu primer banner o video institucional arriba.
           </div>
         ) : (
-          <div className="divide-y divide-[#EAEAEA]">
+          <div className="divide-y divide-slate-100">
             {campaigns.map((ad) => (
               <div
                 key={ad.id}
                 className="flex flex-col gap-4 px-6 py-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex items-start gap-4">
-                  <div className="h-16 w-28 flex-shrink-0 overflow-hidden rounded-xl border border-[#EAEAEA] bg-[#181B2A] flex items-center justify-center">
+                  <div className="flex h-16 w-28 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
                     {ad.media_type === 'video' ? (
                       <video
                         src={ad.media_url}
@@ -413,24 +413,24 @@ export default function AdsManagerClient({
                   </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-[#181B2A]">{ad.title}</span>
+                      <span className="font-bold text-slate-900">{ad.title}</span>
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                           ad.is_active
-                            ? 'bg-[#E6F6EC] text-[#016E1E]'
-                            : 'bg-[#F7F7F7] text-[#7A7A7A]'
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-slate-100 text-slate-500'
                         }`}
                       >
                         {ad.is_active ? 'Activo' : 'Pausado'}
                       </span>
-                      <span className="rounded-full bg-[#181B2A]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#181B2A]">
+                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                         {ad.media_type === 'video' ? 'Video' : 'Banner'}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-[#7A7A7A]">
+                    <p className="mt-1 text-xs text-slate-500">
                       {PLACEMENT_LABELS[ad.placement]} · {AUDIENCE_LABELS[ad.audience]} · Prioridad {ad.priority}
                     </p>
-                    <div className="mt-1.5 flex items-center gap-4 text-xs font-medium text-[#40505D] tabular-nums">
+                    <div className="mt-1.5 flex items-center gap-4 text-xs font-medium text-slate-600 tabular-nums">
                       <span>{ad.impressions_count} vistas</span>
                       <span>{ad.clicks_count} clics</span>
                       {ad.target_url && (
@@ -438,7 +438,7 @@ export default function AdsManagerClient({
                           href={ad.target_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-[#019E2B] hover:underline"
+                          className="inline-flex items-center gap-1 text-[#0B5D2E] hover:underline"
                         >
                           Enlace <ExternalLink className="h-3 w-3" />
                         </a>
@@ -453,7 +453,7 @@ export default function AdsManagerClient({
                       type="button"
                       onClick={() => handleToggle(ad)}
                       disabled={isPending}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#EAEAEA] px-3 py-2 text-xs font-semibold text-[#181B2A] hover:bg-[#F7F7F7]"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
                       <Power className="h-3.5 w-3.5" />
                       {ad.is_active ? 'Pausar' : 'Activar'}
@@ -462,7 +462,7 @@ export default function AdsManagerClient({
                       type="button"
                       onClick={() => handleDelete(ad.id)}
                       disabled={isPending}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#FCEEEE] bg-[#FCEEEE] px-3 py-2 text-xs font-semibold text-[#B3261E] hover:bg-[#f9dede]"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-red-200/70 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       Eliminar

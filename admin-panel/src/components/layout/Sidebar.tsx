@@ -40,8 +40,16 @@ type NavItem = {
   allowedRoles: AdminSubrole[]
 }
 
+const ROLE_BADGE_STYLES: Record<AdminSubrole, string> = {
+  super_admin: 'bg-emerald-50 text-emerald-800 border-emerald-200/80',
+  ads_manager: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
+  moderator: 'bg-sky-50 text-sky-800 border-sky-200/80',
+  finance: 'bg-teal-50 text-teal-800 border-teal-200/80',
+  auditor: 'bg-slate-100 text-slate-700 border-slate-200',
+}
+
 const topItem: NavItem = {
-  label: 'Dashboard',
+  label: 'Resumen general',
   href: '/dashboard',
   icon: LayoutGrid,
   badgeKey: null,
@@ -50,7 +58,7 @@ const topItem: NavItem = {
 
 const navGroups: { title: string; items: NavItem[] }[] = [
   {
-    title: 'Gestión',
+    title: 'Operación',
     items: [
       {
         label: 'Publicidad',
@@ -80,8 +88,20 @@ const navGroups: { title: string; items: NavItem[] }[] = [
         badgeKey: null,
         allowedRoles: ['super_admin', 'moderator', 'auditor'],
       },
+    ],
+  },
+  {
+    title: 'Tesorería',
+    items: [
       {
-        label: 'Finanzas conductores',
+        label: 'Recargas billetera',
+        href: '/dashboard/top-ups',
+        icon: Landmark,
+        badgeKey: 'recharges',
+        allowedRoles: ['super_admin', 'finance', 'auditor'],
+      },
+      {
+        label: 'Retiros conductores',
         href: '/dashboard/withdrawals',
         icon: Wallet,
         badgeKey: 'withdrawals',
@@ -94,17 +114,10 @@ const navGroups: { title: string; items: NavItem[] }[] = [
         badgeKey: null,
         allowedRoles: ['super_admin', 'finance', 'auditor'],
       },
-      {
-        label: 'Recargas billetera',
-        href: '/dashboard/top-ups',
-        icon: Landmark,
-        badgeKey: 'recharges',
-        allowedRoles: ['super_admin', 'finance', 'auditor'],
-      },
     ],
   },
   {
-    title: 'Configuración',
+    title: 'Control y ajustes',
     items: [
       {
         label: 'Tarifas',
@@ -166,43 +179,42 @@ export default function Sidebar({
         href={item.href}
         onClick={onCloseMobile}
         className={cn(
-          'group relative flex items-center justify-between rounded-xl px-2.5 py-2 text-[13.5px] font-medium transition-all duration-150',
+          'group relative flex items-center justify-between rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition-all duration-150',
           isActive
-            ? 'bg-[#FFD000] font-semibold text-[#181B2A] shadow-[0_4px_14px_rgba(0,0,0,0.22)]'
-            : 'text-white/80 hover:bg-white/[0.08] hover:text-white'
+            ? 'bg-[#EDF7F2] font-semibold text-[#0B5D2E]'
+            : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
         )}
       >
+        {isActive && (
+          <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#0B5D2E]" />
+        )}
+
         <span className="flex min-w-0 items-center gap-2.5">
           <span
             className={cn(
               'flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg transition-colors',
               isActive
-                ? 'bg-[#181B2A]/10 text-[#181B2A]'
-                : 'text-white/60 group-hover:text-white'
+                ? 'bg-[#0B5D2E] text-white shadow-xs'
+                : 'bg-slate-100 text-slate-500 group-hover:bg-white group-hover:text-slate-800'
             )}
           >
-            <Icon className="h-[17px] w-[17px]" />
+            <Icon className="h-[15px] w-[15px]" />
           </span>
           <span className="truncate">{item.label}</span>
         </span>
 
-        <span className="flex flex-shrink-0 items-center gap-1.5">
-          {badgeCount > 0 && (
-            <span
-              className={cn(
-                'inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums',
-                isActive
-                  ? 'bg-[#181B2A] text-white'
-                  : 'bg-[#FFD000] text-[#181B2A]'
-              )}
-            >
-              {badgeCount}
-            </span>
-          )}
-          {isActive && badgeCount === 0 && (
-            <span className="h-1.5 w-1.5 rounded-full bg-[#181B2A]" />
-          )}
-        </span>
+        {badgeCount > 0 && (
+          <span
+            className={cn(
+              'inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums',
+              isActive
+                ? 'bg-[#0B5D2E] text-white'
+                : 'bg-amber-100 text-amber-900'
+            )}
+          >
+            {badgeCount}
+          </span>
+        )}
       </Link>
     )
   }
@@ -215,14 +227,14 @@ export default function Sidebar({
     .filter((group) => group.items.length > 0)
 
   return (
-    <aside className="flex h-screen w-[264px] flex-shrink-0 flex-col bg-gradient-to-b from-[#181B2A] via-[#141725] to-[#0E101B] text-white shadow-[4px_0_24px_rgba(24,27,42,0.22)]">
+    <aside className="flex h-screen w-[264px] flex-shrink-0 flex-col border-r border-slate-200/90 bg-white text-slate-900">
       {/* Brand Header */}
-      <div className="flex h-[68px] items-center justify-between border-b border-white/10 px-4">
+      <div className="flex h-[68px] items-center justify-between border-b border-slate-100 px-4">
         <Link
           href={getRoleHomePath(adminRole)}
-          className="flex items-center gap-3 transition-opacity hover:opacity-95"
+          className="flex items-center gap-3 transition-opacity hover:opacity-90"
         >
-          <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-[#181B2A] p-1 shadow-sm ring-2 ring-[#FFD000]/60">
+          <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-emerald-200/80 bg-[#F2F9F5] p-1">
             <img
               src="/tena-escudo.png"
               alt="GAD Municipal de Tena"
@@ -230,38 +242,39 @@ export default function Sidebar({
             />
           </div>
           <div className="leading-tight">
-            <span className="block text-[15px] font-bold tracking-tight text-white">
-              Jagoo Ride · Tena
+            <span className="block text-[15px] font-bold tracking-tight text-slate-900">
+              Jagoo Ride
             </span>
-            <span className="block text-[11px] font-medium text-[#FFD000]">
+            <span className="block text-[11px] font-semibold text-[#0B5D2E]">
               GAD Municipal de Tena
             </span>
           </div>
         </Link>
-        {onCloseMobile ? (
+        {onCloseMobile && (
           <button
             type="button"
             onClick={onCloseMobile}
-            className="rounded-lg p-1.5 text-white/80 hover:bg-white/10 lg:hidden"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 lg:hidden"
             aria-label="Cerrar menú"
           >
             <X className="h-5 w-5" />
           </button>
-        ) : (
-          <span className="rounded-md bg-[#FFD000]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FFD000] ring-1 ring-[#FFD000]/30">
-            GAD
-          </span>
         )}
       </div>
 
       {/* Rol activo */}
-      <div className="border-b border-white/10 bg-white/[0.03] px-4 py-2">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-white/50">
-          Rol activo
+      <div className="border-b border-slate-100 px-4 py-3">
+        <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+          Área asignada
         </span>
-        <p className="truncate text-xs font-bold text-[#00D084]">
+        <span
+          className={cn(
+            'mt-1 inline-flex items-center rounded-lg border px-2.5 py-1 text-xs font-semibold',
+            ROLE_BADGE_STYLES[adminRole]
+          )}
+        >
           {ADMIN_ROLE_LABELS[adminRole]}
-        </p>
+        </span>
       </div>
 
       {/* Navigation */}
@@ -272,26 +285,26 @@ export default function Sidebar({
 
         {visibleGroups.map((group) => (
           <div key={group.title}>
-            <p className="mb-1.5 px-3 text-[10.5px] font-bold uppercase tracking-[0.12em] text-white/45">
+            <p className="mb-1.5 px-3 text-[10.5px] font-bold uppercase tracking-[0.1em] text-slate-400">
               {group.title}
             </p>
-            <div className="space-y-0.5">{group.items.map(renderLink)}</div>
+            <div className="space-y-1">{group.items.map(renderLink)}</div>
           </div>
         ))}
       </nav>
 
       {/* Operational Footer */}
-      <div className="border-t border-white/10 bg-black/20 px-4 py-3">
+      <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3">
         <div className="flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#00D084] opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#00D084]" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-50" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
             </span>
-            <span className="font-medium text-white/85">Sistema en línea</span>
+            <span className="font-medium text-slate-600">Plataforma activa</span>
           </div>
-          <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-[#FFD000]">
-            v1.5
+          <span className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500">
+            Tena · v2.0
           </span>
         </div>
       </div>

@@ -14,17 +14,17 @@ export default function PageHero({
   actions,
 }: PageHeroProps) {
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0A532A] via-[#0B5D2E] to-[#0E6E37] p-6 text-white shadow-[0_8px_28px_rgba(11,93,46,0.16)]">
-      <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#FFD026]/15 blur-2xl" />
-      <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white px-6 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+      <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#0B5D2E] via-[#15803D] to-[#EAB308]" />
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFD026]/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FFD026] ring-1 ring-[#FFD026]/30">
+          <span className="inline-flex items-center rounded-md bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#0B5D2E] ring-1 ring-emerald-200/80">
             {badge}
           </span>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-white">
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
             {title}
-          </h2>
-          <p className="mt-1 max-w-2xl text-sm text-[#D6EAE0]">
+          </h1>
+          <p className="mt-1 max-w-2xl text-sm text-slate-500">
             {description}
           </p>
         </div>

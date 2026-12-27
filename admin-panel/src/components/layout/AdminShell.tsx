@@ -32,7 +32,7 @@ export default function AdminShell({
   }, [pathname])
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F7F7F7]">
+    <div className="flex h-screen overflow-hidden bg-[#F8FAFC]">
       {/* Escritorio */}
       <div className="hidden lg:flex">
         <Sidebar
@@ -46,10 +46,10 @@ export default function AdminShell({
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-[#181B2A]/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-900/35 backdrop-blur-xs"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative z-10 flex h-full">
+          <div className="relative z-10 flex h-full shadow-2xl">
             <Sidebar
               adminRole={adminRole}
               pendingRechargesCount={pendingRechargesCount}
@@ -67,8 +67,8 @@ export default function AdminShell({
           adminRole={adminRole}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
-        <main className="flex-1 overflow-y-auto bg-[#F7F7F7] px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
-          <div className="mx-auto max-w-[1440px]">{children}</div>
+        <main className="flex-1 overflow-y-auto bg-[#F8FAFC] px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
+          <div className="mx-auto max-w-[1400px]">{children}</div>
         </main>
       </div>
     </div>

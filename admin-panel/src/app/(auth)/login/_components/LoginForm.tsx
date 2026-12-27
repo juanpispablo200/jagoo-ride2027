@@ -1,15 +1,14 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { getRoleHomePath, type AdminSubrole } from '@/lib/admin-roles'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 export default function LoginForm() {
-  const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -61,7 +60,7 @@ export default function LoginForm() {
 
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
-      .select('role, is_active')
+      .select('role, is_active, admin_role')
       .eq('id', user.id)
       .single()
 
@@ -79,31 +78,40 @@ export default function LoginForm() {
       return
     }
 
-    window.location.href = '/dashboard'
+    const adminRole: AdminSubrole =
+      (profile?.admin_role as AdminSubrole | null) ?? 'super_admin'
+    window.location.href = getRoleHomePath(adminRole)
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Iniciar sesión</CardTitle>
+    <Card className="rounded-2xl border-slate-200/90 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
+      <CardHeader className="pb-4">
+        <CardTitle className="text-lg font-bold text-slate-900">
+          Iniciar sesión
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          <div className="space-y-2">
-            <Label htmlFor="email">Correo electrónico</Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="email" className="text-xs font-semibold text-slate-700">
+              Correo institucional
+            </Label>
             <Input
               id="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@jagooride.com"
+              placeholder="admin@jagootena.ec"
               required
               autoComplete="email"
+              className="h-11 rounded-xl border-slate-200 bg-slate-50/70 focus:border-[#0B5D2E] focus:bg-white"
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="password">Contraseña</Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="password" className="text-xs font-semibold text-slate-700">
+              Contraseña
+            </Label>
             <Input
               id="password"
               type="password"
@@ -112,17 +120,22 @@ export default function LoginForm() {
               placeholder="••••••••"
               required
               autoComplete="current-password"
+              className="h-11 rounded-xl border-slate-200 bg-slate-50/70 focus:border-[#0B5D2E] focus:bg-white"
             />
           </div>
 
           {error && (
-            <div className="rounded-md bg-red-50 border border-red-200 p-3 text-sm text-red-700">
+            <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
               {error}
             </div>
           )}
 
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? 'Ingresando...' : 'Entrar'}
+          <Button
+            type="submit"
+            className="h-11 w-full rounded-xl bg-[#0B5D2E] text-sm font-semibold text-white hover:bg-[#084924]"
+            disabled={loading}
+          >
+            {loading ? 'Ingresando...' : 'Entrar al panel'}
           </Button>
         </form>
       </CardContent>

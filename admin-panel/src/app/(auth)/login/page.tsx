@@ -8,31 +8,38 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
   const noAdminError = searchParams.error === 'no_admin'
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="w-full max-w-md px-4">
-        <div className="mb-8 flex flex-col items-center text-center">
-          <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-[#181B2A] p-2.5 shadow-md ring-2 ring-[#FFD000]/50">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F8FAFC] via-white to-[#EEF7F2] px-4 py-12">
+      <div className="w-full max-w-[420px]">
+        <div className="mb-7 flex flex-col items-center text-center">
+          <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-200/80 bg-white p-2.5 shadow-[0_8px_24px_rgba(11,93,46,0.08)]">
             <img
               src="/tena-escudo.png"
               alt="GAD Municipal de Tena"
               className="h-full w-full object-contain"
             />
           </div>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#1C1B1F]">
-            Jagoo Ride · Tena
+          <span className="mt-4 inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0B5D2E] ring-1 ring-emerald-200/80">
+            GAD Municipal de Tena
+          </span>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
+            Consola Jagoo Ride
           </h1>
-          <p className="mt-1 text-sm text-[#7A7A7A]">
-            GAD Municipal de Tena · Alcaldía de la DIGNIDAD
+          <p className="mt-1 text-sm text-slate-500">
+            Acceso institucional por rol · Movilidad segura
           </p>
         </div>
 
         {noAdminError && (
-          <div className="mb-4 rounded-md bg-red-50 border border-red-200 p-3 text-sm text-red-700">
-            No tienes permisos de administrador para acceder al panel.
+          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+            No tienes permisos de administrador activos para acceder al panel.
           </div>
         )}
 
         <LoginForm />
+
+        <p className="mt-6 text-center text-xs text-slate-400">
+          Alcaldía de la Dignidad · Tena, Napo · Ecuador
+        </p>
       </div>
     </div>
   )
