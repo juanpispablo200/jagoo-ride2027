@@ -276,9 +276,9 @@ fun HomeScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Search,
+                                painter = painterResource(id = CoreR.drawable.ic_pax_buscar),
                                 contentDescription = "Buscar destino",
-                                tint = Color(0xFF181B2A),
+                                tint = Color.Unspecified),
                                 modifier = Modifier.size(22.dp),
                             )
                             Text(
@@ -404,9 +404,9 @@ fun HomeScreen(
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             Icon(
-                                                painter = painterResource(id = CoreR.drawable.ic_tena_historial),
+                                                painter = painterResource(id = CoreR.drawable.ic_pax_actividad),
                                                 contentDescription = null,
-                                                tint = PassengerDarkColors.TextPrimary,
+                                                tint = Color.Unspecified,
                                                 modifier = Modifier.size(20.dp),
                                             )
                                         }
@@ -498,13 +498,13 @@ fun HomeScreen(
                         )
                         ForYouIconCircle(
                             label = "Billetera",
-                            iconRes = CoreR.drawable.ic_driver_ganancias,
+                            iconRes = CoreR.drawable.ic_pax_billetera,
                             onClick = onNavigateToWallet,
                             modifier = Modifier.weight(1f),
                         )
                         ForYouIconCircle(
                             label = "Seguridad",
-                            iconRes = CoreR.drawable.ic_tena_emergencia,
+                            iconRes = CoreR.drawable.ic_pax_seguridad,
                             onClick = onNavigateToSafety,
                             modifier = Modifier.weight(1f),
                         )
@@ -589,7 +589,7 @@ private fun ForYouIconCircle(
                 Icon(
                     painter = painterResource(id = iconRes),
                     contentDescription = label,
-                    tint = if (iconRes == CoreR.drawable.ic_driver_ganancias) Color.Unspecified else Color(0xFF0B6B4F),
+                    tint = Color.Unspecified,
                     modifier = Modifier.size(28.dp),
                 )
             }

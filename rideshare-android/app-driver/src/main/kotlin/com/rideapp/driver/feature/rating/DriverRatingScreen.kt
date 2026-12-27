@@ -142,7 +142,7 @@ fun DriverRatingScreen(
             modifier = Modifier.size(80.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(painter = painterResource(id = CoreR.drawable.ic_tena_perfil), contentDescription = null, tint = JagooWhite, modifier = Modifier.size(38.dp))
+                Icon(painter = painterResource(id = CoreR.drawable.ic_drv_cuenta), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(40.dp))
             }
         }
 

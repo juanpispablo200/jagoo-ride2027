@@ -125,9 +125,9 @@ fun WalletScreen(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                painter = painterResource(id = CoreR.drawable.ic_drv_volver),
                                 contentDescription = "Volver",
-                                tint = PassengerDarkColors.TextPrimary,
+                                tint = Color.Unspecified,
                                 modifier = Modifier.size(20.dp),
                             )
                         }
@@ -149,9 +149,9 @@ fun WalletScreen(
 
                 IconButton(onClick = { viewModel.loadWallet() }) {
                     Icon(
-                        imageVector = Icons.Default.Refresh,
+                        painter = painterResource(id = CoreR.drawable.ic_drv_actualizar),
                         contentDescription = "Actualizar",
-                        tint = PassengerDarkColors.BrandGreen,
+                        tint = Color.Unspecified,
                     )
                 }
             }
@@ -250,7 +250,7 @@ fun WalletScreen(
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
-                                            painter = painterResource(id = CoreR.drawable.ic_driver_ganancias),
+                                            painter = painterResource(id = CoreR.drawable.ic_pax_billetera),
                                             contentDescription = null,
                                             tint = PassengerDarkColors.BrandYellow,
                                             modifier = Modifier.size(18.dp),

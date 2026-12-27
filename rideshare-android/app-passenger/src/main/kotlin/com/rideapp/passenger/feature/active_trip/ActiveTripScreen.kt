@@ -327,9 +327,9 @@ fun ActiveTripScreen(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    painter = painterResource(id = CoreR.drawable.ic_tena_pedir_taxi),
+                                    painter = painterResource(id = CoreR.drawable.ic_pax_opciones),
                                     contentDescription = "Taxi en camino",
-                                    tint = InstitutionalNavy,
+                                    tint = Color.Unspecified,
                                     modifier = Modifier.size(20.dp),
                                 )
                             }
@@ -449,9 +449,9 @@ fun ActiveTripScreen(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Icon(
-                            painter = painterResource(id = CoreR.drawable.ic_tena_emergencia),
+                            painter = painterResource(id = CoreR.drawable.ic_pax_ecu_911_white),
                             contentDescription = "Emergencia 911",
-                            tint = EmergencyRed,
+                            tint = Color.Unspecified,
                             modifier = Modifier.size(17.dp),
                         )
                         Text(
@@ -568,9 +568,9 @@ fun ActiveTripScreen(
                                             .border(1.5.dp, DividerSoft, CircleShape),
                                     )
                                     Icon(
-                                        imageVector = Icons.Default.Verified,
+                                        painter = painterResource(id = CoreR.drawable.ic_drv_aprobado),
                                         contentDescription = "Conductor verificado",
-                                        tint = RouteStrokeCore,
+                                        tint = Color.Unspecified,
                                         modifier = Modifier
                                             .size(18.dp)
                                             .align(Alignment.TopEnd)
@@ -600,9 +600,9 @@ fun ActiveTripScreen(
                                             color = TextPrimary,
                                         )
                                         Icon(
-                                            painter = painterResource(id = CoreR.drawable.ic_tena_calificar),
+                                            painter = painterResource(id = CoreR.drawable.ic_drv_calificacion),
                                             contentDescription = null,
-                                            tint = Color(0xFFF59E0B),
+                                            tint = Color.Unspecified),
                                             modifier = Modifier.size(11.dp),
                                         )
                                     }
@@ -729,9 +729,9 @@ fun ActiveTripScreen(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    painter = painterResource(id = CoreR.drawable.ic_tena_llamar),
+                                    painter = painterResource(id = CoreR.drawable.ic_pax_emergencia),
                                     contentDescription = "Llamar al conductor",
-                                    tint = InstitutionalNavy,
+                                    tint = Color.Unspecified,
                                     modifier = Modifier.size(20.dp),
                                 )
                             }

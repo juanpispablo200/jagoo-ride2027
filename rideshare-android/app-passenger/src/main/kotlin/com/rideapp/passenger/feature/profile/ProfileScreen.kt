@@ -140,9 +140,9 @@ fun ProfileScreen(
                                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
                                     Icon(
-                                        painter = painterResource(id = CoreR.drawable.ic_tena_calificar),
+                                        painter = painterResource(id = CoreR.drawable.ic_drv_calificacion),
                                         contentDescription = null,
-                                        tint = PassengerDarkColors.BrandYellow,
+                                        tint = Color.Unspecified,
                                         modifier = Modifier.size(14.dp),
                                     )
                                     Text(
@@ -166,9 +166,9 @@ fun ProfileScreen(
                                 ) {
                                     if (isVerified) {
                                         Icon(
-                                            imageVector = Icons.Default.VerifiedUser,
+                                            painter = painterResource(id = CoreR.drawable.ic_drv_aprobado),
                                             contentDescription = null,
-                                            tint = PassengerDarkColors.EmeraldBright,
+                                            tint = Color.Unspecified,
                                             modifier = Modifier.size(13.dp),
                                         )
                                     }
@@ -196,9 +196,9 @@ fun ProfileScreen(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                painter = painterResource(id = CoreR.drawable.ic_tena_perfil),
+                                painter = painterResource(id = CoreR.drawable.ic_pax_cuenta),
                                 contentDescription = "Editar perfil",
-                                tint = PassengerDarkColors.TextPrimary,
+                                tint = Color.Unspecified,
                                 modifier = Modifier.size(32.dp),
                             )
                         }
@@ -236,9 +236,9 @@ fun ProfileScreen(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        painter = painterResource(id = CoreR.drawable.ic_tena_pago),
+                                        painter = painterResource(id = CoreR.drawable.ic_pax_saldo),
                                         contentDescription = null,
-                                        tint = PassengerDarkColors.BrandYellow,
+                                        tint = Color.Unspecified,
                                         modifier = Modifier.size(18.dp),
                                     )
                                 }
@@ -311,7 +311,7 @@ fun ProfileScreen(
             // Lista directa estilo Uber (sin cajas ni bordes alrededor)
             item(key = "menu_safety") {
                 UberStyleMenuRow(
-                    iconRes = CoreR.drawable.ic_tena_emergencia,
+                    iconRes = CoreR.drawable.ic_pax_seguridad,
                     iconTint = PassengerDarkColors.BrandYellow,
                     title = "Centro de seguridad",
                     subtitle = "PIN de viaje, ubicación en vivo y ECU 911",
@@ -323,7 +323,7 @@ fun ProfileScreen(
 
             item(key = "menu_contacts") {
                 UberStyleMenuRow(
-                    iconRes = CoreR.drawable.ic_tena_llamar,
+                    iconRes = CoreR.drawable.ic_pax_agregar_contacto,
                     title = "Contactos de emergencia",
                     subtitle = "Administra tus contactos de confianza en Tena Se Mueve",
                     horizontalMargin = horizontalMargin,
@@ -333,7 +333,7 @@ fun ProfileScreen(
 
             item(key = "menu_settings") {
                 UberStyleMenuRow(
-                    iconRes = CoreR.drawable.ic_tena_ajustes,
+                    iconRes = CoreR.drawable.ic_pax_configuracion,
                     title = "Configuración",
                     subtitle = null,
                     horizontalMargin = horizontalMargin,
@@ -343,7 +343,7 @@ fun ProfileScreen(
 
             item(key = "menu_wallet") {
                 UberStyleMenuRow(
-                    iconRes = CoreR.drawable.ic_driver_ganancias,
+                    iconRes = CoreR.drawable.ic_pax_billetera,
                     title = "Billetera y recargas",
                     subtitle = "Consulta tu saldo y solicita recargas",
                     horizontalMargin = horizontalMargin,
@@ -353,7 +353,7 @@ fun ProfileScreen(
 
             item(key = "menu_history") {
                 UberStyleMenuRow(
-                    iconRes = CoreR.drawable.ic_driver_historial,
+                    iconRes = CoreR.drawable.ic_pax_actividad,
                     title = "Historial de viajes",
                     subtitle = "Revisa tus recorridos en Taxi Oficial",
                     horizontalMargin = horizontalMargin,
@@ -363,7 +363,7 @@ fun ProfileScreen(
 
             item(key = "menu_help") {
                 UberStyleMenuRow(
-                    iconRes = CoreR.drawable.ic_driver_ayuda,
+                    iconRes = CoreR.drawable.ic_pax_ayuda,
                     title = "Centro de ayuda",
                     subtitle = "Reporta un problema con un viaje o tu cuenta",
                     horizontalMargin = horizontalMargin,
@@ -373,7 +373,7 @@ fun ProfileScreen(
 
             item(key = "menu_manage_account") {
                 UberStyleMenuRow(
-                    iconRes = CoreR.drawable.ic_tena_perfil,
+                    iconRes = CoreR.drawable.ic_pax_cuenta,
                     title = "Administra la cuenta Tena Se Mueve",
                     subtitle = uiState.email.ifBlank { "Edita tu nombre y teléfono" },
                     horizontalMargin = horizontalMargin,
@@ -392,7 +392,7 @@ fun ProfileScreen(
 
             item(key = "profile_signout") {
                 UberStyleMenuRow(
-                    icon = Icons.AutoMirrored.Filled.Logout,
+                    iconRes = CoreR.drawable.ic_drv_cerrar_sesion,
                     iconTint = Color(0xFFF87171),
                     title = "Cerrar sesión",
                     titleColor = Color(0xFFF87171),
@@ -494,11 +494,10 @@ private fun UberStyleMenuRow(
         horizontalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         if (iconRes != null) {
-            val isDuotone = iconRes == CoreR.drawable.ic_driver_ganancias || iconRes == CoreR.drawable.ic_driver_historial || iconRes == CoreR.drawable.ic_driver_ayuda
             Icon(
                 painter = painterResource(id = iconRes),
                 contentDescription = null,
-                tint = if (isDuotone) Color.Unspecified else iconTint,
+                tint = Color.Unspecified,
                 modifier = Modifier.size(24.dp),
             )
         } else if (icon != null) {

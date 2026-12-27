@@ -205,9 +205,9 @@ fun SelectServiceScreen(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            painter = painterResource(id = CoreR.drawable.ic_drv_volver),
                             contentDescription = "Volver",
-                            tint = PassengerDarkColors.TextPrimary,
+                            tint = Color.Unspecified,
                         )
                     }
                 }
@@ -379,9 +379,9 @@ fun SelectServiceScreen(
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             Icon(
-                                                painter = painterResource(id = CoreR.drawable.ic_tena_pago),
+                                                painter = painterResource(id = if (isCash) CoreR.drawable.ic_pax_saldo else CoreR.drawable.ic_pax_billetera),
                                                 contentDescription = null,
-                                                tint = PassengerDarkColors.CashBadgeTint,
+                                                tint = Color.Unspecified,
                                                 modifier = Modifier.size(20.dp),
                                             )
                                         }
@@ -502,9 +502,9 @@ private fun DarkRideOptionRow(
                         color = PassengerDarkColors.TextPrimary,
                     )
                     Icon(
-                        painter = painterResource(id = CoreR.drawable.ic_tena_perfil),
+                        painter = painterResource(id = CoreR.drawable.ic_pax_cuenta),
                         contentDescription = null,
-                        tint = PassengerDarkColors.TextMuted,
+                        tint = Color.Unspecified,
                         modifier = Modifier.size(14.dp),
                     )
                     Text(

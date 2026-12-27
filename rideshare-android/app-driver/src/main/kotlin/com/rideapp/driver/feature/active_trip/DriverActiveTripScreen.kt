@@ -228,9 +228,9 @@ fun DriverActiveTripScreen(
                                 .background(Color(0x33EF4444)),
                         )
                         Icon(
-                            painter = painterResource(id = CoreR.drawable.ic_tena_ubicacion),
+                            painter = painterResource(id = CoreR.drawable.ic_drv_mi_ubicacion),
                             contentDescription = null,
-                            tint = Color(0xFFDC2626),
+                            tint = Color.Unspecified),
                             modifier = Modifier.size(32.dp),
                         )
                     }
@@ -304,7 +304,7 @@ fun DriverActiveTripScreen(
                             horizontalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
                             Icon(
-                                painter = painterResource(id = CoreR.drawable.ic_driver_ruta),
+                                painter = painterResource(id = CoreR.drawable.ic_drv_ruta),
                                 contentDescription = "Navegar",
                                 tint = Color.Unspecified,
                                 modifier = Modifier.size(18.dp),
@@ -405,9 +405,9 @@ fun DriverActiveTripScreen(
                                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
                                     Icon(
-                                        painter = painterResource(id = CoreR.drawable.ic_tena_calificar),
+                                        painter = painterResource(id = CoreR.drawable.ic_drv_calificacion),
                                         contentDescription = null,
-                                        tint = Primary,
+                                        tint = Color.Unspecified,
                                         modifier = Modifier.size(14.dp),
                                     )
                                     Text(
@@ -427,7 +427,7 @@ fun DriverActiveTripScreen(
                                     },
                                     modifier = Modifier.size(44.dp),
                                 ) {
-                                    Icon(painter = painterResource(id = CoreR.drawable.ic_tena_llamar), contentDescription = "Llamar", tint = Primary)
+                                    Icon(painter = painterResource(id = CoreR.drawable.ic_pax_emergencia), contentDescription = "Llamar", tint = Color.Unspecified)
                                 }
                             }
 
@@ -674,7 +674,7 @@ fun DriverActiveTripScreen(
                                     .defaultMinSize(minHeight = 52.dp),
                             ) {
                                 Icon(
-                                    painter = painterResource(id = CoreR.drawable.ic_driver_ruta),
+                                    painter = painterResource(id = CoreR.drawable.ic_drv_ruta),
                                     contentDescription = "Navegar",
                                     tint = Color.Unspecified,
                                     modifier = Modifier.size(20.dp),

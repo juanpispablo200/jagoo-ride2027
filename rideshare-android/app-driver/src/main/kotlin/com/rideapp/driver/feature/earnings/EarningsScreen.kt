@@ -130,9 +130,9 @@ fun EarningsScreen(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            painter = painterResource(id = CoreR.drawable.ic_drv_volver),
                             contentDescription = "Volver",
-                            tint = OnBackgroundLight,
+                            tint = Color.Unspecified,
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -153,7 +153,7 @@ fun EarningsScreen(
             }
 
             IconButton(onClick = { viewModel.load() }) {
-                Icon(Icons.Default.Refresh, contentDescription = "Actualizar", tint = Primary)
+                Icon(painter = painterResource(id = CoreR.drawable.ic_drv_actualizar), contentDescription = "Actualizar", tint = Color.Unspecified)
             }
         }
 
@@ -337,7 +337,7 @@ fun EarningsScreen(
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = 50.dp),
                         ) {
-                            Icon(painter = painterResource(id = CoreR.drawable.ic_tena_pago), contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(painter = painterResource(id = CoreR.drawable.ic_drv_retirar), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = when {
@@ -578,7 +578,7 @@ private fun EmptyDriverCard(title: String, subtitle: String) {
                 modifier = Modifier.size(48.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(painter = painterResource(id = CoreR.drawable.ic_driver_ganancias), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(26.dp))
+                    Icon(painter = painterResource(id = CoreR.drawable.ic_drv_ganancias), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(26.dp))
                 }
             }
             Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = OnBackgroundLight)
@@ -660,7 +660,7 @@ private fun WithdrawalHistoryItem(
                     shape = RoundedCornerShape(10.dp),
                     border = BorderStroke(1.dp, Primary.copy(alpha = 0.4f)),
                 ) {
-                    Icon(painter = painterResource(id = CoreR.drawable.ic_driver_historial), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(18.dp))
+                    Icon(painter = painterResource(id = CoreR.drawable.ic_drv_viajes), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Ver comprobante de pago", color = Primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
@@ -742,9 +742,9 @@ private fun EarningTransactionItem(tx: WalletTransaction) {
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = if (isCredit) Icons.Default.ArrowDownward else Icons.Default.ArrowUpward,
+                            painter = painterResource(id = if (isCredit) CoreR.drawable.ic_drv_ingreso else CoreR.drawable.ic_drv_cobro),
                             contentDescription = null,
-                            tint = tint,
+                            tint = Color.Unspecified,
                             modifier = Modifier.size(18.dp),
                         )
                     }

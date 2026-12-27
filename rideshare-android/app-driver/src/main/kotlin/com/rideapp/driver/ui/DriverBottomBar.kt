@@ -1,5 +1,6 @@
 package com.rideapp.driver.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.annotation.DrawableRes
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -29,14 +29,16 @@ import androidx.compose.ui.unit.sp
 import com.rideapp.core.R as CoreR
 import com.rideapp.core.ui.theme.BorderSubtle
 import com.rideapp.core.ui.theme.Primary
-import com.rideapp.driver.R
-import androidx.compose.ui.draw.alpha
 
-enum class DriverTab(val label: String, @DrawableRes val iconRes: Int) {
-    HOME("Inicio", CoreR.drawable.ic_driver_mi_taxi),
-    EARNINGS("Ganancias", CoreR.drawable.ic_driver_ganancias),
-    ACTIVITY("Viajes", CoreR.drawable.ic_driver_historial),
-    PROFILE("Cuenta", CoreR.drawable.ic_driver_disponible),
+enum class DriverTab(
+    val label: String,
+    @DrawableRes val activeIconRes: Int,
+    @DrawableRes val inactiveIconRes: Int,
+) {
+    HOME("Inicio", CoreR.drawable.ic_drv_inicio, CoreR.drawable.ic_drv_inicio_off),
+    EARNINGS("Ganancias", CoreR.drawable.ic_drv_ganancias, CoreR.drawable.ic_drv_ganancias_off),
+    ACTIVITY("Viajes", CoreR.drawable.ic_drv_viajes, CoreR.drawable.ic_drv_viajes_off),
+    PROFILE("Cuenta", CoreR.drawable.ic_drv_cuenta, CoreR.drawable.ic_drv_cuenta_off),
 }
 
 @Composable
@@ -81,10 +83,10 @@ fun DriverBottomBar(
                             .size(height = 2.5.dp, width = 28.dp),
                     )
                     Icon(
-                        painter = painterResource(id = tab.iconRes),
+                        painter = painterResource(id = if (selected) tab.activeIconRes else tab.inactiveIconRes),
                         contentDescription = tab.label,
                         tint = Color.Unspecified,
-                        modifier = Modifier.size(24.dp).alpha(if (selected) 1f else 0.55f),
+                        modifier = Modifier.size(24.dp),
                     )
                     Text(
                         text = tab.label,

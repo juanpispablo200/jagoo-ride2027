@@ -1,5 +1,6 @@
 package com.rideapp.passenger.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.annotation.DrawableRes
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -29,13 +29,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rideapp.core.R as CoreR
-import androidx.compose.ui.draw.alpha
 
-enum class PassengerTab(val label: String, @DrawableRes val iconRes: Int) {
-    HOME("Inicio", CoreR.drawable.ic_tena_inicio),
-    OPTIONS("Opciones", CoreR.drawable.ic_driver_mi_taxi),
-    ACTIVITY("Actividad", CoreR.drawable.ic_driver_historial),
-    ACCOUNT("Cuenta", CoreR.drawable.ic_tena_perfil),
+enum class PassengerTab(
+    val label: String,
+    @DrawableRes val activeIconRes: Int,
+    @DrawableRes val inactiveIconRes: Int,
+) {
+    HOME("Inicio", CoreR.drawable.ic_pax_inicio, CoreR.drawable.ic_pax_inicio_off),
+    OPTIONS("Opciones", CoreR.drawable.ic_pax_opciones, CoreR.drawable.ic_pax_opciones_off),
+    ACTIVITY("Actividad", CoreR.drawable.ic_pax_actividad, CoreR.drawable.ic_pax_actividad_off),
+    ACCOUNT("Cuenta", CoreR.drawable.ic_pax_cuenta, CoreR.drawable.ic_pax_cuenta_off),
 }
 
 @Composable
@@ -60,7 +63,7 @@ fun RideAppBottomBar(
         ) {
             PassengerTab.entries.forEach { tab ->
                 val selected = tab == selectedTab
-                val contentColor = if (selected) Color(0xFF0B6B4F) else Color(0xFF8A929E)
+                val textColor = if (selected) Color(0xFF00783A) else Color(0xFF8A929E)
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -78,24 +81,23 @@ fun RideAppBottomBar(
                             .fillMaxWidth(0.42f)
                             .height(2.5.dp)
                             .background(
-                                color = if (selected) Color(0xFF0B6B4F) else Color.Transparent,
+                                color = if (selected) Color(0xFF00783A) else Color.Transparent,
                                 shape = RoundedCornerShape(bottomStart = 2.dp, bottomEnd = 2.dp),
                             ),
                     )
                     Spacer(Modifier.height(2.dp))
-                    val isDuotone = tab == PassengerTab.OPTIONS || tab == PassengerTab.ACTIVITY
                     Icon(
-                        painter = painterResource(id = tab.iconRes),
+                        painter = painterResource(id = if (selected) tab.activeIconRes else tab.inactiveIconRes),
                         contentDescription = tab.label,
-                        tint = if (isDuotone) Color.Unspecified else contentColor,
-                        modifier = Modifier.size(if (isDuotone) 24.dp else 22.dp).alpha(if (selected) 1f else 0.55f),
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(24.dp),
                     )
                     Text(
                         text = tab.label,
                         fontSize = 11.sp,
                         lineHeight = 13.sp,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                        color = contentColor,
+                        color = textColor,
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,

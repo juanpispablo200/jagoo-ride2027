@@ -120,9 +120,9 @@ fun DriverProfileScreen(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        painter = painterResource(id = CoreR.drawable.ic_drv_volver),
                         contentDescription = "Volver",
-                        tint = OnBackgroundLight,
+                        tint = Color.Unspecified,
                         modifier = Modifier.size(20.dp),
                     )
                 }
@@ -172,9 +172,9 @@ fun DriverProfileScreen(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Icon(
-                                painter = painterResource(id = CoreR.drawable.ic_tena_calificar),
+                                painter = painterResource(id = CoreR.drawable.ic_drv_calificacion),
                                 contentDescription = null,
-                                tint = JagooYellow,
+                                tint = Color.Unspecified,
                                 modifier = Modifier.size(15.dp),
                             )
                             Text(
@@ -195,7 +195,7 @@ fun DriverProfileScreen(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Icon(
-                                painter = painterResource(id = CoreR.drawable.ic_driver_mi_taxi),
+                                painter = painterResource(id = CoreR.drawable.ic_drv_aprobado),
                                 contentDescription = null,
                                 tint = Color.Unspecified,
                                 modifier = Modifier.size(16.dp),
@@ -221,9 +221,9 @@ fun DriverProfileScreen(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        painter = painterResource(id = CoreR.drawable.ic_tena_perfil),
+                        painter = painterResource(id = CoreR.drawable.ic_drv_cuenta),
                         contentDescription = null,
-                        tint = Primary,
+                        tint = Color.Unspecified,
                         modifier = Modifier.size(32.dp),
                     )
                 }
@@ -333,7 +333,7 @@ fun DriverProfileScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Icon(painter = painterResource(id = CoreR.drawable.ic_driver_ayuda), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(24.dp))
+            Icon(painter = painterResource(id = CoreR.drawable.ic_drv_reportar), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(24.dp))
             Column {
                 Text("Reportar un problema", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = OnBackgroundLight)
                 Text("Envía una incidencia al equipo de soporte", fontSize = 12.sp, color = TextSecondary)
@@ -349,7 +349,7 @@ fun DriverProfileScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, tint = ErrorColor, modifier = Modifier.size(22.dp))
+            Icon(painter = painterResource(id = CoreR.drawable.ic_drv_cerrar_sesion), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(24.dp))
             Text("Cerrar sesión", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = ErrorColor)
         }
 

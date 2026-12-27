@@ -156,7 +156,7 @@ fun TripRequestScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Icon(
-                        painter = painterResource(id = CoreR.drawable.ic_driver_solicitud),
+                        painter = painterResource(id = CoreR.drawable.ic_drv_solicitud),
                         contentDescription = null,
                         tint = Color.Unspecified,
                         modifier = Modifier.size(26.dp),
