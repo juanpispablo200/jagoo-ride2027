@@ -5,15 +5,22 @@ import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Bell, LogOut, Menu, Search } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import {
+  canRoleAccessPath,
+  getRoleHomePath,
+  type AdminSubrole,
+} from '@/lib/admin-roles'
 
 interface HeaderProps {
   userName: string
   userEmail?: string
+  adminRole?: AdminSubrole
   onOpenMobileMenu?: () => void
 }
 
 const ROUTE_TITLES: Record<string, string> = {
   '/dashboard': 'Resumen',
+  '/dashboard/ads': 'Publicidad y Comunicados',
   '/dashboard/drivers': 'Conductores',
   '/dashboard/trips': 'Viajes',
   '/dashboard/users': 'Usuarios',
@@ -29,6 +36,7 @@ const ROUTE_TITLES: Record<string, string> = {
 export default function Header({
   userName,
   userEmail = 'admin@jagooride.com',
+  adminRole = 'super_admin',
   onOpenMobileMenu,
 }: HeaderProps) {
   const router = useRouter()
@@ -43,6 +51,9 @@ export default function Header({
       .find(([route]) => pathname === route || pathname.startsWith(route + '/'))?.[1] ??
     'Consola'
 
+  const canSeeReports = canRoleAccessPath(adminRole, '/dashboard/reports')
+  const showQuickSearch = adminRole !== 'ads_manager'
+
   async function handleSignOut() {
     setSigningOut(true)
     const supabase = createClient()
@@ -52,24 +63,41 @@ export default function Header({
 
   function handleSearchSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const q = searchQuery.trim()
-    if (!q) {
-      router.push('/dashboard/drivers')
-      return
+    const q = searchQuery.trim().toLowerCase()
+    let target = getRoleHomePath(adminRole)
+
+    if (q.includes('publicidad') || q.includes('anuncio') || q.includes('banner')) {
+      target = '/dashboard/ads'
+    } else if (q.includes('viaje') || q.includes('trip')) {
+      target = '/dashboard/trips'
+    } else if (q.includes('tarifa') || q.includes('precio')) {
+      target = '/dashboard/fare-config'
+    } else if (q.includes('recarga')) {
+      target = '/dashboard/top-ups'
+    } else if (q.includes('retiro') || q.includes('finanza')) {
+      target = '/dashboard/withdrawals'
+    } else if (q.includes('pago')) {
+      target = '/dashboard/payments'
+    } else if (q.includes('reporte')) {
+      target = '/dashboard/reports'
+    } else if (q.includes('conductor') || q.includes('taxi')) {
+      target = '/dashboard/drivers'
+    } else if (q.includes('usuario')) {
+      target = '/dashboard/users'
     }
-    const lower = q.toLowerCase()
-    if (lower.includes('viaje') || lower.includes('trip')) {
-      router.push('/dashboard/trips')
-    } else if (lower.includes('tarifa') || lower.includes('precio')) {
-      router.push('/dashboard/fare-config')
-    } else if (lower.includes('recarga')) {
-      router.push('/dashboard/top-ups')
-    } else if (lower.includes('reporte')) {
-      router.push('/dashboard/reports')
-    } else {
-      router.push('/dashboard/users')
+
+    if (!canRoleAccessPath(adminRole, target)) {
+      target = getRoleHomePath(adminRole)
     }
+    router.push(target)
   }
+
+  const searchPlaceholder =
+    adminRole === 'finance'
+      ? 'Ir a recargas, retiros, pagos...'
+      : adminRole === 'moderator'
+      ? 'Ir a conductores, viajes, usuarios...'
+      : 'Ir a conductores, viajes, tarifas...'
 
   return (
     <header className="flex h-16 flex-shrink-0 items-center justify-between gap-4 border-b border-[#E4EAE6] bg-white px-4 sm:px-6 lg:px-10">
@@ -88,27 +116,31 @@ export default function Header({
           {pageTitle}
         </span>
 
-        <form onSubmit={handleSearchSubmit} className="relative w-44 sm:w-80">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#83948B]" />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Ir a conductores, viajes, tarifas..."
-            className="h-9 w-full rounded-lg border border-[#E4EAE6] bg-[#F8FAF9] pl-9 pr-3 text-sm text-[#111C18] placeholder:text-[#83948B] transition-colors focus:border-[#0B5D2E] focus:bg-white focus:outline-none"
-          />
-        </form>
+        {showQuickSearch && (
+          <form onSubmit={handleSearchSubmit} className="relative w-44 sm:w-80">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#83948B]" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={searchPlaceholder}
+              className="h-9 w-full rounded-lg border border-[#E4EAE6] bg-[#F8FAF9] pl-9 pr-3 text-sm text-[#111C18] placeholder:text-[#83948B] transition-colors focus:border-[#0B5D2E] focus:bg-white focus:outline-none"
+            />
+          </form>
+        )}
       </div>
 
       {/* Right actions */}
       <div className="flex items-center gap-2.5">
-        <Link
-          href="/dashboard/reports"
-          title="Ver reportes y alertas"
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E4EAE6] bg-white text-[#4B5A53] transition-colors hover:bg-[#F4F7F5] hover:text-[#0B5D2E]"
-        >
-          <Bell className="h-4 w-4" />
-        </Link>
+        {canSeeReports && (
+          <Link
+            href="/dashboard/reports"
+            title="Ver reportes y alertas"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E4EAE6] bg-white text-[#4B5A53] transition-colors hover:bg-[#F4F7F5] hover:text-[#0B5D2E]"
+          >
+            <Bell className="h-4 w-4" />
+          </Link>
+        )}
 
         <div className="mx-1 hidden h-5 w-px bg-[#E4EAE6] sm:block" />
 

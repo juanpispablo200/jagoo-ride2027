@@ -64,6 +64,7 @@ export default function AdminShell({
         <Header
           userName={userName}
           userEmail={userEmail}
+          adminRole={adminRole}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
         <main className="flex-1 overflow-y-auto bg-[#F7F7F7] px-4 py-6 sm:px-6 lg:px-8 lg:py-7">

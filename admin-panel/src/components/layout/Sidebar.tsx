@@ -20,6 +20,8 @@ import {
 import { cn } from '@/lib/utils'
 import {
   ADMIN_ROLE_LABELS,
+  canRoleAccessPath,
+  getRoleHomePath,
   type AdminSubrole,
 } from '@/lib/admin-roles'
 
@@ -38,20 +40,12 @@ type NavItem = {
   allowedRoles: AdminSubrole[]
 }
 
-const ALL_ROLES: AdminSubrole[] = [
-  'super_admin',
-  'ads_manager',
-  'moderator',
-  'finance',
-  'auditor',
-]
-
 const topItem: NavItem = {
   label: 'Dashboard',
   href: '/dashboard',
   icon: LayoutGrid,
   badgeKey: null,
-  allowedRoles: ALL_ROLES,
+  allowedRoles: ['super_admin', 'moderator', 'auditor'],
 }
 
 const navGroups: { title: string; items: NavItem[] }[] = [
@@ -225,7 +219,7 @@ export default function Sidebar({
       {/* Brand Header */}
       <div className="flex h-[68px] items-center justify-between border-b border-white/10 px-4">
         <Link
-          href="/dashboard"
+          href={getRoleHomePath(adminRole)}
           className="flex items-center gap-3 transition-opacity hover:opacity-95"
         >
           <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-[#181B2A] p-1 shadow-sm ring-2 ring-[#FFD000]/60">
@@ -272,7 +266,9 @@ export default function Sidebar({
 
       {/* Navigation */}
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
-        <div>{renderLink(topItem)}</div>
+        {canRoleAccessPath(adminRole, topItem.href) && (
+          <div>{renderLink(topItem)}</div>
+        )}
 
         {visibleGroups.map((group) => (
           <div key={group.title}>

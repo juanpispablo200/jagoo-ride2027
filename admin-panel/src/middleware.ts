@@ -1,5 +1,10 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import {
+  canRoleAccessPath,
+  getRoleHomePath,
+  type AdminSubrole,
+} from '@/lib/admin-roles'
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({
@@ -46,12 +51,23 @@ export async function middleware(request: NextRequest) {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role, is_active')
+    .select('role, is_active, admin_role')
     .eq('id', user.id)
     .single()
 
   if (profile?.role !== 'admin' || profile?.is_active === false) {
     return NextResponse.redirect(new URL('/login?error=no_admin', request.url))
+  }
+
+  const adminRole: AdminSubrole =
+    (profile?.admin_role as AdminSubrole | null) ?? 'super_admin'
+
+  const pathname = request.nextUrl.pathname
+  if (!canRoleAccessPath(adminRole, pathname)) {
+    const homePath = getRoleHomePath(adminRole)
+    if (pathname !== homePath) {
+      return NextResponse.redirect(new URL(homePath, request.url))
+    }
   }
 
   return response

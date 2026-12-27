@@ -21,6 +21,13 @@ function formatSpanishDate(date: Date): string {
 
 export default async function DashboardPage() {
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  const { data: profile } = user
+    ? await supabase.from('profiles').select('admin_role').eq('id', user.id).single()
+    : { data: null }
+  const adminRole = (profile?.admin_role as string | null) ?? 'super_admin'
+  const canSeeFareConfig = adminRole === 'super_admin'
+  const canSeeRevenue = adminRole === 'super_admin' || adminRole === 'auditor'
 
   const { data: driverRows } = await supabase
     .from('drivers')
@@ -29,7 +36,6 @@ export default async function DashboardPage() {
   const driverCounts = { pending: 0, approved: 0, blocked: 0 }
   let onlineDrivers = 0
   let taxisOnline = 0
-  let motosOnline = 0
 
   for (const row of driverRows ?? []) {
     if (row.status === 'pending') driverCounts.pending++
@@ -38,7 +44,6 @@ export default async function DashboardPage() {
       if (row.is_online) {
         onlineDrivers++
         if (row.vehicle_type === 'taxi' || row.vehicle_type === 'taxi_plus') taxisOnline++
-        else if (row.vehicle_type === 'moto') motosOnline++
       }
     } else if (row.status === 'blocked') driverCounts.blocked++
   }
@@ -55,15 +60,16 @@ export default async function DashboardPage() {
   const taxiTripsToday = (todayTripsRows ?? []).filter(
     (t) => t.vehicle_type === 'taxi' || t.vehicle_type === 'taxi_plus'
   ).length
-  const motoTripsToday = (todayTripsRows ?? []).filter((t) => t.vehicle_type === 'moto').length
 
-  const { data: revenueRows } = await supabase
-    .from('trips')
-    .select('final_fare')
-    .eq('status', 'completed')
-    .gte('completed_at', todayStart.toISOString())
-
-  const revenueToday = (revenueRows ?? []).reduce((sum, r) => sum + (r.final_fare ?? 0), 0)
+  let revenueToday = 0
+  if (canSeeRevenue) {
+    const { data: revenueRows } = await supabase
+      .from('trips')
+      .select('final_fare')
+      .eq('status', 'completed')
+      .gte('completed_at', todayStart.toISOString())
+    revenueToday = (revenueRows ?? []).reduce((sum, r) => sum + (r.final_fare ?? 0), 0)
+  }
 
   const totalDrivers = driverCounts.pending + driverCounts.approved + driverCounts.blocked
   const approvedPct = totalDrivers > 0 ? Math.round((driverCounts.approved / totalDrivers) * 100) : 0
@@ -77,17 +83,19 @@ export default async function DashboardPage() {
             {formatSpanishDate(new Date())}
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#111C18]">
-            Operaciones · Jagoo Ride
+            Operaciones · Jagoo Ride Tena
           </h1>
         </div>
 
         <div className="flex items-center gap-2.5">
-          <Link
-            href="/dashboard/fare-config"
-            className="inline-flex h-10 items-center justify-center rounded-lg border border-[#E4EAE6] bg-white px-4 text-sm font-semibold text-[#111C18] transition-colors hover:bg-[#F4F7F5]"
-          >
-            Tarifas
-          </Link>
+          {canSeeFareConfig && (
+            <Link
+              href="/dashboard/fare-config"
+              className="inline-flex h-10 items-center justify-center rounded-lg border border-[#E4EAE6] bg-white px-4 text-sm font-semibold text-[#111C18] transition-colors hover:bg-[#F4F7F5]"
+            >
+              Tarifas
+            </Link>
+          )}
           <Link
             href="/dashboard/drivers"
             className="inline-flex h-10 items-center justify-center rounded-lg bg-[#0B5D2E] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#084924]"
@@ -102,8 +110,8 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      {/* Row 1: 4 KPI cards with disciplined Jagoo palette */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Row 1: KPI cards with disciplined Jagoo palette */}
+      <div className={`grid gap-4 sm:grid-cols-2 ${canSeeRevenue ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
         <ActiveTripsWidget />
 
         <StatsCard
@@ -111,23 +119,25 @@ export default async function DashboardPage() {
           value={tripsToday}
           icon={<Calendar className="h-[18px] w-[18px]" />}
           iconBgClassName="bg-[#EDF6F1] text-[#0B5D2E]"
-          description={`Taxi: ${taxiTripsToday} · Moto: ${motoTripsToday}`}
+          description={`${taxiTripsToday} carreras de taxi oficial`}
         />
 
-        <StatsCard
-          title="Ingresos hoy"
-          value={`$${revenueToday.toFixed(2)}`}
-          icon={<DollarSign className="h-[18px] w-[18px]" />}
-          iconBgClassName="bg-[#FFF8D6] text-[#141C18]"
-          description="Viajes completados"
-        />
+        {canSeeRevenue && (
+          <StatsCard
+            title="Ingresos hoy"
+            value={`$${revenueToday.toFixed(2)}`}
+            icon={<DollarSign className="h-[18px] w-[18px]" />}
+            iconBgClassName="bg-[#FFF8D6] text-[#141C18]"
+            description="Viajes completados"
+          />
+        )}
 
         <StatsCard
           title="Flota en línea"
           value={onlineDrivers}
           icon={<CarFront className="h-[18px] w-[18px]" />}
           iconBgClassName="bg-[#F2F5F3] text-[#111C18]"
-          description={`${taxisOnline} taxis · ${motosOnline} motos`}
+          description={`${taxisOnline} taxis activos en servicio`}
         />
       </div>
 
@@ -135,7 +145,7 @@ export default async function DashboardPage() {
       <div className="grid gap-5 lg:grid-cols-3">
         <LiveMapWidget
           initialTaxisOnline={taxisOnline}
-          initialMotosOnline={motosOnline}
+          initialMotosOnline={0}
         />
 
         <div className="flex flex-col justify-between rounded-2xl border border-[#E4EAE6] bg-white p-6">
