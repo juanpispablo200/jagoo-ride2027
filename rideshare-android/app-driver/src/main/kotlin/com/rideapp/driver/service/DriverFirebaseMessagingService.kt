@@ -31,7 +31,7 @@ class DriverFirebaseMessagingService : FirebaseMessagingService() {
 
     companion object {
         const val TRIP_REQUEST_CHANNEL_ID = "driver_trip_requests"
-        private const val TRIP_REQUEST_NOTIFICATION_ID = 2001
+        const val TRIP_REQUEST_NOTIFICATION_ID = 2001
     }
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
@@ -123,7 +123,7 @@ class DriverFirebaseMessagingService : FirebaseMessagingService() {
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setContentIntent(pendingIntent)
             .setFullScreenIntent(pendingIntent, true)
-            .setTimeoutAfter(25_000L)
+            .setTimeoutAfter(40_000L)
             .build()
 
         manager.notify(TRIP_REQUEST_NOTIFICATION_ID, notification)

@@ -1,6 +1,5 @@
 package com.rideapp.driver
 
-import android.app.NotificationManager
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -20,7 +19,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        clearDriverNotifications()
         handleTripRequestIntent(intent)
         enableEdgeToEdge()
         setContent {
@@ -33,23 +31,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        // Al abrir o volver a la app, eliminar automáticamente avisos viejos de la bandeja
-        clearDriverNotifications()
-    }
-
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        clearDriverNotifications()
         handleTripRequestIntent(intent)
-    }
-
-    private fun clearDriverNotifications() {
-        runCatching {
-            getSystemService(NotificationManager::class.java)?.cancelAll()
-        }
     }
 
     private fun handleTripRequestIntent(intent: Intent?) {

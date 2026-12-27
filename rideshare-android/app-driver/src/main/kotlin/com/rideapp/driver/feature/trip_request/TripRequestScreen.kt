@@ -70,21 +70,32 @@ fun TripRequestScreen(
         viewModel.loadTripRequest(tripId, originAddress, destinationAddress, estimatedFare, vehicleType)
     }
 
+    val context = androidx.compose.ui.platform.LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
     val event by viewModel.events.collectAsState()
-    val isMoto = vehicleType.equals("moto", ignoreCase = true)
+    val isMoto = false
+
+    fun clearTripNotification() {
+        runCatching {
+            context.getSystemService(android.app.NotificationManager::class.java)
+                ?.cancel(com.rideapp.driver.service.DriverFirebaseMessagingService.TRIP_REQUEST_NOTIFICATION_ID)
+        }
+    }
 
     LaunchedEffect(event) {
         when (val e = event) {
             is TripRequestEvent.Accepted -> {
+                clearTripNotification()
                 viewModel.consumeEvent()
                 onAccepted(e.tripId)
             }
             is TripRequestEvent.Rejected -> {
+                clearTripNotification()
                 viewModel.consumeEvent()
                 onRejected()
             }
             is TripRequestEvent.Timeout -> {
+                clearTripNotification()
                 viewModel.consumeEvent()
                 onRejected()
             }

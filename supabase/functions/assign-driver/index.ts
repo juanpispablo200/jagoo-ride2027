@@ -4,8 +4,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 
-const MAX_DISPATCH_MS = 55_000
-const DRIVER_WAIT_MS = 25_000
+const MAX_DISPATCH_MS = 65_000
+const DRIVER_WAIT_MS = 40_000
 const POLL_INTERVAL_MS = 2_000
 
 const corsHeaders = {

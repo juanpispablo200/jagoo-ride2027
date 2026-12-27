@@ -80,7 +80,8 @@ class TripRequestViewModel @Inject constructor(
                     .select { filter { eq("id", tripId) } }
                     .decodeSingle<JsonObject>()
                 val status = trip["status"]?.jsonPrimitive?.contentOrNull
-                if (status != null && status != "searching") {
+                val isOpen = status == null || status == "requested" || status == "searching"
+                if (!isOpen) {
                     // El viaje ya fue aceptado, cancelado o expiró: cerrar pantalla sin bucle
                     timerJob?.cancel()
                     _events.value = TripRequestEvent.Timeout
@@ -99,11 +100,12 @@ class TripRequestViewModel @Inject constructor(
     private fun startTimer(tripId: String) {
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
-            var seconds = 20
+            var seconds = 35
+            _uiState.update { it.copy(timerSeconds = seconds, timerProgress = 1f) }
             while (seconds > 0) {
                 delay(1000)
                 seconds--
-                _uiState.update { it.copy(timerSeconds = seconds, timerProgress = seconds / 20f) }
+                _uiState.update { it.copy(timerSeconds = seconds, timerProgress = seconds / 35f) }
             }
             rejectInternal(tripId, timeout = true)
         }
@@ -117,12 +119,12 @@ class TripRequestViewModel @Inject constructor(
                 val client = supabaseClientProvider.client
                 val uid = client.auth.currentUserOrNull()?.id ?: error("Usuario no autenticado")
 
-                // Verificar que el viaje siga en búsqueda antes de aceptarlo
+                // Verificar que el viaje siga disponible ('requested' o 'searching') antes de aceptarlo
                 val currentTrip = client.postgrest["trips"]
                     .select { filter { eq("id", tripId) } }
                     .decodeSingle<JsonObject>()
                 val currentStatus = currentTrip["status"]?.jsonPrimitive?.contentOrNull
-                if (currentStatus != "searching") {
+                if (currentStatus != "requested" && currentStatus != "searching") {
                     _events.value = TripRequestEvent.Timeout
                     return@launch
                 }
@@ -143,7 +145,7 @@ class TripRequestViewModel @Inject constructor(
                 ) {
                     filter {
                         eq("id", tripId)
-                        eq("status", "searching")
+                        eq("status", currentStatus)
                     }
                 }
 
