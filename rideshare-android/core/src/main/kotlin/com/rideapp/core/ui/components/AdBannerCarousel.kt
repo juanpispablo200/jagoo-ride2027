@@ -90,14 +90,18 @@ fun AdBannerCarousel(
     val context = LocalContext.current
     val pagerState = rememberPagerState(pageCount = { campaigns.size })
 
-    // Rotación automática suave cada 7 segundos cuando hay más de 1 anuncio
-    LaunchedEffect(campaigns.size, pagerState.isScrollInProgress) {
+    // Rotación automática suave cada 6 segundos cuando hay más de 1 anuncio.
+    // IMPORTANTE: no incluir pagerState.isScrollInProgress como clave del LaunchedEffect,
+    // porque al iniciar animateScrollToPage cambia a true y cancelaría la animación en el primer frame.
+    LaunchedEffect(campaigns.size) {
         if (campaigns.size <= 1) return@LaunchedEffect
         while (true) {
-            delay(7_000L)
+            delay(6_000L)
             if (!pagerState.isScrollInProgress) {
                 val next = (pagerState.currentPage + 1) % campaigns.size
-                pagerState.animateScrollToPage(next)
+                runCatching {
+                    pagerState.animateScrollToPage(next)
+                }
             }
         }
     }
