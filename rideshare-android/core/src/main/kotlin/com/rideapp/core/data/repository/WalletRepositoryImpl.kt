@@ -44,6 +44,11 @@ class WalletRepositoryImpl @Inject constructor(
             getMyWalletOrNull()?.balance ?: 0.0
         }
 
+    override suspend fun getWalletSummary(): Result<com.rideapp.core.domain.model.Wallet?> =
+        runCatching {
+            getMyWalletOrNull()?.toWallet()
+        }
+
     override suspend fun getTransactions(limit: Int, offset: Int): Result<List<WalletTransaction>> =
         runCatching {
             val wallet = getMyWalletOrNull() ?: return@runCatching emptyList()

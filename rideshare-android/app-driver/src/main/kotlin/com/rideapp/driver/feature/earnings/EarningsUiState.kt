@@ -7,6 +7,8 @@ import com.rideapp.core.domain.model.WithdrawalRequest
 
 data class EarningsUiState(
     val balance: Double = 0.0,
+    val commissionOwed: Double = 0.0,
+    val lifetimeEarned: Double = 0.0,
     val pendingWithdrawalAmount: Double = 0.0,
     val hasPendingWithdrawal: Boolean = false,
     val minWithdrawal: Double = 5.0,

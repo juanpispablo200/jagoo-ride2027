@@ -55,27 +55,32 @@ class EarningsViewModel @Inject constructor(
             val todayDeferred = async { walletRepository.getEarningsBetween(todayFrom, nowStr) }
             val weekDeferred = async { walletRepository.getEarningsBetween(weekFrom, nowStr) }
             val monthDeferred = async { walletRepository.getEarningsBetween(monthFrom, nowStr) }
-            val balanceDeferred = async { walletRepository.getWalletBalance() }
+            val walletDeferred = async { walletRepository.getWalletSummary() }
             val txDeferred = async { walletRepository.getTransactions(limit = PAGE_SIZE, offset = 0) }
             val withdrawalsDeferred = async { walletRepository.getMyWithdrawals() }
             val bankDeferred = async { walletRepository.getSavedBankDetails() }
             val settingsDeferred = async { topUpRepository.getWalletSettings() }
             val notifDeferred = async { topUpRepository.getUnreadWalletNotifications() }
 
-            val balanceResult = balanceDeferred.await()
+            val walletResult = walletDeferred.await()
             val txResult = txDeferred.await()
             val withdrawalsResult = withdrawalsDeferred.await()
 
-            val balance = balanceResult.getOrDefault(0.0)
+            val walletSummary = walletResult.getOrNull()
+            val balance = walletSummary?.balance ?: 0.0
+            val commissionOwed = walletSummary?.commissionOwed ?: 0.0
+            val lifetimeEarned = walletSummary?.lifetimeEarned ?: 0.0
             val allTx = txResult.getOrDefault(emptyList())
             val withdrawals = withdrawalsResult.getOrDefault(emptyList())
             val pendingSum = withdrawals.filter { it.status == "pending" }.sumOf { it.amount }
-            val rawError = balanceResult.exceptionOrNull() ?: txResult.exceptionOrNull()
+            val rawError = walletResult.exceptionOrNull() ?: txResult.exceptionOrNull()
 
             _uiState.update {
                 it.copy(
                     isLoading = false,
                     balance = balance,
+                    commissionOwed = commissionOwed,
+                    lifetimeEarned = lifetimeEarned,
                     pendingWithdrawalAmount = pendingSum,
                     hasPendingWithdrawal = withdrawals.any { w -> w.status == "pending" },
                     minWithdrawal = settingsDeferred.await().getOrNull()?.minWithdrawal ?: 5.0,

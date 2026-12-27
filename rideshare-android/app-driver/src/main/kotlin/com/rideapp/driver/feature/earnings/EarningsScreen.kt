@@ -256,6 +256,44 @@ fun EarningsScreen(
                             color = Color.White,
                         )
 
+                        if (uiState.commissionOwed > 0.0) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = Color(0x2EFFD000),
+                                border = BorderStroke(1.dp, Color(0x66FFD000)),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            text = "Comisión pendiente (15% efectivo)",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = Color(0xFFFFE57F),
+                                        )
+                                        Text(
+                                            text = "-\$%.2f".format(uiState.commissionOwed),
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = Color(0xFFFFD000),
+                                        )
+                                    }
+                                    Text(
+                                        text = "Se descuenta automáticamente de tus próximos pagos con billetera.",
+                                        fontSize = 11.sp,
+                                        color = Color.White.copy(alpha = 0.8f),
+                                    )
+                                }
+                            }
+                        }
+
                         if (uiState.pendingWithdrawalAmount > 0.0) {
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
@@ -276,7 +314,7 @@ fun EarningsScreen(
                                         text = "\$%.2f".format(uiState.pendingWithdrawalAmount),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = JagooYellow,
+                                        color = Color(0xFFFFD000),
                                     )
                                 }
                             }
@@ -321,6 +359,66 @@ fun EarningsScreen(
                     EarningsKpiTile("Hoy", uiState.earningsToday, highlight = true, modifier = Modifier.weight(1f))
                     EarningsKpiTile("Semana", uiState.earningsWeek, highlight = false, modifier = Modifier.weight(1f))
                     EarningsKpiTile("Mes", uiState.earningsMonth, highlight = false, modifier = Modifier.weight(1f))
+                }
+            }
+
+            // Resumen transparente: Ganancia total acumulada + Comisión pendiente (15%)
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Surface(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(16.dp),
+                        color = SoftSurface,
+                        border = BorderStroke(1.dp, BorderSubtle),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Text(
+                                text = "Total ganado (efectivo + app)",
+                                fontSize = 11.sp,
+                                color = TextSecondary,
+                            )
+                            Text(
+                                text = "\$%.2f".format(uiState.lifetimeEarned),
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = OnBackgroundLight,
+                            )
+                        }
+                    }
+
+                    val owesCommission = uiState.commissionOwed > 0.0
+                    Surface(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (owesCommission) Color(0xFFFFF7ED) else PrimaryContainer,
+                        border = BorderStroke(
+                            1.dp,
+                            if (owesCommission) Color(0xFFFDBA74) else Primary.copy(alpha = 0.25f),
+                        ),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Text(
+                                text = "Comisión pendiente (15%)",
+                                fontSize = 11.sp,
+                                color = if (owesCommission) Color(0xFF9A3412) else Primary,
+                            )
+                            Text(
+                                text = if (owesCommission) "\$%.2f".format(uiState.commissionOwed) else "\$0.00 · Al día",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = if (owesCommission) Color(0xFFC2410C) else Primary,
+                            )
+                        }
+                    }
                 }
             }
 
