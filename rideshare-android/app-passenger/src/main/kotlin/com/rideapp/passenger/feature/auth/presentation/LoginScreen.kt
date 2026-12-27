@@ -153,11 +153,23 @@ fun LoginScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = Color.White,
+                            modifier = Modifier.size(48.dp),
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.tena_se_mueve_mark),
+                                contentDescription = "Logo Tena Se Mueve",
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.padding(5.dp),
+                            )
+                        }
                         Image(
                             painter = painterResource(id = R.drawable.tena_escudo),
                             contentDescription = "Escudo GAD Municipal de Tena",
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier.size(44.dp),
+                            modifier = Modifier.size(38.dp),
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(

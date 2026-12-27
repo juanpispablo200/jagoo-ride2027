@@ -194,10 +194,10 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Image(
-                            painter = painterResource(id = R.drawable.tena_escudo),
-                            contentDescription = "Escudo GAD Municipal de Tena",
+                            painter = painterResource(id = R.drawable.tena_se_mueve_mark),
+                            contentDescription = "Logo Tena Se Mueve",
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier.size(34.dp),
+                            modifier = Modifier.size(38.dp),
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                             Text(

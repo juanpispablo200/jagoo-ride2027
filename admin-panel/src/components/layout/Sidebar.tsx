@@ -234,10 +234,10 @@ export default function Sidebar({
           href={getRoleHomePath(adminRole)}
           className="flex items-center gap-3 transition-opacity hover:opacity-90"
         >
-          <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-emerald-200/80 bg-[#F2F9F5] p-1">
+          <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-slate-200/90 bg-white p-1 shadow-xs">
             <img
-              src="/tena-escudo.png"
-              alt="GAD Municipal de Tena"
+              src="/tena-se-mueve-mark.png"
+              alt="Tena Se Mueve"
               className="h-full w-full object-contain"
             />
           </div>

@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -107,12 +108,29 @@ fun DriverLoginScreen(
                     .padding(horizontal = 24.dp, vertical = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.tena_escudo),
-                    contentDescription = "Escudo GAD Municipal de Tena",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(64.dp),
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color.White,
+                        modifier = Modifier.size(56.dp),
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.tena_se_mueve_mark),
+                            contentDescription = "Logo Tena Se Mueve",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.padding(6.dp),
+                        )
+                    }
+                    Image(
+                        painter = painterResource(id = R.drawable.tena_escudo),
+                        contentDescription = "Escudo GAD Municipal de Tena",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.size(46.dp),
+                    )
+                }
                 Text(
                     text = "TENA SE MUEVE · CONDUCTOR",
                     fontSize = 11.sp,

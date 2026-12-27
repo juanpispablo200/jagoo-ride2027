@@ -58,13 +58,12 @@ export default function JagooLandingPage({ isAdmin }: { isAdmin: boolean }) {
       {/* Navegación Minimalista */}
       <header className="sticky top-0 z-50 border-b border-[#E6E7EB] bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-[76px] max-w-[1200px] items-center justify-between gap-6 px-6">
-          <a href="#inicio" className="flex items-center gap-3.5">
+          <a href="#inicio" className="flex items-center gap-3">
             <img
-              src="/tena-escudo.png"
-              alt="Escudo del Cantón Tena"
+              src="/tena-se-mueve-mark.png"
+              alt="Logo Tena Se Mueve"
               className="h-10 w-10 object-contain"
             />
-            <div className="h-7 w-px bg-[#E6E7EB]" />
             <div className="leading-tight">
               <span className="block text-[15px] font-extrabold tracking-tight text-[#0F131A]">
                 Tena Se Mueve
@@ -73,6 +72,12 @@ export default function JagooLandingPage({ isAdmin }: { isAdmin: boolean }) {
                 GAD Municipal de Tena
               </span>
             </div>
+            <div className="hidden h-7 w-px bg-[#E6E7EB] sm:block" />
+            <img
+              src="/tena-escudo.png"
+              alt="Escudo del Cantón Tena"
+              className="hidden h-8 w-8 object-contain opacity-90 sm:block"
+            />
           </a>
 
           <nav className="hidden items-center gap-8 text-[13.5px] font-semibold text-[#3A4250] md:flex">
