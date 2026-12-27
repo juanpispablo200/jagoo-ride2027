@@ -602,7 +602,7 @@ fun ActiveTripScreen(
                                         Icon(
                                             painter = painterResource(id = CoreR.drawable.ic_drv_calificacion),
                                             contentDescription = null,
-                                            tint = Color.Unspecified),
+                                            tint = Color.Unspecified,
                                             modifier = Modifier.size(11.dp),
                                         )
                                     }

@@ -278,7 +278,7 @@ fun HomeScreen(
                             Icon(
                                 painter = painterResource(id = CoreR.drawable.ic_pax_buscar),
                                 contentDescription = "Buscar destino",
-                                tint = Color.Unspecified),
+                                tint = Color.Unspecified,
                                 modifier = Modifier.size(22.dp),
                             )
                             Text(

@@ -230,7 +230,7 @@ fun DriverActiveTripScreen(
                         Icon(
                             painter = painterResource(id = CoreR.drawable.ic_drv_mi_ubicacion),
                             contentDescription = null,
-                            tint = Color.Unspecified),
+                            tint = Color.Unspecified,
                             modifier = Modifier.size(32.dp),
                         )
                     }
