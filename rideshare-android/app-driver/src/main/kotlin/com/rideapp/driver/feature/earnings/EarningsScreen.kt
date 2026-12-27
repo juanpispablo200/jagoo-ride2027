@@ -75,6 +75,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import androidx.compose.ui.res.painterResource
 import com.rideapp.core.R as CoreR
+import com.rideapp.driver.R
 
 private val SoftSurface = Color(0xFFF7F7F7)
 private val JagooYellow = Color(0xFF181B2A)
@@ -577,7 +578,7 @@ private fun EmptyDriverCard(title: String, subtitle: String) {
                 modifier = Modifier.size(48.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(painter = painterResource(id = CoreR.drawable.ic_tena_ganancias), contentDescription = null, tint = Primary, modifier = Modifier.size(24.dp))
+                    Icon(painter = painterResource(id = R.drawable.ic_driver_ganancias), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(26.dp))
                 }
             }
             Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = OnBackgroundLight)
@@ -659,7 +660,7 @@ private fun WithdrawalHistoryItem(
                     shape = RoundedCornerShape(10.dp),
                     border = BorderStroke(1.dp, Primary.copy(alpha = 0.4f)),
                 ) {
-                    Icon(painter = painterResource(id = CoreR.drawable.ic_tena_historial), contentDescription = null, tint = Primary, modifier = Modifier.size(16.dp))
+                    Icon(painter = painterResource(id = R.drawable.ic_driver_historial), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Ver comprobante de pago", color = Primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }

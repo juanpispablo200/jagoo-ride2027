@@ -76,6 +76,7 @@ import com.rideapp.core.ui.theme.TextSecondary
 import java.util.Locale
 import androidx.compose.ui.res.painterResource
 import com.rideapp.core.R as CoreR
+import com.rideapp.driver.R
 
 private val SoftBg = Color(0xFFF3F5F4)
 private val KeypadBg = Color(0xFFF1F3F2)
@@ -303,7 +304,7 @@ fun DriverActiveTripScreen(
                             horizontalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
                             Icon(
-                                painter = painterResource(id = CoreR.drawable.ic_tena_destino),
+                                painter = painterResource(id = R.drawable.ic_driver_ruta),
                                 contentDescription = "Navegar",
                                 tint = Color.White,
                                 modifier = Modifier.size(15.dp),
@@ -673,7 +674,7 @@ fun DriverActiveTripScreen(
                                     .defaultMinSize(minHeight = 52.dp),
                             ) {
                                 Icon(
-                                    painter = painterResource(id = CoreR.drawable.ic_tena_destino),
+                                    painter = painterResource(id = R.drawable.ic_driver_ruta),
                                     contentDescription = "Navegar",
                                     tint = OnBackgroundLight,
                                     modifier = Modifier.size(18.dp),

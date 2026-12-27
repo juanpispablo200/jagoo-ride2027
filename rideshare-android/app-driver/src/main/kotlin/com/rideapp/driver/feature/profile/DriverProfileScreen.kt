@@ -62,6 +62,7 @@ import com.rideapp.core.ui.theme.PrimaryContainer
 import com.rideapp.core.ui.theme.TextSecondary
 import androidx.compose.ui.res.painterResource
 import com.rideapp.core.R as CoreR
+import com.rideapp.driver.R
 
 private val SoftSurface = Color(0xFFF6F8F7)
 private val JagooYellow = Color(0xFFFFD600)
@@ -194,7 +195,7 @@ fun DriverProfileScreen(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Icon(
-                                painter = painterResource(id = CoreR.drawable.ic_tena_conductor),
+                                painter = painterResource(id = R.drawable.ic_driver_mi_taxi),
                                 contentDescription = null,
                                 tint = Primary,
                                 modifier = Modifier.size(13.dp),
@@ -332,7 +333,7 @@ fun DriverProfileScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Icon(painter = painterResource(id = CoreR.drawable.ic_tena_emergencia), contentDescription = null, tint = Primary, modifier = Modifier.size(22.dp))
+            Icon(painter = painterResource(id = R.drawable.ic_driver_ayuda), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(24.dp))
             Column {
                 Text("Reportar un problema", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = OnBackgroundLight)
                 Text("Envía una incidencia al equipo de soporte", fontSize = 12.sp, color = TextSecondary)
