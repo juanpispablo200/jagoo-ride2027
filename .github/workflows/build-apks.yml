@@ -1,0 +1,92 @@
+name: Build & Publish APKs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apks:
+    name: Build Passenger & Driver APKs
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rideshare-android
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Validate required secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+          PASSENGER_GS: ${{ secrets.PASSENGER_GOOGLE_SERVICES_JSON }}
+          DRIVER_GS: ${{ secrets.DRIVER_GOOGLE_SERVICES_JSON }}
+        run: |
+          for var in SUPABASE_URL SUPABASE_ANON_KEY GOOGLE_MAPS_API_KEY PASSENGER_GS DRIVER_GS; do
+            if [ -z "${!var}" ]; then
+              echo "Missing required GitHub secret: $var"
+              exit 1
+            fi
+          done
+
+      - name: Configure local.properties and google-services.json
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+          PASSENGER_GS: ${{ secrets.PASSENGER_GOOGLE_SERVICES_JSON }}
+          DRIVER_GS: ${{ secrets.DRIVER_GOOGLE_SERVICES_JSON }}
+        run: |
+          cat > local.properties <<EOF
+          SUPABASE_URL=$SUPABASE_URL
+          SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
+          GOOGLE_MAPS_API_KEY=$GOOGLE_MAPS_API_KEY
+          EOF
+          printf '%s' "$PASSENGER_GS" > app-passenger/google-services.json
+          printf '%s' "$DRIVER_GS" > app-driver/google-services.json
+
+      - name: Build Debug APKs
+        run: |
+          chmod +x gradlew
+          ./gradlew :app-passenger:assembleDebug :app-driver:assembleDebug --no-daemon
+
+      - name: Stage APKs
+        working-directory: .
+        run: |
+          mkdir -p dist-apks
+          cp rideshare-android/app-passenger/build/outputs/apk/debug/app-passenger-debug.apk dist-apks/jagoo-ride-tena-passenger.apk
+          cp rideshare-android/app-driver/build/outputs/apk/debug/app-driver-debug.apk dist-apks/jagoo-ride-tena-driver.apk
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: tena-se-mueve-apks
+          path: dist-apks/*.apk
+
+      - name: Publish APKs to apk-builds branch
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch origin apk-builds:apk-builds || git checkout --orphan apk-builds
+          git checkout apk-builds
+          cp dist-apks/jagoo-ride-tena-passenger.apk jagoo-ride-tena-passenger.apk
+          cp dist-apks/jagoo-ride-tena-driver.apk jagoo-ride-tena-driver.apk
+          git add jagoo-ride-tena-passenger.apk jagoo-ride-tena-driver.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "build(apk): update passenger & driver APKs from ${{ github.sha }}"
+            git push origin apk-builds
+          else
+            echo "No APK changes to push."
+          fi

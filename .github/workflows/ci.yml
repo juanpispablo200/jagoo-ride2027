@@ -41,8 +41,11 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Create placeholder local.properties
-        run: cp local.properties.example local.properties
+      - name: Create placeholder local.properties and google-services.json
+        run: |
+          cp local.properties.example local.properties
+          cp app-passenger/google-services.json.example app-passenger/google-services.json
+          cp app-driver/google-services.json.example app-driver/google-services.json
       - name: Run unit tests and compile debug Kotlin
         run: |
           chmod +x gradlew
