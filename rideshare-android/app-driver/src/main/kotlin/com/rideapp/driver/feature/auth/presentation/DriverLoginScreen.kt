@@ -135,7 +135,7 @@ fun DriverLoginScreen(
                     text = "TENA SE MUEVE · CONDUCTOR",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color(0xFFF2B705),
+                    color = Color(0xFFC7E5D4),
                     letterSpacing = 1.2.sp,
                 )
                 Text(

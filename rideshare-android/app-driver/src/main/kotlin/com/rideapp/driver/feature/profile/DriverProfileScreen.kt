@@ -67,9 +67,9 @@ import com.rideapp.driver.ui.DriverBottomBar
 import com.rideapp.driver.ui.DriverTab
 
 private val SoftSurface = Color(0xFFF6F8F7)
-private val JagooYellow = Color(0xFFF2B705)
-private val JagooYellowSoft = Color(0xFFFFF8D6)
-private val JagooOnYellow = Color(0xFF141C18)
+private val JagooYellow = Color(0xFF00783A)
+private val JagooYellowSoft = Color(0xFFE9F5EE)
+private val JagooOnYellow = Color(0xFFFFFFFF)
 
 @Composable
 fun DriverProfileScreen(
@@ -188,7 +188,7 @@ fun DriverProfileScreen(
                                 text = "${"%.1f".format(uiState.avgRating).replace('.', ',')} / 10",
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = JagooOnYellow,
+                                color = Color(0xFF005A2B),
                             )
                         }
                     }

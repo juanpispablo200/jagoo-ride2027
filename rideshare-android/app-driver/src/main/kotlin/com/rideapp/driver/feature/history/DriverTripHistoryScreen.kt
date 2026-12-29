@@ -157,7 +157,7 @@ private fun DriverTripHistoryCard(trip: DriverTripItem) {
     val (statusLabel, badgeBg, badgeText) = when (trip.status) {
         "completed" -> Triple("Completado", PrimaryContainer, Primary)
         "cancelled" -> Triple("Cancelado", Color(0xFFFEE2E2), ErrorColor)
-        "in_progress" -> Triple("En curso", Color(0xFFFFF8D6), Color(0xFF854D0E))
+        "in_progress" -> Triple("En curso", Color(0xFFE9F5EE), Color(0xFF005A2B))
         else -> Triple("En proceso", Color(0xFFF1F5F9), TextSecondary)
     }
     val paymentLabel = if (trip.paymentMethod.equals("balance", ignoreCase = true)) "Billetera" else "Efectivo"

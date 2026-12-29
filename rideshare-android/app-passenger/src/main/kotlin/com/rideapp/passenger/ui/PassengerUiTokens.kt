@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Tokens visuales unificados — Tena Se Mueve · GAD Municipal de Tena.
- * Paleta oficial: verde esmeralda (#00783A) + verde profundo (#005A2B) + dorado (#F2B705).
+ * Paleta oficial del portal administrativo: verde esmeralda (#00783A) + verde profundo (#005A2B) + blanco puro.
  */
 object PassengerDarkColors {
     val Background = Color(0xFFFFFFFF)      // Blanco puro institucional
@@ -24,8 +24,8 @@ object PassengerDarkColors {
     val TextPrimary = Color(0xFF13261B)     // Tinta principal verde-carbón (#13261B)
     val TextMuted = Color(0xFF55685E)       // Texto secundario armonizado (#55685E)
 
-    val BrandYellow = Color(0xFFF2B705)     // Dorado Oficial Tena Se Mueve (#F2B705)
-    val OnBrandYellow = Color(0xFF13261B)   // Tinta oscura de alto contraste sobre dorado
+    val BrandYellow = Color(0xFF00783A)     // Unificado al Verde Institucional del portal admin (sin amarillo)
+    val OnBrandYellow = Color(0xFFFFFFFF)   // Blanco de alto contraste sobre verde
     val BrandGreen = Color(0xFF00783A)      // Verde Esmeralda Municipal (#00783A)
 
     val Emerald = Color(0xFF00783A)         // Verde Esmeralda Municipal
@@ -36,8 +36,8 @@ object PassengerDarkColors {
     val ErrorText = Color(0xFFB3261E)       // Rojo institucional SOS
     val ErrorBg = Color(0xFFFCEEEE)         // Superficie suave de error
     val Danger = Color(0xFFB3261E)          // Rojo institucional SOS
-    val CashBadgeBg = Color(0xFFFFF7DA)     // Dorado suave oficial
-    val CashBadgeTint = Color(0xFF005A2B)   // Verde profundo legible sobre dorado suave
+    val CashBadgeBg = Color(0xFFE9F5EE)     // Verde suave institucional (sin amarillo)
+    val CashBadgeTint = Color(0xFF005A2B)   // Verde profundo legible sobre verde suave
 }
 
 enum class PassengerWidthClass {

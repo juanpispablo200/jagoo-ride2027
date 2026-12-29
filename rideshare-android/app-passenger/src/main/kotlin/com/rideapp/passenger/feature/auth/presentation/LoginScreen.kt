@@ -74,7 +74,7 @@ import com.rideapp.passenger.R
 
 private val JagooGreen = Color(0xFF0B5D2E)
 private val JagooGreenLight = Color(0xFF13723C)
-private val JagooYellow = Color(0xFFF2B705)
+private val JagooYellow = Color(0xFF00783A)
 private val AuthInk = Color(0xFF111C18)
 private val AuthMuted = Color(0xFF5C6E64)
 private val AuthBorder = Color(0xFFD6DDD9)
@@ -177,7 +177,7 @@ fun LoginScreen(
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 1.1.sp,
-                                color = Color(0xFFF2B705),
+                                color = Color(0xFF00783A),
                             )
                             Text(
                                 text = "Tena Se Mueve · Taxi Oficial",

@@ -120,7 +120,7 @@ fun SelectServiceScreen(
             RideAppMap(
                 modifier = Modifier.fillMaxSize(),
                 cameraPositionState = cameraPositionState,
-                darkStyle = true,
+                darkStyle = false,
             ) {
                 if (uiState.routePoints.size >= 2) {
                     Polyline(
@@ -140,7 +140,7 @@ fun SelectServiceScreen(
                         state = MarkerState(position = LatLng(taxi.lat, taxi.lng)),
                         title = "Taxi Oficial · ${taxi.licensePlate}",
                         snippet = "${String.format(Locale.US, "%.1f", taxi.distanceKm)} km de ti",
-                        icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_YELLOW),
+                        icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_GREEN),
                     )
                 }
             }
@@ -149,8 +149,8 @@ fun SelectServiceScreen(
             val nearestTaxi = uiState.nearbyTaxis.firstOrNull()
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = Color(0xEE141824),
-                border = BorderStroke(1.dp, Color(0x33FFD000)),
+                color = Color(0xEE005A2B),
+                border = BorderStroke(1.dp, Color(0x55C7E5D4)),
                 shadowElevation = 6.dp,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
@@ -165,7 +165,7 @@ fun SelectServiceScreen(
                         modifier = Modifier
                             .size(8.dp)
                             .background(
-                                color = if (nearestTaxi != null) Color(0xFF2ED573) else Color(0xFFF2B705),
+                                color = if (nearestTaxi != null) Color(0xFF2ED573) else Color(0xFFC7E5D4),
                                 shape = CircleShape,
                             ),
                     )

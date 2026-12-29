@@ -80,9 +80,9 @@ import com.rideapp.driver.ui.DriverBottomBar
 import com.rideapp.driver.ui.DriverTab
 
 private val SoftSurface = Color(0xFFF5F8F6)
-private val JagooYellow = Color(0xFFF2B705)
+private val JagooYellow = Color(0xFF00783A)
 private val JagooYellowSoft = Color(0xFFE9F5EE)
-private val JagooOnYellow = Color(0xFF13261B)
+private val JagooOnYellow = Color(0xFFFFFFFF)
 
 @Composable
 fun EarningsScreen(
@@ -285,7 +285,7 @@ fun EarningsScreen(
                                         text = "\$%.2f".format(uiState.pendingWithdrawalAmount),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFFF2B705),
+                                        color = Color(0xFFC7E5D4),
                                     )
                                 }
                             }
@@ -537,7 +537,7 @@ private fun WithdrawalHistoryItem(
     val (statusLabel, bgColor, fgColor) = when (withdrawal.status) {
         "paid" -> Triple("Pagado", PrimaryContainer, Primary)
         "rejected" -> Triple("Rechazado", Color(0xFFFEE2E2), ErrorColor)
-        else -> Triple("Pendiente", JagooYellowSoft, JagooOnYellow)
+        else -> Triple("Pendiente", JagooYellowSoft, Color(0xFF005A2B))
     }
 
     Surface(

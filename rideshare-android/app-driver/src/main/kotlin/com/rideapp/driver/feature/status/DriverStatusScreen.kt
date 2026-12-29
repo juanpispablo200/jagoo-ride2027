@@ -242,7 +242,7 @@ fun DriverStatusScreen(
                         border = BorderStroke(
                             width = 1.dp,
                             color = if (uiState.isOnline) Color(0xFF2ED573).copy(alpha = 0.55f)
-                            else Color(0xFFF2B705).copy(alpha = 0.45f),
+                            else Color(0xFFC7E5D4).copy(alpha = 0.7f),
                         ),
                     ) {
                         Row(
@@ -254,7 +254,7 @@ fun DriverStatusScreen(
                                 modifier = Modifier
                                     .size(8.dp)
                                     .background(
-                                        if (uiState.isOnline) Color(0xFF2ED573) else Color(0xFFF2B705),
+                                        if (uiState.isOnline) Color(0xFF2ED573) else Color(0xFFC7E5D4),
                                         CircleShape,
                                     ),
                             )
@@ -314,7 +314,7 @@ fun DriverStatusScreen(
                         shadowElevation = 12.dp,
                         border = BorderStroke(
                             width = 4.dp,
-                            color = if (uiState.isOnline) Color(0xFFFCEEEE) else Color(0xFFF2B705),
+                            color = if (uiState.isOnline) Color(0xFFFCEEEE) else Color(0xFFC7E5D4),
                         ),
                         modifier = Modifier.size(84.dp),
                     ) {
@@ -331,7 +331,7 @@ fun DriverStatusScreen(
                                     fontSize = if (uiState.isOnline) 14.sp else 23.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     letterSpacing = 0.8.sp,
-                                    color = if (uiState.isOnline) Color.White else Color(0xFFF2B705),
+                                    color = if (uiState.isOnline) Color.White else Color(0xFFC7E5D4),
                                 )
                             }
                         }

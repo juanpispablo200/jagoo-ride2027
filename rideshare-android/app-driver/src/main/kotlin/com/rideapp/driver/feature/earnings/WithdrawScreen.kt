@@ -58,8 +58,8 @@ import com.rideapp.core.ui.theme.PrimaryContainer
 import com.rideapp.core.ui.theme.TextSecondary
 
 private val SoftSurface = Color(0xFFF5F8F6)
-private val JagooYellow = Color(0xFFF2B705)
-private val JagooOnYellow = Color(0xFF13261B)
+private val JagooYellow = Color(0xFF00783A)
+private val JagooOnYellow = Color(0xFFFFFFFF)
 
 @Composable
 fun WithdrawScreen(
@@ -145,12 +145,12 @@ fun WithdrawScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Primary, modifier = Modifier.size(64.dp))
-                    Surface(shape = RoundedCornerShape(10.dp), color = Color(0xFFFFF8D6)) {
+                    Surface(shape = RoundedCornerShape(10.dp), color = Color(0xFFE9F5EE)) {
                         Text(
                             text = "Estado: Pendiente",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = JagooOnYellow,
+                            color = Color(0xFF005A2B),
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
                         )
                     }

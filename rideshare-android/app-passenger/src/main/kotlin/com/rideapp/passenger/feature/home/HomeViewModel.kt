@@ -2,6 +2,9 @@ package com.rideapp.passenger.feature.home
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.location.Geocoder
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
@@ -14,14 +17,21 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import java.util.Locale
 import javax.inject.Inject
 
 @HiltViewModel
@@ -29,7 +39,7 @@ class HomeViewModel @Inject constructor(
     private val getCurrentUserUseCase: GetCurrentUserUseCase,
     private val recentDestinationsPreferences: RecentDestinationsPreferences,
     private val supabase: SupabaseClient,
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     private val adCampaignRepository = AdCampaignRepository(supabase)
@@ -42,6 +52,7 @@ class HomeViewModel @Inject constructor(
         loadRecentDestinations()
         loadActiveAds()
         syncFcmToken()
+        loadNearbyTaxis(-0.9938, -77.8129)
     }
 
     private fun loadActiveAds() {
@@ -90,6 +101,36 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    fun loadNearbyTaxis(lat: Double, lng: Double) {
+        viewModelScope.launch {
+            val taxis = runCatching {
+                supabase.postgrest.rpc(
+                    function = "get_nearby_available_taxis",
+                    parameters = buildJsonObject {
+                        put("p_lat", lat)
+                        put("p_lng", lng)
+                        put("p_radius_km", 10.0)
+                        put("p_limit", 12)
+                    },
+                ).decodeList<JsonObject>().mapNotNull { row ->
+                    val id = row["id"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+                    val tLat = row["current_lat"]?.jsonPrimitive?.doubleOrNull ?: return@mapNotNull null
+                    val tLng = row["current_lng"]?.jsonPrimitive?.doubleOrNull ?: return@mapNotNull null
+                    val distKm = row["distance_km"]?.jsonPrimitive?.doubleOrNull ?: 0.0
+                    val plate = row["license_plate"]?.jsonPrimitive?.contentOrNull ?: "Taxi"
+                    HomeNearbyTaxi(
+                        id = id,
+                        lat = tLat,
+                        lng = tLng,
+                        distanceKm = distKm,
+                        licensePlate = plate,
+                    )
+                }
+            }.getOrDefault(emptyList())
+            _uiState.update { it.copy(nearbyTaxis = taxis) }
+        }
+    }
+
     @SuppressLint("MissingPermission")
     fun fetchCurrentLocation() {
         viewModelScope.launch {
@@ -98,12 +139,33 @@ class HomeViewModel @Inject constructor(
                 val cancellationSource = CancellationTokenSource()
                 val location = client.getCurrentLocation(
                     Priority.PRIORITY_HIGH_ACCURACY,
-                    cancellationSource.token
+                    cancellationSource.token,
                 ).await()
                 if (location != null) {
-                    _uiState.update { it.copy(passengerLat = location.latitude, passengerLng = location.longitude) }
+                    val lat = location.latitude
+                    val lng = location.longitude
+                    _uiState.update { it.copy(passengerLat = lat, passengerLng = lng) }
+                    loadNearbyTaxis(lat, lng)
+                    resolvePickupAddress(lat, lng)
                 }
             }
+        }
+    }
+
+    private fun resolvePickupAddress(lat: Double, lng: Double) {
+        viewModelScope.launch {
+            val label = withContext(Dispatchers.IO) {
+                runCatching {
+                    @Suppress("DEPRECATION")
+                    val list = Geocoder(context, Locale("es", "EC")).getFromLocation(lat, lng, 1)
+                    val addr = list?.firstOrNull()
+                    val street = listOfNotNull(addr?.thoroughfare, addr?.subLocality)
+                        .filter { it.isNotBlank() }
+                        .joinToString(", ")
+                    street.ifBlank { addr?.locality ?: "Tena, Napo" }
+                }.getOrDefault("Tu ubicación en Tena")
+            }
+            _uiState.update { it.copy(pickupLabel = label) }
         }
     }
 }

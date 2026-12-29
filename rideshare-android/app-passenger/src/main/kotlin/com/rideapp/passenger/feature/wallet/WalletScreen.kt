@@ -442,7 +442,7 @@ private fun RechargeRequestItem(req: RechargeRequest) {
     val (statusLabel, bgColor, fgColor) = when (req.status) {
         "approved" -> Triple("Aprobada", PassengerDarkColors.EmeraldTint, PassengerDarkColors.BrandGreen)
         "rejected" -> Triple("Rechazada", PassengerDarkColors.ErrorBg, PassengerDarkColors.ErrorText)
-        else -> Triple("Pendiente", PassengerDarkColors.CashBadgeBg, PassengerDarkColors.OnBrandYellow)
+        else -> Triple("Pendiente", PassengerDarkColors.CashBadgeBg, PassengerDarkColors.CashBadgeTint)
     }
 
     Surface(
