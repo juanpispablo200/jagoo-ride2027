@@ -97,7 +97,7 @@ fun PickLocationOnMapScreen(
         RideAppMap(
             modifier = Modifier.fillMaxSize(),
             cameraPositionState = cameraPositionState,
-            darkStyle = true,
+            darkStyle = false,
         )
 
         // Pin central fijo con sombra

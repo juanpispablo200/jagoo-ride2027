@@ -150,7 +150,7 @@ fun SearchingDriverScreen(
             RideAppMap(
                 modifier = Modifier.fillMaxSize(),
                 cameraPositionState = cameraPositionState,
-                darkStyle = true,
+                darkStyle = false,
             ) {
                 Marker(state = MarkerState(position = pickupLatLng), title = "Punto de partida")
             }

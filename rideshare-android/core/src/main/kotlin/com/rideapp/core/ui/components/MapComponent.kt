@@ -44,15 +44,12 @@ fun RideAppMap(
     onMapClick: ((LatLng) -> Unit)? = null,
     content: @Composable @GoogleMapComposable () -> Unit = {},
 ) {
-    val mapStyle = remember(darkStyle) {
-        if (darkStyle) MapStyleOptions(DARK_MAP_STYLE_JSON) else null
-    }
     GoogleMap(
         modifier = modifier,
         cameraPositionState = cameraPositionState,
         properties = MapProperties(
             isMyLocationEnabled = false,
-            mapStyleOptions = mapStyle,
+            mapStyleOptions = null,
         ),
         uiSettings = MapUiSettings(
             zoomControlsEnabled = false,
