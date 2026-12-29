@@ -9,27 +9,29 @@ import { RefreshCw } from 'lucide-react'
 
 export default function TripsPage() {
   const [statusFilter, setStatusFilter] = useState('todos')
-  const [vehicleTypeFilter, setVehicleTypeFilter] = useState('todos')
+  const [catalogFilter, setCatalogFilter] = useState<'todos' | 'auto' | 'camioneta'>('todos')
   const [dateFilter, setDateFilter] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
 
   const { trips, isLoading, error, refetch } = useTrips({
     status: statusFilter,
-    vehicleType: vehicleTypeFilter,
+    catalog: catalogFilter,
     date: dateFilter,
+    search: searchQuery,
   })
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHero
-        badge="Monitoreo Operativo"
-        title="Historial de Viajes"
-        description="Supervisa viajes solicitados, en curso, completados y cancelados con actualización en tiempo real."
+        badge="Monitoreo Operativo · Tena"
+        title="Viajes y Ubicación en Vivo"
+        description="Busca cualquier pasajero o conductor (ej. Juan, Pau) y haz clic en un viaje para ver su ubicación exacta en el mapa."
         actions={
           <button
             type="button"
             onClick={refetch}
             disabled={isLoading}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-4 py-2 text-xs font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white/20 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-4 py-2 text-xs font-semibold text-white ring-1 ring-white/25 transition-colors hover:bg-white/25 disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             Actualizar
@@ -40,11 +42,13 @@ export default function TripsPage() {
       <div className="rounded-2xl border border-[#E2EAE5] bg-white p-4 shadow-[0_1px_3px_rgba(11,93,46,0.04)]">
         <TripFilters
           statusFilter={statusFilter}
-          vehicleTypeFilter={vehicleTypeFilter}
+          catalogFilter={catalogFilter}
           dateFilter={dateFilter}
+          searchQuery={searchQuery}
           onStatusChange={setStatusFilter}
-          onVehicleTypeChange={setVehicleTypeFilter}
+          onCatalogChange={setCatalogFilter}
           onDateChange={setDateFilter}
+          onSearchChange={setSearchQuery}
         />
       </div>
 

@@ -19,12 +19,17 @@ export interface Profile {
   updated_at: string
 }
 
+export type VehicleCategory = 'auto' | 'camioneta'
+
 export interface Driver {
   id: string
   profile_id: string
   vehicle_type: VehicleType
+  vehicle_category?: VehicleCategory
   status: DriverStatus
   is_online: boolean
+  current_lat?: number | null
+  current_lng?: number | null
   cedula_url: string | null
   license_url: string | null
   vehicle_photo_url: string | null
