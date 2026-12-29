@@ -153,7 +153,7 @@ fun ChatScreen(
                     },
                     modifier = Modifier
                         .size(48.dp)
-                        .background(Color(0xFF1A56DB), RoundedCornerShape(50)),
+                        .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(50)),
                 ) {
                     Icon(Icons.Default.Send, contentDescription = "Enviar", tint = Color.White)
                 }
@@ -184,7 +184,7 @@ private fun ChatBubble(message: ChatMessage, isOwn: Boolean) {
             modifier = Modifier
                 .widthIn(max = 280.dp)
                 .background(
-                    color = if (isOwn) Color(0xFF1A56DB) else MaterialTheme.colorScheme.surfaceVariant,
+                    color = if (isOwn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                     shape = RoundedCornerShape(
                         topStart = 16.dp,
                         topEnd = 16.dp,

@@ -201,15 +201,9 @@ fun DriverNavGraph(
         composable(Routes.HOME) {
             DriverStatusScreen(
                 onTripRequestReceived = openTripRequest,
-                onNavigateToEarnings = {
-                    navController.navigate(Routes.EARNINGS)
-                },
-                onNavigateToHistory = {
-                    navController.navigate(Routes.DRIVER_HISTORY)
-                },
-                onNavigateToProfile = {
-                    navController.navigate(Routes.DRIVER_PROFILE)
-                }
+                onNavigateToEarnings = { navigateToTab(DriverTab.EARNINGS) },
+                onNavigateToHistory = { navigateToTab(DriverTab.ACTIVITY) },
+                onNavigateToProfile = { navigateToTab(DriverTab.PROFILE) },
             )
         }
 
@@ -218,15 +212,9 @@ fun DriverNavGraph(
         composable(Routes.DRIVER_STATUS) {
             DriverStatusScreen(
                 onTripRequestReceived = openTripRequest,
-                onNavigateToEarnings = {
-                    navController.navigate(Routes.EARNINGS)
-                },
-                onNavigateToHistory = {
-                    navController.navigate(Routes.DRIVER_HISTORY)
-                },
-                onNavigateToProfile = {
-                    navController.navigate(Routes.DRIVER_PROFILE)
-                }
+                onNavigateToEarnings = { navigateToTab(DriverTab.EARNINGS) },
+                onNavigateToHistory = { navigateToTab(DriverTab.ACTIVITY) },
+                onNavigateToProfile = { navigateToTab(DriverTab.PROFILE) },
             )
         }
 
