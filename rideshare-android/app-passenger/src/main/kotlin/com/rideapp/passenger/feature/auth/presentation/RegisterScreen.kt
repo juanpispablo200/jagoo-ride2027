@@ -72,7 +72,7 @@ import com.rideapp.core.ui.validatePhone
 import com.rideapp.passenger.R
 
 private val RegGreen = Color(0xFF0B5D2E)
-private val RegYellow = Color(0xFFFFD600)
+private val RegYellow = Color(0xFFF2B705)
 private val RegInk = Color(0xFF111C18)
 private val RegMuted = Color(0xFF5C6E64)
 private val RegBorder = Color(0xFFD6DDD9)

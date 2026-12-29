@@ -76,11 +76,14 @@ import com.rideapp.passenger.ui.responsiveMaxWidth
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.res.painterResource
 import com.rideapp.core.R as CoreR
+import com.rideapp.passenger.ui.PassengerTab
+import com.rideapp.passenger.ui.RideAppBottomBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SafetyCenterScreen(
     onNavigateBack: () -> Unit,
+    onSelectTab: (PassengerTab) -> Unit = {},
     viewModel: SafetyCenterViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -118,15 +121,14 @@ fun SafetyCenterScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(PassengerDarkColors.Background)
-            .statusBarsPadding()
-            .navigationBarsPadding(),
+            .statusBarsPadding(),
         contentAlignment = Alignment.TopCenter,
     ) {
         LazyColumn(
             modifier = Modifier
                 .responsiveMaxWidth()
                 .fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 32.dp),
+            contentPadding = PaddingValues(bottom = 112.dp),
         ) {
             // Cabecera con X (48 dp)
             item(key = "safety_topbar") {
@@ -135,11 +137,21 @@ fun SafetyCenterScreen(
                         .fillMaxWidth()
                         .padding(horizontal = horizontalMargin, vertical = 10.dp),
                 ) {
-                    IconButton(
+                    Surface(
                         onClick = onNavigateBack,
-                        modifier = Modifier.size(48.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        color = PassengerDarkColors.Card,
+                        border = BorderStroke(1.dp, PassengerDarkColors.Border),
+                        modifier = Modifier.size(44.dp),
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = "Cerrar", tint = PassengerDarkColors.TextPrimary)
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                painter = painterResource(id = CoreR.drawable.ic_drv_volver),
+                                contentDescription = "Volver",
+                                tint = Color.Unspecified,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
@@ -393,6 +405,12 @@ fun SafetyCenterScreen(
                 )
             }
         }
+
+        RideAppBottomBar(
+            selectedTab = PassengerTab.ACCOUNT,
+            onSelectTab = onSelectTab,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
 
     // Bottom Sheet real para configurar PIN de 4 dígitos

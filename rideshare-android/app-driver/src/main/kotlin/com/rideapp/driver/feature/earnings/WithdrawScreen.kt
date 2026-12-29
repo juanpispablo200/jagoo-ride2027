@@ -57,9 +57,9 @@ import com.rideapp.core.ui.theme.Primary
 import com.rideapp.core.ui.theme.PrimaryContainer
 import com.rideapp.core.ui.theme.TextSecondary
 
-private val SoftSurface = Color(0xFFF7F7F7)
-private val JagooYellow = Color(0xFF181B2A)
-private val JagooOnYellow = Color(0xFFFFFFFF)
+private val SoftSurface = Color(0xFFF5F8F6)
+private val JagooYellow = Color(0xFFF2B705)
+private val JagooOnYellow = Color(0xFF13261B)
 
 @Composable
 fun WithdrawScreen(

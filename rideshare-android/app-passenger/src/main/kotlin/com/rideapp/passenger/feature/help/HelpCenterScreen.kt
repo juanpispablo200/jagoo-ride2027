@@ -63,6 +63,10 @@ import com.rideapp.passenger.ui.rememberHorizontalMargin
 import com.rideapp.passenger.ui.responsiveMaxWidth
 import java.text.SimpleDateFormat
 import java.util.Locale
+import androidx.compose.ui.res.painterResource
+import com.rideapp.core.R as CoreR
+import com.rideapp.passenger.ui.PassengerTab
+import com.rideapp.passenger.ui.RideAppBottomBar
 
 private data class HelpTopic(
     val id: String,
@@ -110,6 +114,7 @@ private val TRIP_ISSUE_OPTIONS = listOf(
 fun HelpCenterScreen(
     onNavigateBack: () -> Unit,
     onViewAllTrips: () -> Unit,
+    onSelectTab: (PassengerTab) -> Unit = {},
     viewModel: HelpCenterViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -124,8 +129,7 @@ fun HelpCenterScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(PassengerDarkColors.Background)
-            .statusBarsPadding()
-            .navigationBarsPadding(),
+            .statusBarsPadding(),
         contentAlignment = Alignment.TopCenter,
     ) {
         LazyColumn(
@@ -136,17 +140,27 @@ fun HelpCenterScreen(
                 start = horizontalMargin,
                 end = horizontalMargin,
                 top = 10.dp,
-                bottom = 32.dp,
+                bottom = 112.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "help_topbar") {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    IconButton(
+                    Surface(
                         onClick = onNavigateBack,
-                        modifier = Modifier.size(48.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        color = PassengerDarkColors.Card,
+                        border = BorderStroke(1.dp, PassengerDarkColors.Border),
+                        modifier = Modifier.size(44.dp),
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = "Cerrar", tint = PassengerDarkColors.TextPrimary)
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                painter = painterResource(id = CoreR.drawable.ic_drv_volver),
+                                contentDescription = "Volver",
+                                tint = Color.Unspecified,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
@@ -301,6 +315,12 @@ fun HelpCenterScreen(
                 }
             }
         }
+
+        RideAppBottomBar(
+            selectedTab = PassengerTab.ACCOUNT,
+            onSelectTab = onSelectTab,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
 
     // Bottom Sheet para reportar un problema sobre un viaje real

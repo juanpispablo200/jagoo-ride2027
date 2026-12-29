@@ -189,8 +189,8 @@ fun DriverStatusScreen(
                     Circle(
                         center = driverLatLng,
                         radius = 300.0,
-                        fillColor = Color(0xFF019E2B).copy(alpha = 0.14f),
-                        strokeColor = Color(0xFF019E2B).copy(alpha = 0.45f),
+                        fillColor = Color(0xFF00783A).copy(alpha = 0.14f),
+                        strokeColor = Color(0xFF00783A).copy(alpha = 0.45f),
                         strokeWidth = 3f,
                     )
                 }
@@ -237,12 +237,12 @@ fun DriverStatusScreen(
                     Surface(
                         onClick = onNavigateToEarnings,
                         shape = RoundedCornerShape(999.dp),
-                        color = Color(0xFF141824),
+                        color = Color(0xFF005A2B),
                         shadowElevation = 8.dp,
                         border = BorderStroke(
                             width = 1.dp,
-                            color = if (uiState.isOnline) Color(0xFF00D084).copy(alpha = 0.55f)
-                            else Color(0xFFFFD000).copy(alpha = 0.45f),
+                            color = if (uiState.isOnline) Color(0xFF2ED573).copy(alpha = 0.55f)
+                            else Color(0xFFF2B705).copy(alpha = 0.45f),
                         ),
                     ) {
                         Row(
@@ -254,7 +254,7 @@ fun DriverStatusScreen(
                                 modifier = Modifier
                                     .size(8.dp)
                                     .background(
-                                        if (uiState.isOnline) Color(0xFF00D084) else Color(0xFFFFD000),
+                                        if (uiState.isOnline) Color(0xFF2ED573) else Color(0xFFF2B705),
                                         CircleShape,
                                     ),
                             )
@@ -310,11 +310,11 @@ fun DriverStatusScreen(
                     Surface(
                         onClick = { if (!uiState.isLoading) viewModel.toggleOnlineStatus() },
                         shape = CircleShape,
-                        color = if (uiState.isOnline) Color(0xFFB3261E) else Color(0xFF141824),
+                        color = if (uiState.isOnline) Color(0xFFB3261E) else Color(0xFF005A2B),
                         shadowElevation = 12.dp,
                         border = BorderStroke(
                             width = 4.dp,
-                            color = if (uiState.isOnline) Color(0xFFFCEEEE) else Color(0xFFFFD000),
+                            color = if (uiState.isOnline) Color(0xFFFCEEEE) else Color(0xFFF2B705),
                         ),
                         modifier = Modifier.size(84.dp),
                     ) {
@@ -331,7 +331,7 @@ fun DriverStatusScreen(
                                     fontSize = if (uiState.isOnline) 14.sp else 23.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     letterSpacing = 0.8.sp,
-                                    color = if (uiState.isOnline) Color.White else Color(0xFFFFD000),
+                                    color = if (uiState.isOnline) Color.White else Color(0xFFF2B705),
                                 )
                             }
                         }
@@ -371,7 +371,7 @@ fun DriverStatusScreen(
                                     Box(
                                         modifier = Modifier
                                             .size(9.dp)
-                                            .background(Color(0xFF00D084), CircleShape),
+                                            .background(Color(0xFF2ED573), CircleShape),
                                     )
                                 }
                                 Text(
@@ -396,7 +396,7 @@ fun DriverStatusScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Color(0xFFF7F7F7), RoundedCornerShape(14.dp))
+                                .background(Color(0xFFF5F8F6), RoundedCornerShape(14.dp))
                                 .padding(vertical = 12.dp, horizontal = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {

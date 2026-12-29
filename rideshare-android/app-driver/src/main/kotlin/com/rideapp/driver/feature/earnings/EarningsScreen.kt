@@ -76,16 +76,19 @@ import java.util.Locale
 import androidx.compose.ui.res.painterResource
 import com.rideapp.core.R as CoreR
 import com.rideapp.driver.R
+import com.rideapp.driver.ui.DriverBottomBar
+import com.rideapp.driver.ui.DriverTab
 
-private val SoftSurface = Color(0xFFF7F7F7)
-private val JagooYellow = Color(0xFF181B2A)
-private val JagooYellowSoft = Color(0xFFE6F6EC)
-private val JagooOnYellow = Color(0xFFFFFFFF)
+private val SoftSurface = Color(0xFFF5F8F6)
+private val JagooYellow = Color(0xFFF2B705)
+private val JagooYellowSoft = Color(0xFFE9F5EE)
+private val JagooOnYellow = Color(0xFF13261B)
 
 @Composable
 fun EarningsScreen(
     onNavigateBack: () -> Unit,
     onNavigateToWithdraw: () -> Unit = {},
+    onSelectTab: (DriverTab) -> Unit = {},
     viewModel: EarningsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -106,8 +109,7 @@ fun EarningsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
-            .statusBarsPadding()
-            .navigationBarsPadding(),
+            .statusBarsPadding(),
     ) {
         // Cabecera limpia
         Row(
@@ -158,14 +160,18 @@ fun EarningsScreen(
         }
 
         if (uiState.isLoading && uiState.transactions.isEmpty() && uiState.withdrawals.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = Primary)
             }
+            DriverBottomBar(
+                selectedTab = DriverTab.EARNINGS,
+                onSelectTab = onSelectTab,
+            )
             return
         }
 
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -262,8 +268,8 @@ fun EarningsScreen(
                         if (uiState.commissionOwed > 0.0) {
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = Color(0x2EFFD000),
-                                border = BorderStroke(1.dp, Color(0x66FFD000)),
+                                color = Color(0x2EF2B705),
+                                border = BorderStroke(1.dp, Color(0x66F2B705)),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Column(
@@ -276,7 +282,7 @@ fun EarningsScreen(
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Text(
-                                            text = "Comisión pendiente (15% efectivo)",
+                                            text = "Aporte pendiente (efectivo)",
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = Color(0xFFFFE57F),
@@ -285,11 +291,11 @@ fun EarningsScreen(
                                             text = "-\$%.2f".format(uiState.commissionOwed),
                                             fontSize = 14.sp,
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = Color(0xFFFFD000),
+                                            color = Color(0xFFF2B705),
                                         )
                                     }
                                     Text(
-                                        text = "Se descuenta automáticamente de tus próximos pagos con billetera.",
+                                        text = "Conciliación automática según disposición municipal.",
                                         fontSize = 11.sp,
                                         color = Color.White.copy(alpha = 0.8f),
                                     )
@@ -317,7 +323,7 @@ fun EarningsScreen(
                                         text = "\$%.2f".format(uiState.pendingWithdrawalAmount),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFFFFD000),
+                                        color = Color(0xFFF2B705),
                                     )
                                 }
                             }
@@ -410,7 +416,7 @@ fun EarningsScreen(
                             verticalArrangement = Arrangement.spacedBy(3.dp),
                         ) {
                             Text(
-                                text = "Comisión pendiente (15%)",
+                                text = "Aporte de plataforma",
                                 fontSize = 11.sp,
                                 color = if (owesCommission) Color(0xFF9A3412) else Primary,
                             )
@@ -504,6 +510,11 @@ fun EarningsScreen(
 
             item { Spacer(modifier = Modifier.height(16.dp)) }
         }
+
+        DriverBottomBar(
+            selectedTab = DriverTab.EARNINGS,
+            onSelectTab = onSelectTab,
+        )
     }
 
     // Modal visor de comprobante de pago del admin

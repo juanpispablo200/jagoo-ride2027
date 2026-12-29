@@ -103,7 +103,7 @@ fun DriverLoginScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFF141824))
+                    .background(Color(0xFF005A2B))
                     .statusBarsPadding()
                     .padding(horizontal = 24.dp, vertical = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -135,7 +135,7 @@ fun DriverLoginScreen(
                     text = "TENA SE MUEVE · CONDUCTOR",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color(0xFFFFD000),
+                    color = Color(0xFFF2B705),
                     letterSpacing = 1.2.sp,
                 )
                 Text(

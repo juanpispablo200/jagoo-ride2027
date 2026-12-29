@@ -69,11 +69,14 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import androidx.compose.ui.res.painterResource
 import com.rideapp.core.R as CoreR
+import com.rideapp.passenger.ui.PassengerTab
+import com.rideapp.passenger.ui.RideAppBottomBar
 
 @Composable
 fun WalletScreen(
     onNavigateBack: () -> Unit,
     onNavigateToTopUp: () -> Unit,
+    onSelectTab: (PassengerTab) -> Unit = {},
     viewModel: WalletViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -91,18 +94,17 @@ fun WalletScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .background(PassengerDarkColors.Background)
-            .statusBarsPadding()
-            .navigationBarsPadding(),
-        contentAlignment = Alignment.TopCenter,
+            .statusBarsPadding(),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(
             modifier = Modifier
                 .responsiveMaxWidth()
-                .fillMaxSize(),
+                .weight(1f),
         ) {
             // Cabecera limpia
             Row(
@@ -160,8 +162,7 @@ fun WalletScreen(
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = PassengerDarkColors.BrandGreen)
                 }
-                return
-            }
+            } else {
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -380,7 +381,13 @@ fun WalletScreen(
 
                 item { Spacer(Modifier.height(16.dp)) }
             }
+            }
         }
+
+        RideAppBottomBar(
+            selectedTab = PassengerTab.OPTIONS,
+            onSelectTab = onSelectTab,
+        )
     }
 }
 

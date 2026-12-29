@@ -420,6 +420,7 @@ fun PassengerNavGraph(
             WalletScreen(
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateToTopUp = { navController.navigate(Routes.TOP_UP_REQUEST) },
+                onSelectTab = navigateToTab,
             )
         }
 
@@ -465,6 +466,7 @@ fun PassengerNavGraph(
         composable(Routes.SAFETY_CENTER) {
             SafetyCenterScreen(
                 onNavigateBack = { navController.popBackStack() },
+                onSelectTab = navigateToTab,
             )
         }
 
@@ -477,6 +479,7 @@ fun PassengerNavGraph(
                     navController.popBackStack()
                     navigateToTab(PassengerTab.ACTIVITY)
                 },
+                onSelectTab = navigateToTab,
             )
         }
 

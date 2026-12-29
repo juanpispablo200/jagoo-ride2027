@@ -151,7 +151,7 @@ fun AdBannerCarousel(
 
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = Color(0xFF141824),
+                color = Color(0xFF005A2B),
                 border = BorderStroke(1.dp, BorderSubtle),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -215,7 +215,7 @@ fun AdBannerCarousel(
                                     colorStops = arrayOf(
                                         0.0f to Color.Transparent,
                                         0.58f to Color.Transparent,
-                                        1.0f to Color(0xCC141824),
+                                        1.0f to Color(0xCC003D1D),
                                     )
                                 )
                             )
@@ -225,7 +225,7 @@ fun AdBannerCarousel(
                         Surface(
                             onClick = { isMuted = !isMuted },
                             shape = CircleShape,
-                            color = Color(0x99141824),
+                            color = Color(0x99003D1D),
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
                                 .padding(10.dp)

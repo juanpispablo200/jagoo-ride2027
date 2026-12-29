@@ -74,8 +74,8 @@ import androidx.compose.ui.res.painterResource
 import com.rideapp.core.R as CoreR
 
 // Paleta institucional Uber + GAD Municipal de Tena
-private val InstitutionalNavy = Color(0xFF141824)
-private val TaxiGold = Color(0xFFFFD000)
+private val InstitutionalNavy = Color(0xFF005A2B)
+private val TaxiGold = Color(0xFFF2B705)
 private val ArrivedEmerald = Color(0xFF0F766E)
 private val EmergencyRed = Color(0xFFB3261E)
 private val RouteStrokeCore = Color(0xFF1D4ED8)

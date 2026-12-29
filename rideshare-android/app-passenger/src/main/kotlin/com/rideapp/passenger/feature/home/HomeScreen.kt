@@ -285,20 +285,20 @@ fun HomeScreen(
                                 text = "¿A dónde vas?",
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF181B2A),
+                                color = PassengerDarkColors.TextPrimary,
                                 modifier = Modifier.weight(1f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Surface(
                                 shape = RoundedCornerShape(20.dp),
-                                color = Color(0xFF141824),
+                                color = Color(0xFF005A2B),
                             ) {
                                 Text(
                                     text = "Ahora",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFFFFD000),
+                                    color = Color(0xFFF2B705),
                                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                                 )
                             }
@@ -308,7 +308,7 @@ fun HomeScreen(
                     // Tarjeta principal institucional Taxi Oficial
                     Surface(
                         shape = RoundedCornerShape(20.dp),
-                        color = Color(0xFF141824),
+                        color = Color(0xFF005A2B),
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(20.dp))
@@ -330,7 +330,7 @@ fun HomeScreen(
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     letterSpacing = 1.sp,
-                                    color = Color(0xFFFFD000),
+                                    color = Color(0xFFF2B705),
                                 )
                                 Text(
                                     text = "Viaja seguro por Tena",
@@ -341,19 +341,19 @@ fun HomeScreen(
                                 Text(
                                     text = "Conductores verificados · GPS y código PIN",
                                     fontSize = 12.sp,
-                                    color = Color(0xFFB5BDC9),
+                                    color = Color(0xFFD8EFE2),
                                 )
                             }
                             Spacer(Modifier.width(12.dp))
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
-                                color = Color(0xFFFFD000),
+                                color = Color(0xFFF2B705),
                             ) {
                                 Text(
                                     text = "Pedir",
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = Color(0xFF141824),
+                                    color = Color(0xFF005A2B),
                                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                                 )
                             }

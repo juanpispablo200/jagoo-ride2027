@@ -29,6 +29,8 @@ import com.rideapp.driver.feature.rating.DriverRatingScreen
 import com.rideapp.driver.feature.status.DriverStatusScreen
 import com.rideapp.driver.feature.trip_request.TripRequestScreen
 
+import com.rideapp.driver.ui.DriverTab
+
 data class IncomingTripPayload(
     val tripId: String,
     val originAddress: String,
@@ -135,6 +137,20 @@ fun DriverNavGraph(
             )
         ) {
             launchSingleTop = true
+        }
+    }
+
+    val navigateToTab: (DriverTab) -> Unit = { tab ->
+        val route = when (tab) {
+            DriverTab.HOME -> Routes.DRIVER_STATUS
+            DriverTab.EARNINGS -> Routes.EARNINGS
+            DriverTab.ACTIVITY -> Routes.DRIVER_HISTORY
+            DriverTab.PROFILE -> Routes.DRIVER_PROFILE
+        }
+        navController.navigate(route) {
+            popUpTo(Routes.DRIVER_STATUS) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
         }
     }
 
@@ -307,20 +323,17 @@ fun DriverNavGraph(
 
         composable(Routes.EARNINGS) {
             EarningsScreen(
-                onNavigateBack = { navController.popBackStack() },
+                onNavigateBack = { navigateToTab(DriverTab.HOME) },
                 onNavigateToWithdraw = { navController.navigate(Routes.WITHDRAW) },
+                onSelectTab = navigateToTab,
             )
         }
 
         composable(Routes.DRIVER_HISTORY) {
             DriverTripHistoryScreen(
-                onNavigateToHome = {
-                    navController.navigate(Routes.DRIVER_STATUS) {
-                        popUpTo(Routes.DRIVER_STATUS) { inclusive = true }
-                    }
-                },
-                onNavigateToEarnings = { navController.navigate(Routes.EARNINGS) },
-                onNavigateToProfile = { navController.navigate(Routes.DRIVER_PROFILE) },
+                onNavigateToHome = { navigateToTab(DriverTab.HOME) },
+                onNavigateToEarnings = { navigateToTab(DriverTab.EARNINGS) },
+                onNavigateToProfile = { navigateToTab(DriverTab.PROFILE) },
             )
         }
 
@@ -334,12 +347,13 @@ fun DriverNavGraph(
 
         composable(Routes.DRIVER_PROFILE) {
             DriverProfileScreen(
-                onNavigateBack = { navController.popBackStack() },
+                onNavigateBack = { navigateToTab(DriverTab.HOME) },
                 onSignedOut = {
                     navController.navigate(Routes.LOGIN) {
                         popUpTo(0) { inclusive = true }
                     }
                 },
+                onSelectTab = navigateToTab,
             )
         }
 

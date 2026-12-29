@@ -74,7 +74,7 @@ import com.rideapp.passenger.R
 
 private val JagooGreen = Color(0xFF0B5D2E)
 private val JagooGreenLight = Color(0xFF13723C)
-private val JagooYellow = Color(0xFFFFD600)
+private val JagooYellow = Color(0xFFF2B705)
 private val AuthInk = Color(0xFF111C18)
 private val AuthMuted = Color(0xFF5C6E64)
 private val AuthBorder = Color(0xFFD6DDD9)
@@ -139,7 +139,7 @@ fun LoginScreen(
         ) {
             // ── Cabecera institucional limpia · GAD Municipal de Tena ────────
             Surface(
-                color = Color(0xFF141824),
+                color = Color(0xFF005A2B),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
@@ -177,7 +177,7 @@ fun LoginScreen(
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 1.1.sp,
-                                color = Color(0xFFFFD000),
+                                color = Color(0xFFF2B705),
                             )
                             Text(
                                 text = "Tena Se Mueve · Taxi Oficial",
@@ -198,7 +198,7 @@ fun LoginScreen(
                         Text(
                             text = "Movilidad segura en taxis regulados de Tena.",
                             fontSize = 14.sp,
-                            color = Color(0xFFB5BDC9),
+                            color = Color(0xFFD8EFE2),
                         )
                     }
                 }

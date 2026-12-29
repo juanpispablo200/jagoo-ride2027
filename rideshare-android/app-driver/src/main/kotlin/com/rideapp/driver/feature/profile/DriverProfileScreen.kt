@@ -63,9 +63,11 @@ import com.rideapp.core.ui.theme.TextSecondary
 import androidx.compose.ui.res.painterResource
 import com.rideapp.core.R as CoreR
 import com.rideapp.driver.R
+import com.rideapp.driver.ui.DriverBottomBar
+import com.rideapp.driver.ui.DriverTab
 
 private val SoftSurface = Color(0xFFF6F8F7)
-private val JagooYellow = Color(0xFFFFD600)
+private val JagooYellow = Color(0xFFF2B705)
 private val JagooYellowSoft = Color(0xFFFFF8D6)
 private val JagooOnYellow = Color(0xFF141C18)
 
@@ -73,6 +75,7 @@ private val JagooOnYellow = Color(0xFF141C18)
 fun DriverProfileScreen(
     onNavigateBack: () -> Unit,
     onSignedOut: () -> Unit,
+    onSelectTab: (DriverTab) -> Unit = {},
     viewModel: DriverProfileViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -99,8 +102,12 @@ fun DriverProfileScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
-            .statusBarsPadding()
-            .navigationBarsPadding()
+            .statusBarsPadding(),
+    ) {
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -354,6 +361,12 @@ fun DriverProfileScreen(
         }
 
         Spacer(modifier = Modifier.height(12.dp))
+    }
+
+        DriverBottomBar(
+            selectedTab = DriverTab.PROFILE,
+            onSelectTab = onSelectTab,
+        )
     }
 
     if (showReportDialog) {

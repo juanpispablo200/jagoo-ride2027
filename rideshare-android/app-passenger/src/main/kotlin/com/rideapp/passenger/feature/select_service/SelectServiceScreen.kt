@@ -165,7 +165,7 @@ fun SelectServiceScreen(
                         modifier = Modifier
                             .size(8.dp)
                             .background(
-                                color = if (nearestTaxi != null) Color(0xFF00D084) else Color(0xFFFFD000),
+                                color = if (nearestTaxi != null) Color(0xFF2ED573) else Color(0xFFF2B705),
                                 shape = CircleShape,
                             ),
                     )
