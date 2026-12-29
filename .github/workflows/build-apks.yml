@@ -80,7 +80,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git fetch origin apk-builds:apk-builds || git checkout --orphan apk-builds
-          git checkout apk-builds
+          git checkout -f apk-builds
           cp dist-apks/jagoo-ride-tena-passenger.apk jagoo-ride-tena-passenger.apk
           cp dist-apks/jagoo-ride-tena-driver.apk jagoo-ride-tena-driver.apk
           git add jagoo-ride-tena-passenger.apk jagoo-ride-tena-driver.apk
