@@ -166,7 +166,11 @@ export default function ReportsTable({ reports, onRefresh }: ReportsTableProps) 
               })
 
               return (
-                <TableRow key={report.id}>
+                <TableRow
+                  key={report.id}
+                  onClick={() => setEditingReport(report)}
+                  className="cursor-pointer transition-colors hover:bg-[#F5FAF7]"
+                >
                   <TableCell className="font-medium">{reporter?.full_name ?? '—'}</TableCell>
                   <TableCell>{report.type}</TableCell>
                   <TableCell className="max-w-xs text-sm text-muted-foreground">
@@ -178,12 +182,13 @@ export default function ReportsTable({ reports, onRefresh }: ReportsTableProps) 
                     </span>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">{dateFormatted}</TableCell>
-                  <TableCell>
+                  <TableCell onClick={(e) => e.stopPropagation()}>
                     <button
+                      type="button"
                       onClick={() => setEditingReport(report)}
-                      className="rounded px-2 py-1 text-xs font-medium text-[#0B5D2E] hover:bg-[#EDF6F1]"
+                      className="rounded-lg bg-[#E9F5EE] px-3 py-1.5 text-xs font-bold text-[#005A2B] hover:bg-[#D7ECE0]"
                     >
-                      Editar
+                      Revisar
                     </button>
                   </TableCell>
                 </TableRow>

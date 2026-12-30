@@ -6,6 +6,7 @@ import { listAdminUsers, type AdminUserRow } from '@/actions/users'
 interface UseUsersFilters {
   role?: string
   isActive?: string
+  search?: string
   page?: number
   sortBy?: 'created_at' | 'full_name'
   sortDir?: 'asc' | 'desc'
@@ -25,6 +26,7 @@ export function useUsers(filters: UseUsersFilters = {}) {
       const result = await listAdminUsers({
         role: filters.role,
         isActive: filters.isActive,
+        search: filters.search,
         page: filters.page ?? 1,
         sortBy: filters.sortBy ?? 'created_at',
         sortDir: filters.sortDir ?? 'desc',
@@ -42,7 +44,7 @@ export function useUsers(filters: UseUsersFilters = {}) {
     } finally {
       setIsLoading(false)
     }
-  }, [filters.role, filters.isActive, filters.page, filters.sortBy, filters.sortDir])
+  }, [filters.role, filters.isActive, filters.search, filters.page, filters.sortBy, filters.sortDir])
 
   useEffect(() => {
     fetchUsers()

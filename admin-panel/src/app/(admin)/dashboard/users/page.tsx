@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { RefreshCw } from 'lucide-react'
+import { RefreshCw, Search } from 'lucide-react'
 import UsersTable from '@/components/users/UsersTable'
 import PageHero from '@/components/layout/PageHero'
 import { useUsers } from '@/hooks/useUsers'
@@ -9,6 +9,7 @@ import { useUsers } from '@/hooks/useUsers'
 export default function UsersPage() {
   const [roleFilter, setRoleFilter] = useState('todos')
   const [activeFilter, setActiveFilter] = useState('todos')
+  const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState<'created_at' | 'full_name'>('created_at')
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
   const [page, setPage] = useState(1)
@@ -16,6 +17,7 @@ export default function UsersPage() {
   const { users, totalCount, totalPages, isLoading, error, refetch } = useUsers({
     role: roleFilter,
     isActive: activeFilter,
+    search,
     page,
     sortBy,
     sortDir,
@@ -24,15 +26,15 @@ export default function UsersPage() {
   return (
     <div className="space-y-6">
       <PageHero
-        badge="Directorio de Cuentas"
+        badge="Directorio de Cuentas · Tena"
         title="Gestión de Usuarios"
-        description={`Administra pasajeros, conductores y administradores activos en Tena Se Mueve (${totalCount} registrados).`}
+        description={`Haz clic en cualquier usuario para ver todas sus carreras, el recorrido en el mapa y su billetera (${totalCount} registrados).`}
         actions={
           <button
             type="button"
             onClick={refetch}
             disabled={isLoading}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-4 py-2 text-xs font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white/20 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-4 py-2 text-xs font-semibold text-white ring-1 ring-white/25 transition-colors hover:bg-white/25 disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             Actualizar
@@ -40,8 +42,22 @@ export default function UsersPage() {
         }
       />
 
-      {/* Filtros y orden */}
+      {/* Buscador + Filtros */}
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E2EAE5] bg-white p-4 shadow-[0_1px_3px_rgba(11,93,46,0.04)]">
+        <div className="relative min-w-[220px] flex-1">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7E74]" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              setPage(1)
+            }}
+            placeholder="Buscar usuario por nombre, correo o teléfono..."
+            className="h-10 w-full rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] pl-10 pr-3.5 text-sm text-[#101C15] placeholder:text-[#6B7E74] focus:border-[#0B5D2E] focus:bg-white focus:outline-none"
+          />
+        </div>
+
         <select
           aria-label="Filtrar por rol"
           value={roleFilter}
