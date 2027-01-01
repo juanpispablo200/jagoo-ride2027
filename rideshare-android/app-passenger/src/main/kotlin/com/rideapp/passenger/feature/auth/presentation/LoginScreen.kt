@@ -154,34 +154,40 @@ fun LoginScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(16.dp),
                             color = Color.White,
-                            modifier = Modifier.size(48.dp),
+                            modifier = Modifier.size(56.dp),
                         ) {
                             Image(
                                 painter = painterResource(id = R.drawable.tena_se_mueve_mark),
                                 contentDescription = "Logo Tena Se Mueve",
                                 contentScale = ContentScale.Fit,
-                                modifier = Modifier.padding(5.dp),
+                                modifier = Modifier.padding(6.dp),
                             )
                         }
                         Image(
                             painter = painterResource(id = R.drawable.tena_escudo),
                             contentDescription = "Escudo GAD Municipal de Tena",
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier.size(38.dp),
+                            modifier = Modifier.size(40.dp),
                         )
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = Color.White.copy(alpha = 0.16f),
+                            ) {
+                                Text(
+                                    text = "APP PASAJERO · GAD TENA",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    letterSpacing = 1.sp,
+                                    color = Color(0xFFC7E5D4),
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                )
+                            }
                             Text(
-                                text = "GAD MUNICIPAL DE TENA",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 1.1.sp,
-                                color = Color(0xFF00783A),
-                            )
-                            Text(
-                                text = "Tena Se Mueve · Taxi Oficial",
-                                fontSize = 18.sp,
+                                text = "Tena Se Mueve",
+                                fontSize = 20.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = Color.White,
                             )

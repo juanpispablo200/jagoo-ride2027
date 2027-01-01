@@ -273,18 +273,35 @@ fun HomeScreen(
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.tena_se_mueve_mark),
-                            contentDescription = "Tena Se Mueve",
+                            contentDescription = "Tena Se Mueve Pasajero",
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier.size(28.dp),
+                            modifier = Modifier.size(36.dp),
                         )
                         Column {
-                            Text(
-                                text = "Tena Se Mueve",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = PassengerDarkColors.TextPrimary,
-                                maxLines = 1,
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Text(
+                                    text = "Tena Se Mueve",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = PassengerDarkColors.TextPrimary,
+                                    maxLines = 1,
+                                )
+                                Surface(
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = Color(0xFFE9F5EE),
+                                ) {
+                                    Text(
+                                        text = "PASAJERO",
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color(0xFF005A2B),
+                                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
+                                    )
+                                }
+                            }
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(5.dp),

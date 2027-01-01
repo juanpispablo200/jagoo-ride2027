@@ -168,20 +168,33 @@ fun RegisterScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.jagoo_logo_full),
-                        contentDescription = "Tena Se Mueve",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp)),
-                    )
-                    Text(
-                        text = "Tena Se Mueve",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = RegInk,
-                    )
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color.White,
+                        border = BorderStroke(1.dp, RegBorder),
+                        modifier = Modifier.size(44.dp),
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.tena_se_mueve_mark),
+                            contentDescription = "Tena Se Mueve",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.padding(5.dp),
+                        )
+                    }
+                    Column {
+                        Text(
+                            text = "Tena Se Mueve",
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = RegInk,
+                        )
+                        Text(
+                            text = "App Pasajero",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF00783A),
+                        )
+                    }
                 }
             }
 
